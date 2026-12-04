@@ -40,8 +40,8 @@ scrolls above the keyboard, all strings via `t()`. Copy for every key is in the 
 
 ### G00 — Launch router
 Route `/` (`src/app/index.tsx`). Reads `['session']` and, if signed in, `['tutor']` and `['batches']`, then
-`<Redirect>`s by the flow above. **Loading:** the native splash stays up (`SplashScreen.preventAutoHideAsync` is
-already in RootLayout; hide once the decision is made). **Error:** treat as signed out → G01.
+`<Redirect>`s by the flow above (`useLaunchRoute`). **Loading:** a plain ivory view (the mock answers at once; spec 100
+keeps the native splash up until the session is known). **Error:** treat as signed out → G01.
 
 ### G01 — Welcome
 Route `/(onboarding)/welcome`. Top→bottom: logo tile (ink, saffron calendar glyph) · display title · body ·
