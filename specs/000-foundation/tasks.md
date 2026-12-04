@@ -12,7 +12,7 @@
 - [x] T-8 `npm install` at the root, then `npm run check` green (typecheck + lint + jest + vitest) — AC-000.1
 - [x] T-9 UI kit: StatusChip, Avatar, FeeRow, AttendanceRow, ToggleRow, TopBar, Sheet, Field, Pills — AC-000.7
 - [x] T-10 Component gallery (`debug/GalleryScreen.tsx`) — AC-000.7
-- [ ] T-11 Debug actions: Free/Pro, advance IST day, seed overdue, empty account (`debug/actions.ts`,
+- [x] T-11 Debug actions: Free/Pro, advance IST day, seed overdue, empty account (`debug/actions.ts`,
       `stores/devState.ts`) — AC-000.8
 - [ ] T-12 Repository contract test suite against mock (`repositories/__tests__/contract.test.ts`) — AC-000.4
 - [ ] T-13 `eas init` (creates the EAS project id), first development build on a 360×800 emulator — AC-000.9
@@ -26,3 +26,7 @@
 - T-9: `StatusChip` also covers `partial`, `waived` and `pro` (needed by G19 history and G37). `Sheet` is the body of
   a native form sheet; `standalone` draws its own corners for the gallery. Jest: `standard-navigation` added to
   `transformIgnorePatterns` (expo-router 58 ships it as ESM). RNTL 14's `fireEvent` is async — always `await` it.
+- T-11: mock state moved to `repositories/mock/store.ts` (`createMockStore`, `reset('seed'|'empty')`) so the debug
+  menu and tests can reset it; the adapter reads state at call time. Small adapter fixes on the way: `batches.list`
+  returns active batches only, `calendar.month` includes leaves/holidays that span the month, `dueHistory` is newest
+  first. Plan state for Free/Pro sits on the mock tutor until spec 006 adds `usePlan()`.

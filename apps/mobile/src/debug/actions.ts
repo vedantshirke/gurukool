@@ -1,0 +1,83 @@
+/* Debug-menu actions (G99, AC-000.8). They edit the mock "backend" directly, then invalidate every query so the
+   UI shows the new state. Never imported by feature code. */
+import { dueFor, type Plan } from '@gurukool/shared';
+import type { QueryClient } from '@tanstack/react-query';
+
+import { mockStore, type MockStore } from '@/repositories/mock';
+import { clock } from '@/services/clock';
+import { useDevState } from '@/stores/devState';
+
+export type DebugContext = { queryClient: QueryClient; store?: MockStore };
+
+const storeOf = (ctx: DebugContext) => ctx.store ?? mockStore;
+
+function refresh(ctx: DebugContext) {
+  void ctx.queryClient.invalidateQueries();
+  const s = storeOf(ctx).state;
+  useDevState.getState().set({ today: clock.todayIST(), plan: s.tutor.plan, account: s.students.length ? 'seeded' : 'empty' });
+}
+
+/** Previous month of an IST date: "2026-01-04" → "2025-12". */
+export function previousPeriod(isoDate: string): string {
+  const [y, m] = isoDate.split('-').map(Number) as [number, number];
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+}
+
+export const debugActions = {
+  setPlan(ctx: DebugContext, plan: Plan) {
+    const st = storeOf(ctx).state;
+    st.tutor = { ...st.tutor, plan, planRenewsAt: plan === 'pro' ? new Date(clock.now().getTime() + 30 * 86_400_000).toISOString() : undefined };
+    refresh(ctx);
+  },
+
+  /** Moves the injected clock; every IST "today" in the app follows it. */
+  advanceDays(ctx: DebugContext, days: number) {
+    clock.advanceDays(days);
+    useDevState.getState().set({ dayOffset: useDevState.getState().dayOffset + days });
+    refresh(ctx);
+  },
+
+  resetClock(ctx: DebugContext) {
+    clock.reset();
+    useDevState.getState().set({ dayOffset: 0 });
+    refresh(ctx);
+  },
+
+  /**
+   * Last month's fees left unpaid for every active student (so they are overdue today), plus this month's dues
+   * with one claimed by a parent and one paid — enough to show every Home (G08) bucket.
+   */
+  seedOverdue(ctx: DebugContext) {
+    const store = storeOf(ctx);
+    const st = store.state;
+    const today = clock.todayIST();
+    const prev = previousPeriod(today);
+    const current = today.slice(0, 7);
+    for (const period of [prev, current]) {
+      for (const s of st.students) {
+        const exists = [...st.dues.values()].some((d) => d.studentId === s.id && d.period === period);
+        const d = exists ? null : dueFor(s, period, () => store.nextId('d'));
+        if (d) st.dues.set(d.id, d);
+      }
+    }
+    const thisMonth = [...st.dues.values()].filter((d) => d.period === current && d.status === 'due');
+    const [claimed, paid] = thisMonth;
+    if (claimed) st.dues.set(claimed.id, { ...claimed, status: 'claimed', claimedAt: clock.now().toISOString(), claimUtrLast4: '4821' });
+    if (paid) st.dues.set(paid.id, { ...paid, status: 'paid', amountPaid: paid.amount, paidAt: clock.now().toISOString() });
+    refresh(ctx);
+  },
+
+  /** Onboarded tutor with no batches, students or fees (G15). */
+  emptyAccount(ctx: DebugContext) {
+    storeOf(ctx).reset('empty');
+    ctx.queryClient.clear();
+    refresh(ctx);
+  },
+
+  /** Back to the designed seed (Sunita's Classes). */
+  resetSeed(ctx: DebugContext) {
+    storeOf(ctx).reset('seed');
+    ctx.queryClient.clear();
+    refresh(ctx);
+  },
+};

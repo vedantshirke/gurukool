@@ -1,36 +1,95 @@
+/* G99 — debug menu (dev/QA builds only, AC-000.8). State controls for the mock backend, then a jump list to every
+   screen. Copy is hard-coded on purpose: users never see this screen. */
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, type Href } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { type ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
 
-import { Screen } from '@/components/ui/Screen';
-import { Text } from '@/components/ui/Text';
+import { Button, Pills, Screen, StatusChip, Text } from '@/components/ui';
+import { useDevState } from '@/stores/devState';
 import { colors, radius, space } from '@/theme/tokens';
 
+import { debugActions } from './actions';
 import screens from './screens.json';
 
-/**
- * G99 — debug menu (dev/QA builds only). For now: jump to any screen by ID. Spec 000 adds state controls
- * (advance the IST day, switch Free/Pro, seed overdue fees, empty account).
- */
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <Text variant="overline" color="accentText">
+        {title}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
 export function DebugMenuScreen() {
+  const queryClient = useQueryClient();
+  const ctx = { queryClient };
+  const { today, dayOffset, plan, account } = useDevState();
+
   return (
     <Screen>
       <Text variant="display">Debug menu</Text>
-      <Link href="/debug/gallery" style={styles.row}>
-        <Text variant="bodyStrong">Component gallery</Text>
-      </Link>
-      {screens
-        .filter((s) => !s.route.includes('['))
-        .map((s) => (
-          <Link key={s.id} href={s.route as Href} style={styles.row}>
-            <Text variant="bodyStrong">
-              {s.id} · {s.title}
-            </Text>
-          </Link>
-        ))}
+      <View style={styles.status}>
+        <StatusChip status={plan === 'pro' ? 'pro' : 'waived'} label={plan === 'pro' ? 'Pro' : 'Free'} />
+        <StatusChip status="holiday" label={`IST ${today}${dayOffset ? ` (+${dayOffset}d)` : ''}`} />
+        <StatusChip status={account === 'empty' ? 'due' : 'paid'} label={account === 'empty' ? 'Empty account' : 'Seeded account'} />
+      </View>
+
+      <Section title="Plan">
+        <Pills
+          options={[
+            { value: 'free', label: 'Free (15 students)' },
+            { value: 'pro', label: 'Pro' },
+          ]}
+          selected={[plan]}
+          onChange={([p]) => p && debugActions.setPlan(ctx, p)}
+        />
+      </Section>
+
+      <Section title="Clock (IST)">
+        <View style={styles.row}>
+          <View style={styles.cell}>
+            <Button kind="secondary" label="+1 day" onPress={() => debugActions.advanceDays(ctx, 1)} />
+          </View>
+          <View style={styles.cell}>
+            <Button kind="secondary" label="+5 days" onPress={() => debugActions.advanceDays(ctx, 5)} />
+          </View>
+          <View style={styles.cell}>
+            <Button kind="ghost" label="Reset" onPress={() => debugActions.resetClock(ctx)} />
+          </View>
+        </View>
+      </Section>
+
+      <Section title="Data">
+        <Button kind="secondary" label="Seed overdue fees" onPress={() => debugActions.seedOverdue(ctx)} />
+        <Button kind="secondary" label="Empty account (first day)" onPress={() => debugActions.emptyAccount(ctx)} />
+        <Button kind="ghost" label="Reset to designed seed" onPress={() => debugActions.resetSeed(ctx)} />
+      </Section>
+
+      <Section title="Screens">
+        <Link href="/debug/gallery" style={styles.link}>
+          <Text variant="bodyStrong">Component gallery</Text>
+        </Link>
+        {screens
+          .filter((s) => !s.route.includes('['))
+          .map((s) => (
+            <Link key={s.id} href={s.route as Href} style={styles.link}>
+              <Text variant="bodyStrong">
+                {s.id} · {s.title}
+              </Text>
+            </Link>
+          ))}
+      </Section>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { backgroundColor: colors.surface, borderRadius: radius.md, padding: space.lg },
+  section: { gap: space.md },
+  status: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  row: { flexDirection: 'row', gap: space.sm },
+  cell: { flex: 1 },
+  link: { backgroundColor: colors.surface, borderRadius: radius.md, padding: space.lg },
 });
