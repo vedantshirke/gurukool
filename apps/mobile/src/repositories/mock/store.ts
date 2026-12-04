@@ -95,7 +95,8 @@ export function createMockStore(initial: MockState = seedState()): MockStore {
     },
     nextId(prefix) {
       state.seq += 1;
-      return `${prefix}${state.seq}`;
+      // Underscore keeps generated ids apart from seed ids ("s1" vs "s_1").
+      return `${prefix}_${state.seq}`;
     },
   };
 }

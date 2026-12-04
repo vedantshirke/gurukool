@@ -14,7 +14,7 @@
 - [x] T-10 Component gallery (`debug/GalleryScreen.tsx`) — AC-000.7
 - [x] T-11 Debug actions: Free/Pro, advance IST day, seed overdue, empty account (`debug/actions.ts`,
       `stores/devState.ts`) — AC-000.8
-- [ ] T-12 Repository contract test suite against mock (`repositories/__tests__/contract.test.ts`) — AC-000.4
+- [x] T-12 Repository contract test suite against mock (`repositories/__tests__/contract.test.ts`) — AC-000.4
 - [ ] T-13 `eas init` (creates the EAS project id), first development build on a 360×800 emulator — AC-000.9
 
 ## Notes
@@ -30,3 +30,7 @@
   menu and tests can reset it; the adapter reads state at call time. Small adapter fixes on the way: `batches.list`
   returns active batches only, `calendar.month` includes leaves/holidays that span the month, `dueHistory` is newest
   first. Plan state for Free/Pro sits on the mock tutor until spec 006 adds `usePlan()`.
+- T-12: the suite lives in `repositories/testing/contract.ts` (`runRepositoryContract(name, fixture)`) so spec 100
+  can run it against Supabase; `__tests__/contract.test.ts` runs it on the mock. It caught two bugs, both fixed:
+  generated mock ids collided with seed ids (`s1`), and `CalendarRepository.add` took `Omit<CalendarEvent,'id'>`,
+  which collapses the union — now `NewCalendarEvent` (`DistributiveOmit`).
