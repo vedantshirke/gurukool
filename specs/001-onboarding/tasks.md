@@ -3,7 +3,7 @@
 - [x] T-1 Shared rules + contract: phone, isValidVpa, parseRupees, optional amount in upiIntent, Tutor.onboardedAt/teaches, tests (`packages/shared`) — AC-001.2, .6, .7
 - [x] T-2 Auth repository + mock session (fresh / seed / empty), tutor.create, contract suite cases, debug actions (`repositories/*`, `debug/*`) — AC-001.3, .4
 - [x] T-3 Query keys, auth + onboarding hooks, `nextOnboardingStep` + tests, G00 launch router (`lib/queryKeys.ts`, `features/onboarding/{lib,hooks}`, `G00-Launch.tsx`) — AC-001.4, .9
-- [ ] T-4 UI: keyboard-aware Screen, SelectField, Note, Stepper, `formatClock` + tests (`components/ui`, `lib/time.ts`, `features/onboarding/components/Stepper.tsx`) — AC-001.10
+- [x] T-4 UI: keyboard-aware Screen, SelectField, Note, Stepper, `formatClock` + tests (`components/ui`, `lib/time.ts`, `features/onboarding/components/Stepper.tsx`) — AC-001.10
 - [ ] T-5 G01 Welcome with language pills and dev long-press to G99 (`G01-Welcome.tsx`) — AC-001.1
 - [ ] T-6 G02 Sign in with phone (`G02-SignIn.tsx`) — AC-001.2
 - [ ] T-7 G03 Enter code: OtpBoxes, auto-verify, resend countdown, lockout (`G03-Otp.tsx`, `OtpBoxes.tsx`) — AC-001.3, .4
