@@ -47,8 +47,9 @@ export function OtpBoxes({ inputRef, value, onChange, label, length = 6, disable
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: space.sm, alignSelf: 'flex-start' },
-  box: { width: 48, height: 56, borderRadius: radius.md, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', gap: space.sm, alignSelf: 'stretch', maxWidth: 6 * 48 + 5 * space.sm },
+  // Flexible width: six 48-pt boxes don't fit in 320 pt (360 screen − 2 × 20 margin).
+  box: { flex: 1, maxWidth: 48, height: 56, borderRadius: radius.md, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   digit: { fontSize: 22, lineHeight: 28, fontVariant: ['tabular-nums'] },
   input: { ...StyleSheet.absoluteFill, opacity: 0.02, color: 'transparent' },
 });

@@ -1,13 +1,12 @@
 import { formatRupees, parseRupees, type Batch } from '@gurukool/shared';
 import { router } from 'expo-router';
-import { CurrencyInr } from 'phosphor-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Button, Field, Pills, Screen, Text, TopBar } from '@/components/ui';
 import { clockMinutes } from '@/lib/time';
-import { colors, space } from '@/theme/tokens';
+import { space } from '@/theme/tokens';
 
 import { Stepper } from '../components/Stepper';
 import { TimeField } from '../components/TimeField';
@@ -144,7 +143,6 @@ function BatchForm({ existing }: { existing?: Batch }) {
           clear('fee');
         }}
         prefix="₹"
-        icon={<CurrencyInr color={colors.muted} size={20} />}
         keyboardType="number-pad"
         placeholder="1,200"
         error={errors.fee}

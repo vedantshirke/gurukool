@@ -11,7 +11,7 @@
 - [x] T-9 G05 UPI ID with test QR (`G05-SetupUpi.tsx`; dep react-native-qrcode-svg) — AC-001.6
 - [x] T-10 G06 First batch with time pickers (`G06-SetupBatch.tsx`, `TimeField.tsx`; dep datetimepicker) — AC-001.7
 - [x] T-11 G07 Add students + completion; flow test G01→Home and resume cases (`G07-SetupStudents.tsx`, `OptionCard.tsx`, `__tests__/flow.test.tsx`) — AC-001.8, .9
-- [ ] T-12 Manual check on 360×800 emulator: en/mr/hi, 1.3× font scale, keyboard, TalkBack labels — AC-001.10
+- [ ] T-12 *(open — needs an emulator; a web pass at 360×800 is recorded below)* Manual check on 360×800 emulator: en/mr/hi, 1.3× font scale, keyboard, TalkBack labels — AC-001.10
 
 ## Notes
 - T-2: the mock app starts **signed out** (fresh install); `createMockStore()` in tests still starts as Sunita.
@@ -28,3 +28,7 @@
   day 1–28 is still valid in data and editable per student in spec 003.
 - T-11: the flow test found that `router.replace` only swaps the top screen, so Back from Home could reach setup.
   `resetTo()` clears the stack first; used after G03 and G07. "Paste a list" opens G17 until spec 003 adds paste.
+- T-12 (partial, 4 Dec 2026): walked G01→G07 in a web export at 360×800 (Playwright). Layout matches the design;
+  fixed two slips found there: the six code boxes overflowed 320 pt (now flexible, max 48) and G06 showed ₹ twice.
+  Still to do on a 360×800 Android emulator: Marathi/Hindi line heights, 1.3× font scale, keyboard over the footer,
+  the native time dialog, SMS autofill, TalkBack labels.
