@@ -5,13 +5,21 @@
  */
 import { Attendance, Batch, CalendarEvent, Due, Payment, ReminderSettings, Student, Tutor } from '@gurukool/shared';
 
+import { isAuthError } from '../errors';
 import type { Repositories } from '../types';
 
 export type ContractFixture = {
+  /** Starts signed in to an onboarded account that has at least two students in one batch. */
   repos: Repositories;
+  /** The phone of that account, and the SMS code the adapter accepts in tests. */
+  knownPhone: string;
+  otpCode: string;
   /** Puts a due into the `claimed` state, as the parent's "I've paid" tap would. */
   markClaimed(dueId: string): Promise<void>;
 };
+
+/** Resolves to the AuthError code a call failed with ('ok' if it succeeded). */
+const authCode = (p: Promise<unknown>) => p.then(() => 'ok', (e: unknown) => (isAuthError(e) ? e.code : 'other'));
 
 const NEW_BATCH = { name: 'Class 10 Board Prep', days: ['tue', 'thu', 'sat'] as const, startsAt: '19:00', endsAt: '20:30', monthlyFee: 1800_00, dueDay: 5 };
 
@@ -22,13 +30,66 @@ export function runRepositoryContract(name: string, make: () => Promise<Contract
       f = await make();
     });
 
+    describe('auth', () => {
+      it('has a session for the starting account and signs out', async () => {
+        expect((await f.repos.auth.session())?.phone).toBe(f.knownPhone);
+        await f.repos.auth.signOut();
+        expect(await f.repos.auth.session()).toBeNull();
+        expect(await f.repos.tutor.me()).toBeNull();
+      });
+
+      it('signs a new number into an empty account; G04 creates the tutor with that phone on free', async () => {
+        await f.repos.auth.signOut();
+        const phone = '+919890100001';
+        expect((await f.repos.auth.requestOtp(phone)).resendAfterSec).toBeGreaterThan(0);
+        expect(await f.repos.auth.verifyOtp(phone, f.otpCode)).toEqual({ isNewAccount: true });
+        expect(await f.repos.auth.session()).toEqual({ phone });
+        expect(await f.repos.tutor.me()).toBeNull();
+        expect(await f.repos.batches.list()).toEqual([]);
+        const t = await f.repos.tutor.create({ name: 'Asha Patil', className: 'Asha Classes', locale: 'mr', teaches: ['languages'] });
+        expect(Tutor.safeParse(t).success).toBe(true);
+        expect(t).toMatchObject({ phone, plan: 'free', locale: 'mr' });
+        expect(t.onboardedAt).toBeUndefined();
+        expect(await f.repos.tutor.me()).toEqual(t);
+      });
+
+      it('signs the known number back into its account', async () => {
+        await f.repos.auth.signOut();
+        await f.repos.auth.requestOtp(f.knownPhone);
+        expect(await f.repos.auth.verifyOtp(f.knownPhone, f.otpCode)).toEqual({ isNewAccount: false });
+        expect((await f.repos.tutor.me())?.phone).toBe(f.knownPhone);
+        expect((await f.repos.students.list()).length).toBeGreaterThan(0);
+      });
+
+      it('rejects a wrong code, locks after 5 tries, and needs a request first', async () => {
+        await f.repos.auth.signOut();
+        const phone = '+919890100002';
+        expect(await authCode(f.repos.auth.verifyOtp(phone, f.otpCode))).toBe('no_request');
+        await f.repos.auth.requestOtp(phone);
+        for (let i = 0; i < 4; i++) {
+          expect(await authCode(f.repos.auth.verifyOtp(phone, '000000'))).toBe('wrong_code');
+        }
+        expect(await authCode(f.repos.auth.verifyOtp(phone, '000000'))).toBe('too_many');
+        expect(await authCode(f.repos.auth.verifyOtp(phone, f.otpCode))).toBe('too_many');
+        await f.repos.auth.requestOtp(phone);
+        await expect(f.repos.auth.verifyOtp(phone, f.otpCode)).resolves.toEqual({ isNewAccount: true });
+      });
+
+      it('cannot create a tutor while signed out', async () => {
+        await f.repos.auth.signOut();
+        await expect(f.repos.tutor.create({ name: 'X', className: 'Y', locale: 'en' })).rejects.toThrow();
+      });
+    });
+
     describe('tutor', () => {
       it('returns a valid signed-in tutor and saves edits', async () => {
         const me = await f.repos.tutor.me();
         expect(Tutor.safeParse(me).success).toBe(true);
+        expect(me?.onboardedAt).toBeDefined();
         const updated = await f.repos.tutor.update({ className: 'Sunita Tuition' });
         expect(updated.className).toBe('Sunita Tuition');
         expect((await f.repos.tutor.me())?.className).toBe('Sunita Tuition');
+        await expect(f.repos.tutor.update({ upiVpa: 'not a vpa' })).rejects.toThrow();
       });
     });
 

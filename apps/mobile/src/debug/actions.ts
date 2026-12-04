@@ -14,7 +14,11 @@ const storeOf = (ctx: DebugContext) => ctx.store ?? mockStore;
 function refresh(ctx: DebugContext) {
   void ctx.queryClient.invalidateQueries();
   const s = storeOf(ctx).state;
-  useDevState.getState().set({ today: clock.todayIST(), plan: s.tutor.plan, account: s.students.length ? 'seeded' : 'empty' });
+  useDevState.getState().set({
+    today: clock.todayIST(),
+    plan: s.tutor?.plan ?? 'free',
+    account: !s.session ? 'signedOut' : !s.tutor ? 'onboarding' : s.students.length ? 'seeded' : 'empty',
+  });
 }
 
 /** Previous month of an IST date: "2026-01-04" → "2025-12". */
@@ -26,6 +30,7 @@ export function previousPeriod(isoDate: string): string {
 export const debugActions = {
   setPlan(ctx: DebugContext, plan: Plan) {
     const st = storeOf(ctx).state;
+    if (!st.tutor) return;
     st.tutor = { ...st.tutor, plan, planRenewsAt: plan === 'pro' ? new Date(clock.now().getTime() + 30 * 86_400_000).toISOString() : undefined };
     refresh(ctx);
   },
@@ -74,7 +79,14 @@ export const debugActions = {
     refresh(ctx);
   },
 
-  /** Back to the designed seed (Sunita's Classes). */
+  /** Signed out with nothing on the phone — walk onboarding from G01 (spec 001). */
+  freshInstall(ctx: DebugContext) {
+    storeOf(ctx).reset('fresh');
+    ctx.queryClient.clear();
+    refresh(ctx);
+  },
+
+  /** Signed in as Sunita with the designed seed, skipping OTP. */
   resetSeed(ctx: DebugContext) {
     storeOf(ctx).reset('seed');
     ctx.queryClient.clear();

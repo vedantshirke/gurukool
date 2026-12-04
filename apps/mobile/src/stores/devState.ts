@@ -7,7 +7,7 @@ import { create } from 'zustand';
 
 import { clock } from '@/services/clock';
 
-export type AccountKind = 'seeded' | 'empty';
+export type AccountKind = 'seeded' | 'empty' | 'onboarding' | 'signedOut';
 
 type DevState = {
   today: string;
@@ -21,6 +21,6 @@ export const useDevState = create<DevState>((set) => ({
   today: clock.todayIST(),
   dayOffset: 0,
   plan: 'free',
-  account: 'seeded',
+  account: 'signedOut',
   set: (patch) => set(patch),
 }));

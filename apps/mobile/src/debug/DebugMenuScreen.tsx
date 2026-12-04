@@ -12,6 +12,8 @@ import { colors, radius, space } from '@/theme/tokens';
 import { debugActions } from './actions';
 import screens from './screens.json';
 
+const ACCOUNT_LABEL = { seeded: 'Seeded account', empty: 'Empty account', onboarding: 'Mid-onboarding', signedOut: 'Signed out' } as const;
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={styles.section}>
@@ -34,7 +36,7 @@ export function DebugMenuScreen() {
       <View style={styles.status}>
         <StatusChip status={plan === 'pro' ? 'pro' : 'waived'} label={plan === 'pro' ? 'Pro' : 'Free'} />
         <StatusChip status="holiday" label={`IST ${today}${dayOffset ? ` (+${dayOffset}d)` : ''}`} />
-        <StatusChip status={account === 'empty' ? 'due' : 'paid'} label={account === 'empty' ? 'Empty account' : 'Seeded account'} />
+        <StatusChip status={account === 'seeded' ? 'paid' : 'due'} label={ACCOUNT_LABEL[account]} />
       </View>
 
       <Section title="Plan">
@@ -65,7 +67,8 @@ export function DebugMenuScreen() {
       <Section title="Data">
         <Button kind="secondary" label="Seed overdue fees" onPress={() => debugActions.seedOverdue(ctx)} />
         <Button kind="secondary" label="Empty account (first day)" onPress={() => debugActions.emptyAccount(ctx)} />
-        <Button kind="ghost" label="Reset to designed seed" onPress={() => debugActions.resetSeed(ctx)} />
+        <Button kind="secondary" label="Sign in as Sunita (designed seed)" onPress={() => debugActions.resetSeed(ctx)} />
+        <Button kind="ghost" label="Fresh install (signed out)" onPress={() => debugActions.freshInstall(ctx)} />
       </Section>
 
       <Section title="Screens">
