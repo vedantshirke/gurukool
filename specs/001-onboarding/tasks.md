@@ -1,6 +1,6 @@
 # 001 — Tasks
 
-- [ ] T-1 Shared rules + contract: phone, isValidVpa, parseRupees, optional amount in upiIntent, Tutor.onboardedAt/teaches, tests (`packages/shared`) — AC-001.2, .6, .7
+- [x] T-1 Shared rules + contract: phone, isValidVpa, parseRupees, optional amount in upiIntent, Tutor.onboardedAt/teaches, tests (`packages/shared`) — AC-001.2, .6, .7
 - [ ] T-2 Auth repository + mock session (fresh / seed / empty), tutor.create, contract suite cases, debug actions (`repositories/*`, `debug/*`) — AC-001.3, .4
 - [ ] T-3 Query keys, auth + onboarding hooks, `nextOnboardingStep` + tests, G00 launch router (`lib/queryKeys.ts`, `features/onboarding/{lib,hooks}`, `G00-Launch.tsx`) — AC-001.4, .9
 - [ ] T-4 UI: keyboard-aware Screen, SelectField, Note, Stepper, `formatClock` + tests (`components/ui`, `lib/time.ts`, `features/onboarding/components/Stepper.tsx`) — AC-001.10
