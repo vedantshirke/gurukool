@@ -1,0 +1,170 @@
+/**
+ * Repository contract suite (AC-000.4). Every adapter must pass it: the mock adapter now (__tests__/contract.test.ts), the
+ * Supabase adapter in spec 100 with the same file. It only uses the interfaces in ../types plus a small fixture
+ * for things the app itself can't do (a parent claiming a payment happens on the web page, P01).
+ */
+import { Attendance, Batch, CalendarEvent, Due, Payment, ReminderSettings, Student, Tutor } from '@gurukool/shared';
+
+import type { Repositories } from '../types';
+
+export type ContractFixture = {
+  repos: Repositories;
+  /** Puts a due into the `claimed` state, as the parent's "I've paid" tap would. */
+  markClaimed(dueId: string): Promise<void>;
+};
+
+const NEW_BATCH = { name: 'Class 10 Board Prep', days: ['tue', 'thu', 'sat'] as const, startsAt: '19:00', endsAt: '20:30', monthlyFee: 1800_00, dueDay: 5 };
+
+export function runRepositoryContract(name: string, make: () => Promise<ContractFixture> | ContractFixture) {
+  describe(`repository contract — ${name}`, () => {
+    let f: ContractFixture;
+    beforeEach(async () => {
+      f = await make();
+    });
+
+    describe('tutor', () => {
+      it('returns a valid signed-in tutor and saves edits', async () => {
+        const me = await f.repos.tutor.me();
+        expect(Tutor.safeParse(me).success).toBe(true);
+        const updated = await f.repos.tutor.update({ className: 'Sunita Tuition' });
+        expect(updated.className).toBe('Sunita Tuition');
+        expect((await f.repos.tutor.me())?.className).toBe('Sunita Tuition');
+      });
+    });
+
+    describe('batches', () => {
+      it('lists valid batches and creates a new active one', async () => {
+        const before = await f.repos.batches.list();
+        before.forEach((b) => expect(Batch.safeParse(b).success).toBe(true));
+        const b = await f.repos.batches.create({ ...NEW_BATCH, days: [...NEW_BATCH.days] });
+        expect(b.active).toBe(true);
+        expect(await f.repos.batches.list()).toHaveLength(before.length + 1);
+      });
+
+      it('rejects an invalid batch', async () => {
+        await expect(f.repos.batches.create({ ...NEW_BATCH, days: [], dueDay: 31 })).rejects.toThrow();
+      });
+    });
+
+    describe('students', () => {
+      it('lists valid students, filters by batch, gets by id', async () => {
+        const all = await f.repos.students.list();
+        expect(all.length).toBeGreaterThan(0);
+        all.forEach((s) => expect(Student.safeParse(s).success).toBe(true));
+        const batchId = all[0]!.batchId;
+        const inBatch = await f.repos.students.list({ batchId });
+        expect(inBatch.every((s) => s.batchId === batchId)).toBe(true);
+        expect(await f.repos.students.get(all[0]!.id)).toEqual(all[0]);
+        expect(await f.repos.students.get('nope')).toBeNull();
+      });
+
+      it('creates and updates a student; rejects a bad phone', async () => {
+        const [b] = await f.repos.batches.list();
+        const input = { batchId: b!.id, name: 'Ishaan Joshi', parentName: 'Mrs. Rekha Joshi', parentPhone: '+919890122654', monthlyFee: 1200_00, dueDay: 5, joinedOn: '2026-11-18' };
+        const s = await f.repos.students.create(input);
+        expect(s.active).toBe(true);
+        const u = await f.repos.students.update(s.id, { monthlyFee: 1000_00 });
+        expect(u.monthlyFee).toBe(1000_00);
+        expect(u.id).toBe(s.id);
+        await expect(f.repos.students.create({ ...input, parentPhone: '98901' })).rejects.toThrow();
+      });
+    });
+
+    describe('fees', () => {
+      it('creates one valid due per active student per month, idempotently', async () => {
+        const students = await f.repos.students.list();
+        const a = await f.repos.fees.dues('2026-11');
+        a.forEach((d) => expect(Due.safeParse(d).success).toBe(true));
+        expect(new Set(a.map((d) => d.studentId)).size).toBe(a.length);
+        expect(a.length).toBe(students.filter((s) => s.active && s.joinedOn.slice(0, 7) <= '2026-11').length);
+        const b = await f.repos.fees.dues('2026-11');
+        expect(b.map((d) => d.id).sort()).toEqual(a.map((d) => d.id).sort());
+      });
+
+      it('prorates the joining month (₹1,200 from 18 Nov → ₹520) and charges full after', async () => {
+        const [b] = await f.repos.batches.list();
+        const s = await f.repos.students.create({ batchId: b!.id, name: 'New Kid', parentName: 'Parent', parentPhone: '+919890100000', monthlyFee: 1200_00, dueDay: 5, joinedOn: '2026-11-18' });
+        const nov = (await f.repos.fees.dues('2026-11')).find((d) => d.studentId === s.id);
+        const dec = (await f.repos.fees.dues('2026-12')).find((d) => d.studentId === s.id);
+        expect(nov?.amount).toBe(520_00);
+        expect(dec?.amount).toBe(1200_00);
+        expect((await f.repos.fees.dues('2026-10')).find((d) => d.studentId === s.id)).toBeUndefined();
+      });
+
+      it('records a part payment, then the rest; issues valid payments with receipt numbers', async () => {
+        const [d] = await f.repos.fees.dues('2026-11');
+        const p1 = await f.repos.fees.recordPayment(d!.id, { amount: 500_00, method: 'cash', receivedOn: '2026-11-10' });
+        expect(Payment.safeParse(p1).success).toBe(true);
+        let now = (await f.repos.fees.dues('2026-11')).find((x) => x.id === d!.id)!;
+        expect(now.status).toBe('partial');
+        expect(now.amountPaid).toBe(500_00);
+        const p2 = await f.repos.fees.recordPayment(d!.id, { amount: d!.amount - 500_00, method: 'upi', receivedOn: '2026-11-12' });
+        expect(p2.receiptNo).not.toBe(p1.receiptNo);
+        now = (await f.repos.fees.dues('2026-11')).find((x) => x.id === d!.id)!;
+        expect(now.status).toBe('paid');
+        expect((await f.repos.fees.dueHistory(d!.studentId)).some((x) => x.id === d!.id)).toBe(true);
+      });
+
+      it('confirming a claim marks it paid; rejecting returns it to due silently', async () => {
+        const [a, b] = await f.repos.fees.dues('2026-11');
+        await f.markClaimed(a!.id);
+        const p = await f.repos.fees.confirmClaim(a!.id);
+        expect(p.amount).toBe(a!.amount);
+        await f.markClaimed(b!.id);
+        const r = await f.repos.fees.rejectClaim(b!.id);
+        expect(r.status).toBe('due');
+        expect(r.claimedAt).toBeUndefined();
+        const list = await f.repos.fees.dues('2026-11');
+        expect(list.find((x) => x.id === a!.id)?.status).toBe('paid');
+        expect(list.find((x) => x.id === b!.id)?.status).toBe('due');
+      });
+
+      it('waives a due', async () => {
+        const [d] = await f.repos.fees.dues('2026-11');
+        expect((await f.repos.fees.waive(d!.id)).status).toBe('waived');
+      });
+    });
+
+    describe('attendance', () => {
+      it('saves a day and replaces it on re-save', async () => {
+        const [s1, s2] = await f.repos.students.list();
+        const batchId = s1!.batchId;
+        const day = '2026-11-18';
+        const first: Attendance[] = [
+          { batchId, studentId: s1!.id, date: day, mark: 'present' },
+          { batchId, studentId: s2!.id, date: day, mark: 'absent' },
+        ];
+        await f.repos.attendance.save(batchId, day, first);
+        expect(await f.repos.attendance.forDay(batchId, day)).toHaveLength(2);
+        await f.repos.attendance.save(batchId, day, [{ batchId, studentId: s1!.id, date: day, mark: 'leave' }]);
+        const again = await f.repos.attendance.forDay(batchId, day);
+        expect(again).toEqual([{ batchId, studentId: s1!.id, date: day, mark: 'leave' }]);
+        expect(await f.repos.attendance.forDay(batchId, '2026-11-19')).toEqual([]);
+      });
+    });
+
+    describe('calendar', () => {
+      it('adds events and returns them for every month they touch', async () => {
+        const [b] = await f.repos.batches.list();
+        const [s] = await f.repos.students.list();
+        const holiday = await f.repos.calendar.add({ kind: 'holiday', from: '2026-11-22', to: '2026-11-22', batchIds: [b!.id], notifyParents: true });
+        await f.repos.calendar.add({ kind: 'studentLeave', studentId: s!.id, from: '2026-11-29', to: '2026-12-02' });
+        await f.repos.calendar.add({ kind: 'classChange', batchId: b!.id, date: '2026-11-28', change: 'newTime', startsAt: '16:00', endsAt: '17:30', notifyParents: true });
+        expect(CalendarEvent.safeParse(holiday).success).toBe(true);
+        expect((await f.repos.calendar.month('2026-11')).map((e) => e.kind).sort()).toEqual(['classChange', 'holiday', 'studentLeave']);
+        expect((await f.repos.calendar.month('2026-12')).map((e) => e.kind)).toEqual(['studentLeave']);
+        expect(await f.repos.calendar.month('2027-01')).toEqual([]);
+      });
+    });
+
+    describe('settings', () => {
+      it('round-trips reminder settings', async () => {
+        const s = await f.repos.settings.reminders();
+        expect(ReminderSettings.safeParse(s).success).toBe(true);
+        const next = { ...s, feeAfter10Days: !s.feeAfter10Days };
+        await f.repos.settings.setReminders(next);
+        expect(await f.repos.settings.reminders()).toEqual(next);
+      });
+    });
+  });
+}

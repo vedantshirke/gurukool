@@ -1,4 +1,34 @@
 {
-  "app": { "name": "Gurukool", "tagline": "Your tuition, organised." },
-  "tabs": { "home": "Home", "students": "Students", "attendance": "Attendance", "calendar": "Calendar", "profile": "Profile" }
+  "app": {
+    "name": "Gurukool",
+    "tagline": "Your tuition, organised."
+  },
+  "tabs": {
+    "home": "Home",
+    "students": "Students",
+    "attendance": "Attendance",
+    "calendar": "Calendar",
+    "profile": "Profile"
+  },
+  "common": {
+    "back": "Back",
+    "close": "Close"
+  },
+  "status": {
+    "paid": "Paid",
+    "due": "Due",
+    "overdue": "Overdue",
+    "claimed": "Parent says paid",
+    "partial": "Part paid",
+    "waived": "Waived",
+    "leave": "On leave",
+    "holiday": "Holiday",
+    "pro": "Pro"
+  },
+  "attendance": {
+    "presentShort": "P",
+    "absentShort": "A",
+    "markPresent": "Mark {{name}} present",
+    "markAbsent": "Mark {{name}} absent"
+  }
 }

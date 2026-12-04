@@ -61,7 +61,7 @@
   "jest": {
     "preset": "jest-expo",
     "transformIgnorePatterns": [
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@gurukool/.*|phosphor-react-native|react-native-svg|react-native-worklets|react-native-reanimated|react-native-gesture-handler)"
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|standard-navigation|@gurukool/.*|phosphor-react-native|react-native-svg|react-native-worklets|react-native-reanimated|react-native-gesture-handler)"
     ],
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"

@@ -4,6 +4,11 @@
  */
 import type { Attendance, Batch, CalendarEvent, Due, Payment, ReminderSettings, Student, Tutor } from '@gurukool/shared';
 
+/** Omit that keeps a discriminated union a union (plain Omit collapses it to the shared keys). */
+export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+export type NewCalendarEvent = DistributiveOmit<CalendarEvent, 'id'>;
+
 export interface TutorRepository {
   me(): Promise<Tutor | null>;
   update(patch: Partial<Omit<Tutor, 'id' | 'plan'>>): Promise<Tutor>;
@@ -38,7 +43,7 @@ export interface AttendanceRepository {
 
 export interface CalendarRepository {
   month(period: string): Promise<CalendarEvent[]>;
-  add(event: Omit<CalendarEvent, 'id'>): Promise<CalendarEvent>;
+  add(event: NewCalendarEvent): Promise<CalendarEvent>;
 }
 
 export interface SettingsRepository {
