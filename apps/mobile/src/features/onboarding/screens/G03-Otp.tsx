@@ -12,6 +12,7 @@ import { space } from '@/theme/tokens';
 
 import { OtpBoxes, type TextInputRef } from '../components/OtpBoxes';
 import { useRequestOtp, useVerifyOtp } from '../hooks/useAuth';
+import { resetTo } from '../lib/nextStep';
 
 const RESEND_AFTER_SEC = 30;
 
@@ -45,7 +46,7 @@ export function OtpScreen() {
     verify.mutate(
       { phone, code: value },
       {
-        onSuccess: ({ next }) => router.replace(next),
+        onSuccess: ({ next }) => resetTo(next),
         onError: (e) => {
           setCode('');
           if (isAuthError(e, 'too_many')) {

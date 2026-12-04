@@ -59,10 +59,10 @@ describe('G00–G03 (spec 001)', () => {
     expect(store.state.otp?.attempts).toBe(0);
   });
 
-  it('AC-001.4 a new number lands on G04; Sunita lands on Home', async () => {
-    const store = fresh();
-    store.state.otp = { phone: '+919890100001', attempts: 0 };
-    const r = await renderOnboarding({ store, initialUrl: '/otp?phone=%2B919890100001' });
+  it('AC-001.4 a new number lands on G04 with no way back; Sunita lands on Home', async () => {
+    const r = await renderOnboarding({ store: fresh(), initialUrl: '/sign-in' });
+    await fireEvent.changeText(await screen.findByLabelText('Mobile number'), '9890100001');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send code' }));
     await fireEvent.changeText(await screen.findByLabelText('6-digit code'), MOCK_OTP_CODE);
     expect(await screen.findByText('About your classes')).toBeTruthy();
     expect(r.getPathname()).toBe('/class');

@@ -1,5 +1,5 @@
 import type { Tutor } from '@gurukool/shared';
-import type { Href } from 'expo-router';
+import { router, type Href } from 'expo-router';
 
 import type { Session } from '@/repositories/types';
 
@@ -27,4 +27,10 @@ export function nextOnboardingStep(s: { session: Session | null; tutor: Tutor | 
   if (!s.tutor.upiVpa && s.batchCount === 0) return ROUTES.upi;
   if (s.batchCount === 0) return ROUTES.batch;
   return ROUTES.students;
+}
+
+/** Makes `route` the only screen in the stack, so Back can't return to sign-in or setup (G03, G07). */
+export function resetTo(route: Href) {
+  if (router.canDismiss()) router.dismissAll();
+  router.replace(route);
 }

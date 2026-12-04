@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Pills, Screen, Text } from '@/components/ui';
 import { SUPPORTED, type AppLocale } from '@/i18n';
 import { config } from '@/lib/config';
-import { colors, radius, space } from '@/theme/tokens';
+import { colors, space } from '@/theme/tokens';
 
 import { ROUTES } from '../lib/nextStep';
 

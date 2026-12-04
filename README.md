@@ -11,8 +11,9 @@ PR. Product and code rules are in [CLAUDE.md](CLAUDE.md); what to build next is 
 
 | Spec | Scope | Status |
 |---|---|---|
-| [000 Foundation](specs/000-foundation/spec.md) | tokens, fonts, routes G00–G37, contracts, rules, mock repos, i18n, debug menu | In progress |
-| 001–006 | Onboarding, fees, students, attendance & calendar, profile, monetization | Draft |
+| [000 Foundation](specs/000-foundation/spec.md) | tokens, fonts, routes G00–G37, contracts, rules, mock repos, i18n, UI kit, debug menu | Done except T-13 (first dev build) |
+| [001 Onboarding](specs/001-onboarding/spec.md) | G00 launch router, G01–G07 phone sign-in (mock OTP), class, UPI, first batch | In progress (manual check left) |
+| 002–006 | Fees, students, attendance & calendar, profile, monetization | Draft |
 
 ## 1. Prerequisites
 
@@ -68,7 +69,16 @@ npm run mobile:android                         # build + install a dev build on 
 cd apps/mobile && npm run build:dev:android    # or build it in the cloud with EAS, then install the APK
 ```
 
-Open the debug menu (G99) from any stub screen to jump to any route by screen ID.
+**Signing in with mock data.** The app starts signed out, like a fresh install. On G02 enter **98220 41410** to sign
+in as Sunita (the designed sample account) or any other mobile number for a new account; the code is always
+**123456**. Each reload starts signed out again (mock data lives in memory until spec 100).
+
+**Debug menu (G99).** In dev builds (or with `EXPO_PUBLIC_DEBUG_MENU=true`) long-press the logo on G01, or open
+`/debug`. It switches Free/Pro, moves the IST clock, seeds overdue fees, empties the account, signs in as Sunita
+without OTP, resets to a fresh install, and jumps to any screen or the component gallery.
+
+**Native modules.** `@react-native-community/datetimepicker` (spec 001, class times) is a native module with a config
+plugin in `app.json`. It's included in Expo Go; a development build made before spec 001 must be rebuilt.
 
 ## 4. App identity
 
@@ -88,6 +98,7 @@ Open the debug menu (G99) from any stub screen to jump to any route by screen ID
 | `npm run mobile` / `mobile:go` | Metro for a dev build / Expo Go |
 | `npm run mobile:android` / `mobile:ios` | local native build and install |
 | `npm run check` | typecheck + lint + tests in every workspace |
+| `node scripts/copy-table.mjs --write specs/NNN/spec.md <key prefixes…>` | regenerate a spec's copy table (key \| en \| mr \| hi) from the locale files |
 
 ## Keeping this README current
 
