@@ -11,8 +11,10 @@ import {
   Button,
   FeeRow,
   Field,
+  Note,
   Pills,
   Screen,
+  SelectField,
   Sheet,
   StatusChip,
   Text,
@@ -127,6 +129,14 @@ export function GalleryScreen() {
         <Field label="Parent's WhatsApp number" prefix="+91" keyboardType="phone-pad" placeholder="98901 22654" helper="Reminders and receipts go to this number." icon={<Phone color={colors.muted} size={20} />} />
         <Field label="Monthly fee" prefix="₹" value="1,200" icon={<CurrencyInr color={colors.muted} size={20} />} error="Enter an amount above ₹0" />
         <Field label="Joined on" value="18 Nov 2026" editable={false} icon={<CalendarBlank color={colors.muted} size={20} />} />
+      </Section>
+
+      <Section title="Select field and note">
+        <SelectField label="Starts" value="5:00 pm" onPress={noop} />
+        <SelectField label="Ends" value="4:00 pm" onPress={noop} error="The class must end after it starts." />
+        <Note>Use the number parents already have saved, so reminders feel familiar.</Note>
+        <Note tone="success">Sent to Mrs. Shinde on WhatsApp at 9:12 am.</Note>
+        <Note tone="secure">No KYC, no fees. Money reaches you instantly.</Note>
       </Section>
 
       <Section title="Pills — single and multi">

@@ -8,11 +8,12 @@ import type { Repositories } from './types';
 const Ctx = createContext<Repositories | null>(null);
 
 /** Picks the adapter set from EXPO_PUBLIC_DATA_SOURCE. Only `mock` exists until spec 100. */
-export function RepositoryProvider({ children }: { children: React.ReactNode }) {
+export function RepositoryProvider({ children, repos: injected }: { children: React.ReactNode; /** Tests only. */ repos?: Repositories }) {
   const repos = useMemo(() => {
+    if (injected) return injected;
     if (config.dataSource !== 'mock') console.warn(`Data source "${config.dataSource}" isn't built yet — using mock.`);
     return createMockRepositories();
-  }, []);
+  }, [injected]);
   return <Ctx.Provider value={repos}>{children}</Ctx.Provider>;
 }
 

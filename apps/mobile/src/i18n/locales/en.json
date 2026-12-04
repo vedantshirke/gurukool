@@ -12,7 +12,21 @@
   },
   "common": {
     "back": "Back",
-    "close": "Close"
+    "close": "Close",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "required": "Please fill this in.",
+    "continue": "Continue",
+    "weekdays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "am": "{{time}} am",
+    "pm": "{{time}} pm"
   },
   "status": {
     "paid": "Paid",
@@ -30,5 +44,109 @@
     "absentShort": "A",
     "markPresent": "Mark {{name}} present",
     "markAbsent": "Mark {{name}} absent"
+  },
+  "onboarding": {
+    "step": "Step {{n}} of {{total}}",
+    "welcome": {
+      "title": "Your tuition, organised.",
+      "body": "Gurukool collects fees, tracks attendance and leaves, and sends parents the right reminder at the right time.",
+      "b1Title": "Get paid on time",
+      "b1Sub": "WhatsApp reminders with a UPI pay link",
+      "b2Title": "Attendance in seconds",
+      "b2Sub": "Tap the absentees, done",
+      "b3Title": "Leaves and holidays",
+      "b3Sub": "Every parent is told automatically",
+      "language": "App language",
+      "cta": "Get started",
+      "footnote": "Parents never need to install anything."
+    },
+    "signIn": {
+      "title": "What's your mobile number?",
+      "body": "We'll send a 6-digit code by SMS. This number is also where parents can reach you.",
+      "label": "Mobile number",
+      "tip": "Use the number parents already have saved, so reminders feel familiar.",
+      "cta": "Send code",
+      "terms": "By continuing you agree to the Terms and Privacy Policy.",
+      "invalid": "Enter a 10-digit mobile number starting with 6, 7, 8 or 9.",
+      "sendFailed": "Couldn't send the code. Check your internet and try again."
+    },
+    "otp": {
+      "title": "Enter the code",
+      "sentTo": "Sent to {{phone}}",
+      "change": "Change number",
+      "a11y": "6-digit code",
+      "resendIn": "Resend code in {{time}}",
+      "resend": "Resend code",
+      "resent": "A new code is on its way.",
+      "cta": "Verify",
+      "wrong": "That code isn't right. Check the SMS and try again.",
+      "tooMany": "Too many tries. Ask for a new code.",
+      "mockHint": "Test build: the code is 123456."
+    },
+    "class": {
+      "title": "About your classes",
+      "body": "This is how your name appears on reminders and receipts.",
+      "name": "Your name",
+      "className": "Class name",
+      "classNameHelper": "Parents see this in every message.",
+      "classNamePh": "{{name}}'s Classes",
+      "town": "Town or city",
+      "teach": "What do you teach?",
+      "teaches": {
+        "school": "School subjects",
+        "competitive": "Competitive exams",
+        "arts": "Music or dance",
+        "languages": "Languages",
+        "other": "Other"
+      }
+    },
+    "upi": {
+      "title": "Where should fees go?",
+      "body": "Parents pay straight into this UPI ID. Gurukool never holds your money.",
+      "label": "UPI ID",
+      "helper": "Find it in GPay, PhonePe or Paytm under your profile.",
+      "invalid": "A UPI ID looks like name@bank, for example sunita.k@okaxis.",
+      "checkTitle": "Check it's right",
+      "checkBody": "Scan this test code with your own UPI app. It should show “{{name}}”. Don't pay.",
+      "checkEmpty": "Type your UPI ID to see a test code.",
+      "safe": "No KYC, no fees. Money reaches you instantly.",
+      "cta": "Looks right, continue",
+      "later": "I'll add it later"
+    },
+    "batch": {
+      "title": "Create your first batch",
+      "body": "A batch is a group you teach together. You can add more later.",
+      "name": "Batch name",
+      "namePh": "Evening Maths",
+      "days": "Days",
+      "starts": "Starts",
+      "ends": "Ends",
+      "fee": "Monthly fee",
+      "dueDay": "Fee due on",
+      "noDays": "Pick at least one day.",
+      "endBeforeStart": "The class must end after it starts.",
+      "feeInvalid": "Enter the monthly fee in rupees.",
+      "cta": "Create batch",
+      "dueDays": {
+        "d1": "1st",
+        "d5": "5th",
+        "d7": "7th",
+        "d10": "10th",
+        "d15": "15th"
+      },
+      "dueDayHelper": "Reminders go out on this day each month."
+    },
+    "students": {
+      "title": "Add students to {{batch}}",
+      "body": "Pick the quickest way. You only need each child's name and a parent's number.",
+      "contacts": "Pick parents from contacts",
+      "contactsSub": "Choose many at once, then add names",
+      "fastest": "Fastest",
+      "paste": "Paste a list",
+      "pasteSub": "From WhatsApp or a notebook",
+      "one": "Add one by one",
+      "oneSub": "Fill a short form for each student",
+      "skip": "Skip, I'll do it later"
+    }
   }
 }

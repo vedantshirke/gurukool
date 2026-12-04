@@ -15,7 +15,7 @@
 - [x] T-11 Debug actions: Free/Pro, advance IST day, seed overdue, empty account (`debug/actions.ts`,
       `stores/devState.ts`) — AC-000.8
 - [x] T-12 Repository contract test suite against mock (`repositories/__tests__/contract.test.ts`) — AC-000.4
-- [ ] T-13 `eas init` (creates the EAS project id), first development build on a 360×800 emulator — AC-000.9
+- [ ] T-13 *(deferred — needs the owner's Expo login and an emulator; spec 001 proceeds meanwhile)* `eas init` (creates the EAS project id), first development build on a 360×800 emulator — AC-000.9
 
 ## Notes
 

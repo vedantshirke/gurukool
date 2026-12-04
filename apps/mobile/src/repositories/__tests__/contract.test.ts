@@ -1,10 +1,12 @@
-import { createMockRepositories, createMockStore } from '../mock';
+import { createMockRepositories, createMockStore, MOCK_OTP_CODE, SEED_PHONE } from '../mock';
 import { runRepositoryContract } from '../testing/contract';
 
 runRepositoryContract('mock', () => {
   const store = createMockStore();
   return {
     repos: createMockRepositories(store),
+    knownPhone: SEED_PHONE,
+    otpCode: MOCK_OTP_CODE,
     markClaimed: async (dueId) => {
       const d = store.state.dues.get(dueId);
       if (!d) throw new Error(`No due ${dueId}`);
