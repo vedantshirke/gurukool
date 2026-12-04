@@ -24,7 +24,7 @@ Screen IDs match the design canvas ("Gurukool — Complete App Design") and Figm
 | # | Spec | Screens | Depends on |
 |---|---|---|---|
 | 000 | [Foundation](000-foundation/spec.md) — tokens, fonts, UI kit, contracts, rules, mock repos, i18n, clock, debug menu | G99, gallery | — |
-| 001 | Onboarding | G01–G07 | 000 |
+| 001 | [Onboarding](001-onboarding/spec.md) — phone sign-in (mock OTP), class, UPI, first batch, resume | G00–G07 | 000 |
 | 002 | Fees | G08–G15 | 001 |
 | 003 | Students and batches | G16–G21 | 001 |
 | 004 | Attendance, leaves and class changes | G22–G26 | 003 |
