@@ -11,7 +11,7 @@
 - [x] T-7 i18n en/mr/hi with tab labels; `Text` switches to Mukta for Devanagari — AC-000.6
 - [x] T-8 `npm install` at the root, then `npm run check` green (typecheck + lint + jest + vitest) — AC-000.1
 - [x] T-9 UI kit: StatusChip, Avatar, FeeRow, AttendanceRow, ToggleRow, TopBar, Sheet, Field, Pills — AC-000.7
-- [ ] T-10 Component gallery (`debug/GalleryScreen.tsx`) — AC-000.7
+- [x] T-10 Component gallery (`debug/GalleryScreen.tsx`) — AC-000.7
 - [ ] T-11 Debug actions: Free/Pro, advance IST day, seed overdue, empty account (`debug/actions.ts`,
       `stores/devState.ts`) — AC-000.8
 - [ ] T-12 Repository contract test suite against mock (`repositories/__tests__/contract.test.ts`) — AC-000.4

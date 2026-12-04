@@ -15,6 +15,9 @@ export function DebugMenuScreen() {
   return (
     <Screen>
       <Text variant="display">Debug menu</Text>
+      <Link href="/debug/gallery" style={styles.row}>
+        <Text variant="bodyStrong">Component gallery</Text>
+      </Link>
       {screens
         .filter((s) => !s.route.includes('['))
         .map((s) => (
