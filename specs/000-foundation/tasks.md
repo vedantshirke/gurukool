@@ -10,7 +10,7 @@
 - [x] T-6 Repository interfaces, mock adapter with seed, RepositoryProvider — AC-000.4
 - [x] T-7 i18n en/mr/hi with tab labels; `Text` switches to Mukta for Devanagari — AC-000.6
 - [x] T-8 `npm install` at the root, then `npm run check` green (typecheck + lint + jest + vitest) — AC-000.1
-- [ ] T-9 UI kit: StatusChip, Avatar, FeeRow, AttendanceRow, ToggleRow, TopBar, Sheet, Field, Pills — AC-000.7
+- [x] T-9 UI kit: StatusChip, Avatar, FeeRow, AttendanceRow, ToggleRow, TopBar, Sheet, Field, Pills — AC-000.7
 - [ ] T-10 Component gallery (`debug/GalleryScreen.tsx`) — AC-000.7
 - [ ] T-11 Debug actions: Free/Pro, advance IST day, seed overdue, empty account (`debug/actions.ts`,
       `stores/devState.ts`) — AC-000.8
@@ -23,3 +23,6 @@
   `i18n/index.ts`, same pattern as Sarav) and `npx expo export --platform android` bundles every route.
   `expo-doctor`'s three online checks still need a run on a machine with internet.
 - Package name is `app.gurukool.com` as created in Play Console. It cannot change after the first upload.
+- T-9: `StatusChip` also covers `partial`, `waived` and `pro` (needed by G19 history and G37). `Sheet` is the body of
+  a native form sheet; `standalone` draws its own corners for the gallery. Jest: `standard-navigation` added to
+  `transformIgnorePatterns` (expo-router 58 ships it as ESM). RNTL 14's `fireEvent` is async — always `await` it.
