@@ -1,0 +1,128 @@
+/**
+ * Contracts — every entity that crosses a repository boundary (CLAUDE.md rule 5).
+ * Mock adapters validate their seed data with these schemas; Supabase adapters will validate rows the same way.
+ * Money is always in whole paise (integer) to avoid float errors. Dates are ISO strings; "period" is YYYY-MM.
+ */
+import { z } from 'zod';
+
+export const Id = z.string().min(1);
+export const Paise = z.number().int().nonnegative();
+export const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD');
+export const IsoDateTime = z.string().datetime({ offset: true });
+export const Period = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'YYYY-MM');
+export const Phone = z.string().regex(/^\+91\d{10}$/, '+91 and 10 digits');
+export const Locale = z.enum(['en', 'mr', 'hi']);
+export const Weekday = z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
+export const ClockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'HH:MM, 24-hour');
+
+/** The tutor's account and class ("org"). One per tutor in v1; helpers come later. */
+export const Tutor = z.object({
+  id: Id,
+  name: z.string().min(1),
+  className: z.string().min(1),
+  town: z.string().optional(),
+  phone: Phone,
+  upiVpa: z.string().regex(/^[\w.\-]+@[\w.\-]+$/, 'name@bank').optional(),
+  locale: Locale,
+  plan: z.enum(['free', 'pro']),
+  planRenewsAt: IsoDateTime.optional(),
+});
+export type Tutor = z.infer<typeof Tutor>;
+
+export const Batch = z.object({
+  id: Id,
+  name: z.string().min(1),
+  subject: z.string().optional(),
+  days: z.array(Weekday).min(1),
+  startsAt: ClockTime,
+  endsAt: ClockTime,
+  monthlyFee: Paise,
+  dueDay: z.number().int().min(1).max(28),
+  active: z.boolean(),
+});
+export type Batch = z.infer<typeof Batch>;
+
+export const Student = z.object({
+  id: Id,
+  batchId: Id,
+  name: z.string().min(1),
+  className: z.string().optional(),
+  rollNo: z.number().int().positive().optional(),
+  parentName: z.string().min(1),
+  parentPhone: Phone,
+  parentLocale: Locale.optional(),
+  monthlyFee: Paise,
+  dueDay: z.number().int().min(1).max(28),
+  joinedOn: IsoDate,
+  active: z.boolean(),
+});
+export type Student = z.infer<typeof Student>;
+
+export const DueStatus = z.enum(['due', 'claimed', 'partial', 'paid', 'waived']);
+export type DueStatus = z.infer<typeof DueStatus>;
+
+/** One student's fee for one month. */
+export const Due = z.object({
+  id: Id,
+  studentId: Id,
+  period: Period,
+  amount: Paise,
+  amountPaid: Paise,
+  dueDate: IsoDate,
+  status: DueStatus,
+  claimedAt: IsoDateTime.optional(),
+  claimUtrLast4: z.string().regex(/^\d{4}$/).optional(),
+  paidAt: IsoDateTime.optional(),
+});
+export type Due = z.infer<typeof Due>;
+
+export const Payment = z.object({
+  id: Id,
+  dueId: Id,
+  amount: Paise.refine((n) => n > 0, 'must be more than zero'),
+  method: z.enum(['upi', 'cash', 'bank', 'gateway']),
+  receivedOn: IsoDate,
+  receiptNo: z.string().min(1),
+});
+export type Payment = z.infer<typeof Payment>;
+
+export const AttendanceMark = z.enum(['present', 'absent', 'leave']);
+export const Attendance = z.object({
+  batchId: Id,
+  studentId: Id,
+  date: IsoDate,
+  mark: AttendanceMark,
+});
+export type Attendance = z.infer<typeof Attendance>;
+
+/** Calendar items: the tutor's leave or holiday, a student's leave, or a one-off class change. */
+export const CalendarEvent = z.discriminatedUnion('kind', [
+  z.object({ id: Id, kind: z.literal('holiday'), from: IsoDate, to: IsoDate, batchIds: z.array(Id).min(1), note: z.string().optional(), notifyParents: z.boolean() }),
+  z.object({ id: Id, kind: z.literal('studentLeave'), studentId: Id, from: IsoDate, to: IsoDate, reason: z.string().optional() }),
+  z.object({
+    id: Id,
+    kind: z.literal('classChange'),
+    batchId: Id,
+    date: IsoDate,
+    change: z.enum(['newTime', 'cancel', 'extra']),
+    startsAt: ClockTime.optional(),
+    endsAt: ClockTime.optional(),
+    notifyParents: z.boolean(),
+  }),
+]);
+export type CalendarEvent = z.infer<typeof CalendarEvent>;
+
+export const ReminderKind = z.enum(['feeDue', 'feeFollowUp', 'feeFinal', 'receipt', 'holiday', 'holidayEve', 'classChange', 'classBefore', 'absent']);
+export type ReminderKind = z.infer<typeof ReminderKind>;
+
+export const ReminderSettings = z.object({
+  feeOnDueDay: z.boolean(),
+  feeAfter5Days: z.boolean(),
+  feeAfter10Days: z.boolean(),
+  beforeEachClass: z.boolean(),
+  onClassChange: z.boolean(),
+  onHoliday: z.boolean(),
+  holidayEve: z.boolean(),
+  sendTime: ClockTime,
+});
+export type ReminderSettings = z.infer<typeof ReminderSettings>;

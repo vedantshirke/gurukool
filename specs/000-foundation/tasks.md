@@ -1,0 +1,24 @@
+# 000 — Tasks
+
+- [x] T-1 Monorepo scaffold: root workspaces, `apps/mobile` (Expo 58, expo-router, app.json with `app.gurukool.com`,
+      eas.json), `packages/shared` — AC-000.9 (build check pending)
+- [x] T-2 Contracts for Tutor, Batch, Student, Due, Payment, Attendance, CalendarEvent, ReminderSettings
+      (`packages/shared/src/contracts`) — AC-000.3
+- [x] T-3 Rules + tests: limits, dues/proration, reminders, UPI link and ₹ formatting (11 tests) — AC-000.3
+- [x] T-4 Tokens and fonts from Figma "Gurukool tokens" (`theme/`) — AC-000.6
+- [x] T-5 Routes for G00–G37 + stub screens named by ID; tabs layout; G99 jump list — AC-000.2
+- [x] T-6 Repository interfaces, mock adapter with seed, RepositoryProvider — AC-000.4
+- [x] T-7 i18n en/mr/hi with tab labels; `Text` switches to Mukta for Devanagari — AC-000.6
+- [ ] T-8 `npm install` at the root, then `npm run check` green (typecheck + lint + jest + vitest) — AC-000.1
+- [ ] T-9 UI kit: StatusChip, Avatar, FeeRow, AttendanceRow, ToggleRow, TopBar, Sheet, Field, Pills — AC-000.7
+- [ ] T-10 Component gallery (`debug/GalleryScreen.tsx`) — AC-000.7
+- [ ] T-11 Debug actions: Free/Pro, advance IST day, seed overdue, empty account (`debug/actions.ts`,
+      `stores/devState.ts`) — AC-000.8
+- [ ] T-12 Repository contract test suite against mock (`repositories/__tests__/contract.test.ts`) — AC-000.4
+- [ ] T-13 `eas init` (creates the EAS project id), first development build on a 360×800 emulator — AC-000.9
+
+## Notes
+
+- Scaffold generated from Sarav's structure on 4 Dec 2026. `npm run check` was not run for `apps/mobile` yet
+  (needs the full Expo install); `packages/shared` typecheck and tests pass.
+- Package name is `app.gurukool.com` as created in Play Console. It cannot change after the first upload.

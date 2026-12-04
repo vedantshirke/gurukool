@@ -1,0 +1,4 @@
+{
+  "app": { "name": "Gurukool", "tagline": "आपकी ट्यूशन, व्यवस्थित।" },
+  "tabs": { "home": "होम", "students": "छात्र", "attendance": "हाज़िरी", "calendar": "कैलेंडर", "profile": "प्रोफ़ाइल" }
+}

@@ -1,0 +1,4 @@
+{
+  "app": { "name": "Gurukool", "tagline": "Your tuition, organised." },
+  "tabs": { "home": "Home", "students": "Students", "attendance": "Attendance", "calendar": "Calendar", "profile": "Profile" }
+}

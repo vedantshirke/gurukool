@@ -1,0 +1,21 @@
+{
+  "name": "gurukool",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "mobile": "npm run start -w @gurukool/mobile --",
+    "mobile:go": "npm run start:go -w @gurukool/mobile --",
+    "mobile:android": "npm run run:android -w @gurukool/mobile --",
+    "mobile:ios": "npm run run:ios -w @gurukool/mobile --",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "check": "npm run typecheck && npm run lint && npm run test"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

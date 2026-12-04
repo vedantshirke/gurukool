@@ -1,0 +1,233 @@
+[
+ {
+  "id": "G01",
+  "name": "Welcome",
+  "feature": "onboarding",
+  "route": "/welcome",
+  "title": "Welcome"
+ },
+ {
+  "id": "G02",
+  "name": "SignIn",
+  "feature": "onboarding",
+  "route": "/sign-in",
+  "title": "Sign in with phone"
+ },
+ {
+  "id": "G03",
+  "name": "Otp",
+  "feature": "onboarding",
+  "route": "/otp",
+  "title": "Enter code"
+ },
+ {
+  "id": "G04",
+  "name": "SetupClass",
+  "feature": "onboarding",
+  "route": "/class",
+  "title": "About your classes"
+ },
+ {
+  "id": "G05",
+  "name": "SetupUpi",
+  "feature": "onboarding",
+  "route": "/upi",
+  "title": "Your UPI ID"
+ },
+ {
+  "id": "G06",
+  "name": "SetupBatch",
+  "feature": "onboarding",
+  "route": "/batch",
+  "title": "Create first batch"
+ },
+ {
+  "id": "G07",
+  "name": "SetupStudents",
+  "feature": "onboarding",
+  "route": "/students",
+  "title": "Add your students"
+ },
+ {
+  "id": "G08",
+  "name": "Home",
+  "feature": "fees",
+  "route": "/home",
+  "title": "Home \u2014 this month's fees (G15 = first-day empty state)"
+ },
+ {
+  "id": "G09",
+  "name": "ConfirmPayment",
+  "feature": "fees",
+  "route": "/confirm-payment/[dueId]",
+  "title": "Confirm payment (sheet)"
+ },
+ {
+  "id": "G10",
+  "name": "SendReminders",
+  "feature": "fees",
+  "route": "/reminders",
+  "title": "Send reminders"
+ },
+ {
+  "id": "G11",
+  "name": "RecordPayment",
+  "feature": "fees",
+  "route": "/record-payment/[dueId]",
+  "title": "Record a cash payment (sheet)"
+ },
+ {
+  "id": "G12",
+  "name": "Receipt",
+  "feature": "fees",
+  "route": "/receipt/[paymentId]",
+  "title": "Receipt"
+ },
+ {
+  "id": "G13",
+  "name": "Report",
+  "feature": "fees",
+  "route": "/report",
+  "title": "Monthly report"
+ },
+ {
+  "id": "G14",
+  "name": "Notifications",
+  "feature": "fees",
+  "route": "/notifications",
+  "title": "Notifications"
+ },
+ {
+  "id": "G16",
+  "name": "Students",
+  "feature": "students",
+  "route": "/students",
+  "title": "Students"
+ },
+ {
+  "id": "G17",
+  "name": "AddStudent",
+  "feature": "students",
+  "route": "/student/new",
+  "title": "Add student"
+ },
+ {
+  "id": "G18",
+  "name": "ImportContacts",
+  "feature": "students",
+  "route": "/import-contacts",
+  "title": "Pick parents from contacts"
+ },
+ {
+  "id": "G19",
+  "name": "StudentDetail",
+  "feature": "students",
+  "route": "/student/[id]",
+  "title": "Student"
+ },
+ {
+  "id": "G20",
+  "name": "Batches",
+  "feature": "students",
+  "route": "/batches",
+  "title": "Batches"
+ },
+ {
+  "id": "G21",
+  "name": "AddBatch",
+  "feature": "students",
+  "route": "/batches/new",
+  "title": "New batch"
+ },
+ {
+  "id": "G22",
+  "name": "Attendance",
+  "feature": "attendance",
+  "route": "/attendance",
+  "title": "Attendance"
+ },
+ {
+  "id": "G23",
+  "name": "Calendar",
+  "feature": "calendar",
+  "route": "/calendar",
+  "title": "Calendar"
+ },
+ {
+  "id": "G24",
+  "name": "AddCalendarItem",
+  "feature": "calendar",
+  "route": "/calendar/new",
+  "title": "Add leave or holiday (sheet; G25 = student leave tab)"
+ },
+ {
+  "id": "G26",
+  "name": "ClassChange",
+  "feature": "calendar",
+  "route": "/class-change",
+  "title": "Change a class"
+ },
+ {
+  "id": "G27",
+  "name": "Profile",
+  "feature": "profile",
+  "route": "/profile",
+  "title": "Profile"
+ },
+ {
+  "id": "G28",
+  "name": "EditProfile",
+  "feature": "profile",
+  "route": "/settings/profile",
+  "title": "Edit profile"
+ },
+ {
+  "id": "G29",
+  "name": "ReminderSettings",
+  "feature": "profile",
+  "route": "/settings/reminders",
+  "title": "Reminder settings"
+ },
+ {
+  "id": "G30",
+  "name": "Templates",
+  "feature": "profile",
+  "route": "/settings/templates",
+  "title": "Message templates"
+ },
+ {
+  "id": "G31",
+  "name": "Language",
+  "feature": "profile",
+  "route": "/settings/language",
+  "title": "Language"
+ },
+ {
+  "id": "G32",
+  "name": "Help",
+  "feature": "profile",
+  "route": "/help",
+  "title": "Help and support"
+ },
+ {
+  "id": "G33",
+  "name": "Paywall",
+  "feature": "monetization",
+  "route": "/paywall",
+  "title": "Gurukool Pro (paywall)"
+ },
+ {
+  "id": "G36",
+  "name": "ProWelcome",
+  "feature": "monetization",
+  "route": "/pro-welcome",
+  "title": "Welcome to Pro"
+ },
+ {
+  "id": "G37",
+  "name": "ManagePlan",
+  "feature": "monetization",
+  "route": "/manage-plan",
+  "title": "Your plan"
+ }
+]
