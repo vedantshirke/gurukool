@@ -1,4 +1,34 @@
 {
-  "app": { "name": "Gurukool", "tagline": "आपकी ट्यूशन, व्यवस्थित।" },
-  "tabs": { "home": "होम", "students": "छात्र", "attendance": "हाज़िरी", "calendar": "कैलेंडर", "profile": "प्रोफ़ाइल" }
+  "app": {
+    "name": "Gurukool",
+    "tagline": "आपकी ट्यूशन, व्यवस्थित।"
+  },
+  "tabs": {
+    "home": "होम",
+    "students": "छात्र",
+    "attendance": "हाज़िरी",
+    "calendar": "कैलेंडर",
+    "profile": "प्रोफ़ाइल"
+  },
+  "common": {
+    "back": "वापस",
+    "close": "बंद करें"
+  },
+  "status": {
+    "paid": "जमा",
+    "due": "देय",
+    "overdue": "बकाया",
+    "claimed": "अभिभावक कहते हैं जमा किया",
+    "partial": "आंशिक जमा",
+    "waived": "माफ़",
+    "leave": "छुट्टी पर",
+    "holiday": "अवकाश",
+    "pro": "Pro"
+  },
+  "attendance": {
+    "presentShort": "उ",
+    "absentShort": "अ",
+    "markPresent": "{{name}} उपस्थित",
+    "markAbsent": "{{name}} अनुपस्थित"
+  }
 }
