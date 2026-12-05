@@ -9,8 +9,26 @@ export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omi
 
 export type NewCalendarEvent = DistributiveOmit<CalendarEvent, 'id'>;
 
+export type Session = { phone: string };
+
+/**
+ * Phone + SMS code sign-in (G02/G03). Mock: any valid number, code 123456. Supabase (spec 100): phone OTP.
+ * verifyOtp throws AuthError ('wrong_code' | 'too_many' | 'no_request').
+ */
+export interface AuthRepository {
+  session(): Promise<Session | null>;
+  requestOtp(phone: string): Promise<{ resendAfterSec: number }>;
+  verifyOtp(phone: string, code: string): Promise<{ isNewAccount: boolean }>;
+  signOut(): Promise<void>;
+}
+
+/** What G04 collects; the phone comes from the session and every account starts on the free plan. */
+export type NewTutor = Pick<Tutor, 'name' | 'className' | 'locale'> & Partial<Pick<Tutor, 'town' | 'teaches' | 'upiVpa'>>;
+
 export interface TutorRepository {
+  /** The signed-in tutor, or null when signed out or before G04 is saved. */
   me(): Promise<Tutor | null>;
+  create(input: NewTutor): Promise<Tutor>;
   update(patch: Partial<Omit<Tutor, 'id' | 'plan'>>): Promise<Tutor>;
 }
 
@@ -52,6 +70,7 @@ export interface SettingsRepository {
 }
 
 export interface Repositories {
+  auth: AuthRepository;
   tutor: TutorRepository;
   batches: BatchRepository;
   students: StudentRepository;

@@ -11,8 +11,9 @@ PR. Product and code rules are in [CLAUDE.md](CLAUDE.md); what to build next is 
 
 | Spec | Scope | Status |
 |---|---|---|
-| [000 Foundation](specs/000-foundation/spec.md) | tokens, fonts, routes G00–G37, contracts, rules, mock repos, i18n, debug menu | In progress |
-| 001–006 | Onboarding, fees, students, attendance & calendar, profile, monetization | Draft |
+| [000 Foundation](specs/000-foundation/spec.md) | tokens, fonts, routes G00–G37, contracts, rules, mock repos, i18n, UI kit, debug menu | Done except T-13 (first dev build) |
+| [001 Onboarding](specs/001-onboarding/spec.md) | G00 launch router, G01–G07 phone sign-in (mock OTP), class, UPI, first batch | Done except T-12 (emulator check) |
+| 002–006 | Fees, students, attendance & calendar, profile, monetization | Draft |
 
 ## 1. Prerequisites
 
@@ -31,11 +32,21 @@ The app supports **Android 7+** and **iOS 16.4+** (Expo SDK 58).
 ```bash
 git clone https://github.com/vedantshirke/gurukool.git
 cd gurukool
-nvm use
-npm install                              # installs apps/mobile and packages/shared
-cp .env.example apps/mobile/.env         # mock data + debug menu on
+nvm use                                  # Windows: `nvm use 22` (nvm-windows) or `fnm use`
+npm install                              # installs apps/mobile and packages/shared (~1 min)
+cp .env.example apps/mobile/.env         # mock data + debug menu on (Windows: copy .env.example apps\mobile\.env)
 npm run check                            # typecheck + lint + tests — should be green
 ```
+
+For local Android builds, Android Studio must be findable from the terminal. Add to your shell profile (macOS shown;
+on Windows set the same variables in System → Environment Variables, SDK path `%LOCALAPPDATA%\Android\Sdk`):
+
+```bash
+export ANDROID_HOME="$HOME/Library/Android/sdk"          # Linux: $HOME/Android/Sdk
+export PATH="$PATH:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools"
+```
+
+Check with `adb --version`. Android Studio ships the JDK that Gradle needs; no separate Java install.
 
 `.env` values (all public, read at build time):
 
@@ -44,31 +55,71 @@ npm run check                            # typecheck + lint + tests — should b
 | `EXPO_PUBLIC_DATA_SOURCE` | `mock` | adapter set; only `mock` exists until spec 100 |
 | `EXPO_PUBLIC_DEBUG_MENU` | `true` | shows the G99 debug menu in non-production builds |
 
-### One-time: link the EAS project
-
-```bash
-cd apps/mobile
-eas init          # creates the project under vedants99 and writes extra.eas.projectId into app.json
-```
-
-Commit the `app.json` change.
+After changing `.env`, restart Metro with a clear cache: `npm run mobile -- --clear`.
 
 ## 3. Run the app
 
-| | **Development build** (recommended) | **Expo Go** (quick look) |
-|---|---|---|
-| Start Metro | `npm run mobile` | `npm run mobile:go` |
-| Rebuild needed | after a native change (new native package, app.json plugin/icon change) | never |
+Pick one. **A** is the everyday path; **D** is the fastest first look.
 
-While everything is mocked, Expo Go works. Once WhatsApp, billing or notifications land, only a development build
-will run the app.
+### A. Android emulator, local development build (recommended)
+
+1. Android Studio → **Device Manager** → **Create device**. For the 360×800 target, use **New Hardware Profile**:
+   1080 × 2400 px, 6.3", density **480 dpi** (= 360 × 800 dp), then a recent Google APIs system image.
+2. Start the emulator.
+3. From the repo root:
+   ```bash
+   npm run mobile:android
+   ```
+   The first run generates `apps/mobile/android/` (git-ignored), builds with Gradle (5–15 min the first time),
+   installs **Gurukool** on the emulator, starts Metro and opens the app.
+4. Afterwards, day to day: `npm run mobile`, then open Gurukool on the emulator (press `a` in the Metro terminal).
+   Code changes reload instantly. **Rebuild with step 3** only after a native change: a new native package, a
+   config plugin or icon/splash change in `app.json`, or a PR whose description says "rebuild your dev build".
+
+### B. Your Android phone over USB
+
+Settings → About phone → tap **Build number** 7 times → Developer options → turn on **USB debugging**. Plug in,
+accept the prompt on the phone, check `adb devices` lists it, then run `npm run mobile:android` as in A.
+
+### C. Cloud development build (no Android Studio needed)
 
 ```bash
-npm run mobile:android                         # build + install a dev build on the running emulator/device
-cd apps/mobile && npm run build:dev:android    # or build it in the cloud with EAS, then install the APK
+npm i -g eas-cli && eas login            # Expo account vedants99
+cd apps/mobile
+eas init                                 # once: links the EAS project, writes extra.eas.projectId to app.json — commit it
+npm run build:dev:android                # ~10–20 min on EAS; ends with a link + QR to the APK
 ```
 
-Open the debug menu (G99) from any stub screen to jump to any route by screen ID.
+Install the APK on the phone, then from the repo root run `npm run mobile` and open Gurukool. Phone and computer
+must be on the same Wi-Fi; otherwise use `npm run mobile -- --tunnel`.
+
+### D. Expo Go (quick look, no build)
+
+Install **Expo Go** (a build that supports SDK 58) on the phone, run `npm run mobile:go`, scan the QR code.
+Everything in specs 000–001 works in Expo Go. Once WhatsApp, billing or notifications land, only A–C will run the app.
+
+### First run
+
+**Signing in with mock data.** The app starts signed out, like a fresh install. On G02 enter **98220 41410** to sign
+in as Sunita (the designed sample account) or any other mobile number for a new account; the code is always
+**123456**. Each reload starts signed out again (mock data lives in memory until spec 100).
+
+**Debug menu (G99).** In dev builds (or with `EXPO_PUBLIC_DEBUG_MENU=true`) long-press the logo on G01 (dev build: or run `npx uri-scheme open gurukool://debug --android`). It switches Free/Pro, moves the IST clock, seeds overdue fees, empties the
+account, signs in as Sunita without OTP, resets to a fresh install, and jumps to any screen or the component gallery.
+
+**Native modules.** `@react-native-community/datetimepicker` (spec 001, class times) is a native module with a config
+plugin in `app.json`. It's included in Expo Go; a development build made before spec 001 must be rebuilt.
+
+### Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `SDK location not found` / `adb: command not found` | set `ANDROID_HOME` and `PATH` as in section 2, open a new terminal |
+| App opens but can't reach Metro ("Could not connect to development server") | make sure `npm run mobile` is running; over USB run `adb reverse tcp:8081 tcp:8081` |
+| Red screen about a missing native module after pulling | a native dependency was added — rebuild: `npm run mobile:android` |
+| Gradle build fails after a dependency upgrade | `cd apps/mobile && npx expo prebuild --clean --platform android`, then `npm run mobile:android` |
+| Expo Go says the project is incompatible | update Expo Go, or use A–C |
+| Stale screens or `.env` not picked up | `npm run mobile -- --clear` |
 
 ## 4. App identity
 
@@ -88,6 +139,7 @@ Open the debug menu (G99) from any stub screen to jump to any route by screen ID
 | `npm run mobile` / `mobile:go` | Metro for a dev build / Expo Go |
 | `npm run mobile:android` / `mobile:ios` | local native build and install |
 | `npm run check` | typecheck + lint + tests in every workspace |
+| `node scripts/copy-table.mjs --write specs/NNN/spec.md <key prefixes…>` | regenerate a spec's copy table (key \| en \| mr \| hi) from the locale files |
 
 ## Keeping this README current
 

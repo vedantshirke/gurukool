@@ -11,7 +11,9 @@ module.exports = defineConfig([
   },
   {
     // CLAUDE.md rule 1: screens/components never touch adapters directly (AC-000.4).
+    // Tests may seed a mock store directly; they still render screens through useRepositories().
     files: ['src/features/**/*.{ts,tsx}', 'src/components/**/*.{ts,tsx}', 'src/app/**/*.{ts,tsx}'],
+    ignores: ['**/__tests__/**'],
     rules: {
       'no-restricted-imports': [
         'error',
