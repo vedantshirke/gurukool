@@ -62,4 +62,15 @@ describe('debug actions (AC-000.8)', () => {
     debugActions.resetSeed(ctx);
     expect((await repos.students.list()).length).toBeGreaterThan(0);
   });
+
+  it('fresh install signs out and wipes; sign-in-as-Sunita restores the seed', async () => {
+    const { ctx, repos } = setup();
+    debugActions.freshInstall(ctx);
+    expect(await repos.auth.session()).toBeNull();
+    expect(await repos.tutor.me()).toBeNull();
+    expect(useDevState.getState().account).toBe('signedOut');
+    debugActions.resetSeed(ctx);
+    expect((await repos.tutor.me())?.name).toBe('Sunita Kulkarni');
+    expect(useDevState.getState().account).toBe('seeded');
+  });
 });

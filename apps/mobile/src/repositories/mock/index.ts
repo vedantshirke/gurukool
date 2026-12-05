@@ -2,14 +2,26 @@
  * In-memory mock adapter. State lives in ./store (seeded to match the designs); business rules come from
  * @gurukool/shared. Every method reads store.state at call time, so a debug reset takes effect immediately.
  */
-import { Batch, Student, dueFor, statusAfterPayment, type CalendarEvent, type Due, type Payment } from '@gurukool/shared';
+import { Batch, Phone, Student, Tutor, dueFor, statusAfterPayment, type CalendarEvent, type Due, type Payment } from '@gurukool/shared';
 
 import { clock } from '@/services/clock';
 
+import { AuthError } from '../errors';
 import type { Repositories } from '../types';
-import { mockStore, type MockStore } from './store';
+import { MOCK_OTP_CODE, mockStore, newAccountState, OTP_MAX_ATTEMPTS, OTP_RESEND_AFTER_SEC, seedState, SEED_PHONE, type MockStore } from './store';
 
-export { createMockStore, mockStore, seedState, emptyState, type MockState, type MockStore } from './store';
+export {
+  createMockStore,
+  emptyState,
+  freshState,
+  MOCK_OTP_CODE,
+  mockStore,
+  SEED_PHONE,
+  seedState,
+  type MockState,
+  type MockStore,
+  type ResetKind,
+} from './store';
 
 export function createMockRepositories(store: MockStore = mockStore): Repositories {
   const st = () => store.state;
@@ -48,10 +60,51 @@ export function createMockRepositories(store: MockStore = mockStore): Repositori
     return p;
   }
 
+  function signedInTutor(): Tutor {
+    const t = st().tutor;
+    if (!t) throw new AuthError('not_signed_in');
+    return t;
+  }
+
   return {
+    auth: {
+      session: async () => st().session,
+      requestOtp: async (phone) => {
+        Phone.parse(phone);
+        st().otp = { phone, attempts: 0 };
+        return { resendAfterSec: OTP_RESEND_AFTER_SEC };
+      },
+      verifyOtp: async (phone, code) => {
+        const otp = st().otp;
+        if (!otp || otp.phone !== phone) throw new AuthError('no_request');
+        if (otp.attempts >= OTP_MAX_ATTEMPTS) throw new AuthError('too_many');
+        if (code !== MOCK_OTP_CODE) {
+          otp.attempts += 1;
+          throw new AuthError(otp.attempts >= OTP_MAX_ATTEMPTS ? 'too_many' : 'wrong_code');
+        }
+        const current = st();
+        if (current.tutor?.phone === phone || current.session?.phone === phone) {
+          // Same account (e.g. signed back in mid-onboarding): keep its data.
+          store.replace({ ...current, session: { phone }, otp: null });
+          return { isNewAccount: !current.tutor };
+        }
+        store.replace(phone === SEED_PHONE ? seedState() : newAccountState(phone));
+        return { isNewAccount: phone !== SEED_PHONE };
+      },
+      signOut: async () => {
+        st().session = null;
+      },
+    },
     tutor: {
-      me: async () => st().tutor,
-      update: async (patch) => (st().tutor = { ...st().tutor, ...patch }),
+      me: async () => (st().session ? st().tutor : null),
+      create: async (input) => {
+        const session = st().session;
+        if (!session) throw new AuthError('not_signed_in');
+        const t = Tutor.parse({ ...input, id: store.nextId('t'), phone: session.phone, plan: 'free' });
+        st().tutor = t;
+        return t;
+      },
+      update: async (patch) => (st().tutor = Tutor.parse({ ...signedInTutor(), ...patch })),
     },
     batches: {
       list: async () => st().batches.filter((b) => b.active),

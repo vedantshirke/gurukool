@@ -13,7 +13,13 @@ export const Period = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'YYYY-MM');
 export const Phone = z.string().regex(/^\+91\d{10}$/, '+91 and 10 digits');
 export const Locale = z.enum(['en', 'mr', 'hi']);
 export const Weekday = z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
+/** UPI virtual payment address: name@handle (letters, digits, dot, dash, underscore). */
+export const VPA_PATTERN = /^[\w.\-]{2,256}@[a-zA-Z][\w.\-]{1,63}$/;
 export const ClockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'HH:MM, 24-hour');
+
+/** What the tutor teaches (G04). Optional; used to tune copy and, later, analytics. */
+export const Teaching = z.enum(['school', 'competitive', 'arts', 'languages', 'other']);
+export type Teaching = z.infer<typeof Teaching>;
 
 /** The tutor's account and class ("org"). One per tutor in v1; helpers come later. */
 export const Tutor = z.object({
@@ -22,10 +28,13 @@ export const Tutor = z.object({
   className: z.string().min(1),
   town: z.string().optional(),
   phone: Phone,
-  upiVpa: z.string().regex(/^[\w.\-]+@[\w.\-]+$/, 'name@bank').optional(),
+  upiVpa: z.string().regex(VPA_PATTERN, 'name@bank').optional(),
   locale: Locale,
   plan: z.enum(['free', 'pro']),
   planRenewsAt: IsoDateTime.optional(),
+  teaches: z.array(Teaching).optional(),
+  /** Set when G07 is passed (option chosen or skipped). Unset = onboarding still in progress. */
+  onboardedAt: IsoDateTime.optional(),
 });
 export type Tutor = z.infer<typeof Tutor>;
 
