@@ -149,6 +149,11 @@ cd apps/mobile && npx expo install <pkg>   # ALWAYS use this to add mobile deps 
 
 ## Expo rules
 
+- **Expo Go first.** The team runs the app in Expo Go until a feature truly can't. Before adding a dependency,
+  confirm it is in Expo Go for SDK 58; if it isn't, prefer an Expo Go alternative (e.g. a `wa.me` / `upi://` link via
+  `Linking` instead of a native share SDK). A spec that needs a non-Expo-Go module (expected first: Play Billing in
+  spec 006) says so in `plan.md`, loads it lazily behind its repository so the rest of the app still opens in Expo Go,
+  and updates README.
 - Expo SDK **58**. Check `https://docs.expo.dev/versions/v58.0.0/` before using an Expo/RN API. Don't trust memory.
 - Add mobile dependencies only with `npx expo install` inside `apps/mobile`.
 - `ios/` and `android/` are generated (CNG) and git-ignored. Never create or edit them.

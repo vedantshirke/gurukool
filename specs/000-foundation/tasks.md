@@ -34,3 +34,5 @@
   can run it against Supabase; `__tests__/contract.test.ts` runs it on the mock. It caught two bugs, both fixed:
   generated mock ids collided with seed ids (`s1`), and `CalendarRepository.add` took `Omit<CalendarEvent,'id'>`,
   which collapses the union — now `NewCalendarEvent` (`DistributiveOmit`).
+- 5 Dec 2026: the app runs in Expo Go on the owner's phone. Decision: stay on Expo Go until a feature needs a native
+  module, so T-13 (first dev build) stays deferred until then.
