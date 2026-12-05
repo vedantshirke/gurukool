@@ -59,7 +59,7 @@ After changing `.env`, restart Metro with a clear cache: `npm run mobile -- --cl
 
 ## 3. Run the app
 
-Pick one. **A** is the everyday path; **D** is the fastest first look.
+Pick one. **D (Expo Go)** is what we use day to day for now; **A–C** are for when a native module arrives.
 
 ### A. Android emulator, local development build (recommended)
 
@@ -96,7 +96,8 @@ must be on the same Wi-Fi; otherwise use `npm run mobile -- --tunnel`.
 ### D. Expo Go (quick look, no build)
 
 Install **Expo Go** (a build that supports SDK 58) on the phone, run `npm run mobile:go`, scan the QR code.
-Everything in specs 000–001 works in Expo Go. Once WhatsApp, billing or notifications land, only A–C will run the app.
+**This is the team's default for now** (see CLAUDE.md → Expo rules): new work stays Expo Go-compatible until a
+feature can't — expected first with Play Billing (spec 006). Until then you don't need Android Studio or EAS.
 
 ### First run
 
