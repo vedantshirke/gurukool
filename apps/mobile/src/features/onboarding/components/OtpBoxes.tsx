@@ -47,9 +47,10 @@ export function OtpBoxes({ inputRef, value, onChange, label, length = 6, disable
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: space.sm, alignSelf: 'stretch', maxWidth: 6 * 48 + 5 * space.sm },
-  // Flexible width: six 48-pt boxes don't fit in 320 pt (360 screen − 2 × 20 margin).
-  box: { flex: 1, maxWidth: 48, height: 56, borderRadius: radius.md, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', gap: space.sm, alignSelf: 'stretch' },
+  // 48 pt each, shrinking only when six don't fit (320 pt = 360 screen − 2 × 20 margin). `flex: 1` + maxWidth
+  // collapsed the boxes to their borders on native Android, so grow from a fixed basis instead.
+  box: { width: 48, flexShrink: 1, minWidth: 0, height: 56, borderRadius: radius.md, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   digit: { fontSize: 22, lineHeight: 28, fontVariant: ['tabular-nums'] },
   input: { ...StyleSheet.absoluteFill, opacity: 0.02, color: 'transparent' },
 });

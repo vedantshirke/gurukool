@@ -11,11 +11,13 @@ type Props = {
   onPress: () => void;
   icon?: React.ReactNode;
   helper?: string;
+  /** Red border + message. A blank string (' ') marks the field invalid when the message is shown elsewhere. */
   error?: string;
 };
 
 /** Looks like a Field but opens a picker (time, date, list). The label + value are read as one button. */
 export function SelectField({ label, value, onPress, icon, helper, error }: Props) {
+  const message = error?.trim();
   return (
     <View style={styles.wrap}>
       <Text variant="label" color="ink2">
@@ -24,7 +26,7 @@ export function SelectField({ label, value, onPress, icon, helper, error }: Prop
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${value}`}
-        accessibilityHint={error ?? helper}
+        accessibilityHint={message || helper}
         onPress={onPress}
         style={({ pressed }) => [styles.box, error ? styles.boxError : null, pressed && { backgroundColor: colors.paper }]}>
         {icon}
@@ -33,11 +35,11 @@ export function SelectField({ label, value, onPress, icon, helper, error }: Prop
         </Text>
         <CaretDown color={colors.muted} size={18} />
       </Pressable>
-      {error ? (
+      {message ? (
         <Text variant="caption" color="danger" accessibilityLiveRegion="polite">
           {error}
         </Text>
-      ) : helper ? (
+      ) : helper && !error ? (
         <Text variant="caption" color="muted">
           {helper}
         </Text>

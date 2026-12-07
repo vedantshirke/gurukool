@@ -32,3 +32,15 @@
   fixed two slips found there: the six code boxes overflowed 320 pt (now flexible, max 48) and G06 showed ₹ twice.
   Still to do on a 360×800 Android emulator: Marathi/Hindi line heights, 1.3× font scale, keyboard over the footer,
   the native time dialog, SMS autofill, TalkBack labels.
+- T-12 (device pass, 5 Dec 2026): Galaxy Z Fold cover screen (~475×751 dp), Expo Go, en/hi/mr, font scale 1.0 and 1.3.
+  AC-001.1–.8 pass on device (G00 cold start → G01; validation on G02/G04/G05/G06; G03 auto-verify, wrong code,
+  5-try lockout, 30 s resend; G04 Back exits the app; G05 QR decodes to `upi://pay?pa=asha%40okaxis&pn=Asha`, no
+  `am`; native time dialog; G07 → Home root with G17/G18 on top; Sunita's number → Home). AC-001.9 can't be checked
+  on device (mock session is in memory; any reload signs out) and rests on `flow.test.tsx`.
+  Fixed: code boxes collapsed to their borders on native (`flex:1`+`maxWidth`) → fixed 48 basis that shrinks;
+  footer kept the nav-bar inset above the keyboard (~48 dp gap hid field errors) → inset dropped while the keyboard
+  is up; G06 time error had a blank line above it (SelectField rendered the `' '` marker); Button labels clipped
+  their last word in Hindi/Marathi → icon-less labels stretch full width.
+  Still open: other content-sized Mukta text draws wider than it measures and clips its last word — G04 "What do
+  you teach?" pills and G03 "Change number" in Marathi. Unknown whether it's Expo Go only (scoped fonts); check in
+  a dev build before fixing. Also not yet done: TalkBack walk-through, SMS autofill, 360×800 emulator.

@@ -40,13 +40,19 @@ export function Button({ label, onPress, kind = 'primary', icon, disabled, loadi
       ]}>
       {loading ? (
         <ActivityIndicator color={colors[k.fg]} />
-      ) : (
+      ) : icon ? (
         <View style={styles.row}>
           {icon}
           <Text variant="bodyStrong" color={k.fg}>
             {label}
           </Text>
         </View>
+      ) : (
+        // Full-width, centred label: on Android some Mukta (Hindi/Marathi) strings measure narrower than they draw,
+        // and a shrink-wrapped label then clipped its last word (G05 "सही है, आगे" showed as "सही है,").
+        <Text variant="bodyStrong" color={k.fg} style={styles.label}>
+          {label}
+        </Text>
       )}
     </Pressable>
   );
@@ -55,4 +61,5 @@ export function Button({ label, onPress, kind = 'primary', icon, disabled, loadi
 const styles = StyleSheet.create({
   base: { minHeight: 48, borderRadius: radius.pill, paddingHorizontal: space.xl, alignItems: 'center', justifyContent: 'center', alignSelf: 'stretch' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  label: { alignSelf: 'stretch', textAlign: 'center' },
 });

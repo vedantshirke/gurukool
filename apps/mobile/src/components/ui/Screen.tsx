@@ -1,4 +1,5 @@
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, space } from '@/theme/tokens';
@@ -16,7 +17,24 @@ type Props = {
  * Safe-area page on the ivory background. Body and footer sit in a KeyboardAvoidingView (padding on both
  * platforms — Android is edge-to-edge in SDK 58, so window resizing alone doesn't lift the footer).
  */
+/** True while the software keyboard is up. */
+function useKeyboardVisible() {
+  const [visible, setVisible] = useState(() => Keyboard.isVisible());
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setVisible(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setVisible(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return visible;
+}
+
 export function Screen({ children, header, footer, scroll = true }: Props) {
+  // The keyboard covers the navigation bar, so the footer must not add the bottom inset on top of it (found on
+  // device: a ~48 dp gap above the keyboard hid field errors below the fold).
+  const keyboardVisible = useKeyboardVisible();
   return (
     <SafeAreaView style={styles.root} edges={['top', 'left', 'right', ...(footer ? [] : (['bottom'] as const))]}>
       {header}
@@ -29,7 +47,7 @@ export function Screen({ children, header, footer, scroll = true }: Props) {
           <View style={[styles.fill, styles.content]}>{children}</View>
         )}
         {footer ? (
-          <SafeAreaView edges={['bottom']} style={styles.footer}>
+          <SafeAreaView edges={keyboardVisible ? [] : ['bottom']} style={styles.footer}>
             {footer}
           </SafeAreaView>
         ) : null}
