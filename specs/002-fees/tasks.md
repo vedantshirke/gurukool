@@ -2,7 +2,7 @@
 
 - [x] T-1 Shared: contracts (ReminderLog, AppNotification, Payment.utrLast4) + rules home, reminders queue, messages, links, report, with Vitest (`packages/shared`) — AC-002.1, .4, .7
 - [x] T-2 Repositories: fee additions, reminders, notifications; mock + contract suite; debug seed adds claim notifications (`repositories/*`, `debug/actions.ts`) — AC-002.3, .4, .8
-- [ ] T-3 App plumbing: query keys, `lib/dates.ts` (+test), `services/share.ts`, toast store + Toast, ProgressBar, Skeleton, `test-utils/renderApp.tsx` — AC-002.9
+- [x] T-3 App plumbing: query keys, `lib/dates.ts` (+test), `services/share.ts`, toast store + Toast, ProgressBar, Skeleton, `test-utils/renderApp.tsx` — AC-002.9
 - [ ] T-4 G08 Home: hooks, CollectedCard, FeeSection (see all), reminders button, bell dot, loading/error/no-dues states (`G08-Home.tsx`, `features/fees/{hooks,components}`) — AC-002.1
 - [ ] T-5 G15 first-day state in Home (`FirstDayCard.tsx`) — AC-002.2
 - [ ] T-6 G09 Confirm payment sheet + toasts (`G09-ConfirmPayment.tsx`) — AC-002.3
