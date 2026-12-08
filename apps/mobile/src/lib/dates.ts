@@ -33,3 +33,8 @@ export function istClockOf(isoDateTime: string): string {
 export function formatDateTime(isoDateTime: string, t: TFunction, thisYear?: string): string {
   return `${formatDay(istDateOf(isoDateTime), t, thisYear)}, ${formatClock(istClockOf(isoDateTime), t)}`;
 }
+
+/** For native date pickers, which work in local Date: "2026-11-18" ↔ a Date on that calendar day. */
+export const isoToPickerDate = (iso: string): Date => new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)), 12);
+export const pickerDateToIso = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

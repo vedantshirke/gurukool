@@ -7,7 +7,7 @@
 - [x] T-5 G15 first-day state in Home (`FirstDayCard.tsx`) — AC-002.2
 - [x] T-6 G09 Confirm payment sheet + toasts (`G09-ConfirmPayment.tsx`) — AC-002.3
 - [x] T-7 G10 Send reminders: queue, preview bubble, send/skip, done/empty/no-UPI states (`G10-SendReminders.tsx`, `QueueRow`, `WhatsAppBubble`, `lib/message.ts`) — AC-002.4
-- [ ] T-8 G11 Record payment sheet with date picker and receipt toggle (`G11-RecordPayment.tsx`) — AC-002.5
+- [x] T-8 G11 Record payment sheet with date picker and receipt toggle (`G11-RecordPayment.tsx`) — AC-002.5
 - [ ] T-9 G12 Receipt: card, share, resend (`G12-Receipt.tsx`, `ReceiptCard.tsx`) — AC-002.6
 - [ ] T-10 G13 Monthly report (`G13-Report.tsx`, `StatCard`, `BatchBar`) — AC-002.7
 - [ ] T-11 G14 Notifications + bell unread dot (`G14-Notifications.tsx`, `NotificationRow`) — AC-002.8
