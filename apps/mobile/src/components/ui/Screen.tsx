@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, space } from '@/theme/tokens';
@@ -11,6 +11,11 @@ type Props = {
   /** Sticky at the bottom (primary action). Rises with the keyboard. */
   footer?: React.ReactNode;
   scroll?: boolean;
+  /** Inside the tab navigator: the tab bar owns the bottom inset. */
+  inTabs?: boolean;
+  /** Pull to refresh. */
+  onRefresh?: () => void;
+  refreshing?: boolean;
 };
 
 /**
@@ -31,16 +36,20 @@ function useKeyboardVisible() {
   return visible;
 }
 
-export function Screen({ children, header, footer, scroll = true }: Props) {
+export function Screen({ children, header, footer, scroll = true, inTabs, onRefresh, refreshing = false }: Props) {
   // The keyboard covers the navigation bar, so the footer must not add the bottom inset on top of it (found on
   // device: a ~48 dp gap above the keyboard hid field errors below the fold).
   const keyboardVisible = useKeyboardVisible();
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'left', 'right', ...(footer ? [] : (['bottom'] as const))]}>
+    <SafeAreaView style={styles.root} edges={['top', 'left', 'right', ...(footer || inTabs ? [] : (['bottom'] as const))]}>
       {header}
       <KeyboardAvoidingView style={styles.fill} behavior="padding">
         {scroll ? (
-          <ScrollView style={styles.fill} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            style={styles.fill}
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.accent]} tintColor={colors.accent} /> : undefined}>
             {children}
           </ScrollView>
         ) : (

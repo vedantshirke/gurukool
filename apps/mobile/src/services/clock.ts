@@ -20,4 +20,9 @@ export const clock = {
   reset(): void {
     offsetMs = 0;
   },
+  /** Test only: pins `now()` to an ISO instant (the offset keeps the clock ticking from there). */
+  setNow(iso: string): void {
+    // eslint-disable-next-line no-restricted-properties -- the one allowed place
+    offsetMs = Date.parse(iso) - Date.now();
+  },
 };
