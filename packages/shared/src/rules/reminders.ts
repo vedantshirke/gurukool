@@ -25,3 +25,23 @@ export function feeReminderFor(due: Pick<Due, 'status' | 'dueDate'>, today: stri
   if (late === 10 && s.feeAfter10Days) return 'feeFinal';
   return null;
 }
+
+/** Which template a reminder the tutor sends by hand uses: due day → feeDue, 10+ days late → feeFinal, else follow-up. */
+export function manualReminderKind(due: Pick<Due, 'dueDate'>, today: string): ReminderKind {
+  const late = daysLate(due, today);
+  if (late === 0) return 'feeDue';
+  return late >= 10 ? 'feeFinal' : 'feeFollowUp';
+}
+
+export type QueueItem = { due: Due; kind: ReminderKind; sentToday: boolean };
+
+/**
+ * G10 queue: every due or part-paid due whose due date has come (any month), never a claimed, paid or waived one.
+ * Most late first, then by due id for a stable order. Dues reminded today are flagged, not removed.
+ */
+export function reminderQueue(outstanding: Due[], today: string, remindedToday: ReadonlySet<string>): QueueItem[] {
+  return outstanding
+    .filter((d) => (d.status === 'due' || d.status === 'partial') && d.dueDate <= today)
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.id.localeCompare(b.id))
+    .map((due) => ({ due, kind: manualReminderKind(due, today), sentToday: remindedToday.has(due.id) }));
+}

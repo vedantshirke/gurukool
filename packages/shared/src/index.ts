@@ -5,3 +5,7 @@ export * from './rules/reminders';
 export * from './rules/upi';
 export * from './rules/phone';
 export * from './rules/money';
+export * from './rules/home';
+export * from './rules/links';
+export * from './rules/messages';
+export * from './rules/report';
