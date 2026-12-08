@@ -12,7 +12,7 @@ PR. Product and code rules are in [CLAUDE.md](CLAUDE.md); what to build next is 
 | Spec | Scope | Status |
 |---|---|---|
 | [000 Foundation](specs/000-foundation/spec.md) | tokens, fonts, routes G00–G37, contracts, rules, mock repos, i18n, UI kit, debug menu | Done except T-13 (first dev build) |
-| [001 Onboarding](specs/001-onboarding/spec.md) | G00 launch router, G01–G07 phone sign-in (mock OTP), class, UPI, first batch | Done except T-12 (emulator check) |
+| [001 Onboarding](specs/001-onboarding/spec.md) | G00 launch router, G01–G07 phone sign-in (mock OTP), class, UPI, first batch | Done (device checks deferred to first dev build) |
 | 002–006 | Fees, students, attendance & calendar, profile, monetization | Draft |
 
 ## 1. Prerequisites
@@ -97,7 +97,7 @@ must be on the same Wi-Fi; otherwise use `npm run mobile -- --tunnel`.
 
 Install **Expo Go** (a build that supports SDK 58) on the phone, run `npm run mobile:go`, scan the QR code.
 **This is the team's default for now** (see CLAUDE.md → Expo rules): new work stays Expo Go-compatible until a
-feature can't — expected first with Play Billing (spec 006). Until then you don't need Android Studio or EAS.
+feature can't — expected first with real Play Billing (spec 105; spec 006 mocks purchases). Until then you don't need Android Studio or EAS.
 
 ### First run
 

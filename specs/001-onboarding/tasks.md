@@ -11,7 +11,7 @@
 - [x] T-9 G05 UPI ID with test QR (`G05-SetupUpi.tsx`; dep react-native-qrcode-svg) — AC-001.6
 - [x] T-10 G06 First batch with time pickers (`G06-SetupBatch.tsx`, `TimeField.tsx`; dep datetimepicker) — AC-001.7
 - [x] T-11 G07 Add students + completion; flow test G01→Home and resume cases (`G07-SetupStudents.tsx`, `OptionCard.tsx`, `__tests__/flow.test.tsx`) — AC-001.8, .9
-- [ ] T-12 *(open — needs an emulator; a web pass at 360×800 is recorded below)* Manual check on 360×800 emulator: en/mr/hi, 1.3× font scale, keyboard, TalkBack labels — AC-001.10
+- [x] T-12 Manual check *(device pass done; the remainder deferred — see Notes)* on 360×800 emulator: en/mr/hi, 1.3× font scale, keyboard, TalkBack labels — AC-001.10
 
 ## Notes
 - T-2: the mock app starts **signed out** (fresh install); `createMockStore()` in tests still starts as Sunita.
@@ -44,3 +44,8 @@
   Still open: other content-sized Mukta text draws wider than it measures and clips its last word — G04 "What do
   you teach?" pills and G03 "Change number" in Marathi. Unknown whether it's Expo Go only (scoped fonts); check in
   a dev build before fixing. Also not yet done: TalkBack walk-through, SMS autofill, 360×800 emulator.
+- T-12 closed (8 Dec 2026) with these **deferred to the first development build** (spec 000/T-13, expected with
+  spec 105), so spec 002 can start: (1) Mukta text drawing wider than it measures and clipping its last word —
+  G04 "What do you teach?" pills, G03 "Change number" in Marathi — check whether it reproduces outside Expo Go
+  before fixing; (2) TalkBack walk-through; (3) SMS autofill; (4) 360×800 emulator pass. AC-001.10 stays partly
+  unverified until then; AC-001.1–.9 are verified (device + tests).
