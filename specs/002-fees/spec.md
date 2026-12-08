@@ -101,7 +101,8 @@ All numbers from `monthlyReport()`. **Empty:** "No fees for {{month}}." Export (
 
 ### G14 — Notifications (`/notifications`)
 Top bar · grouped Today / Yesterday / date · rows: tinted icon tile, title, sub, time, unread dot ·
-kinds: `claim` (→ G09), `payment` (→ G12). Opening the screen marks all read (`notifications.markAllRead`).
+kinds: `claim` (→ G09), `payment` (→ G12). Unread rows are highlighted with a dot; leaving the screen marks all read
+(`notifications.markAllRead`), so the bell's dot is gone when the tutor is back on Home.
 **Empty:** `notifications.empty`.
 
 ## Data & contracts
@@ -167,8 +168,8 @@ Reserved for spec 106: `home_viewed`, `claim_confirmed`, `claim_rejected`, `remi
   the system share sheet; Resend opens WhatsApp with the receipt message and link.
 - AC-002.7 Given the seed, G13 shows numbers equal to `monthlyReport()` for that month (Vitest covers the rule:
   on-time, average delay, by batch, by method, waived excluded).
-- AC-002.8 Given new claims or payments, the bell shows an unread dot; G14 lists them newest first, grouped by day;
-  opening it clears the dot; tapping a claim opens G09, a payment opens G12.
+- AC-002.8 Given new claims or payments, the bell shows an unread dot; G14 lists them newest first, grouped by day, new
+  ones highlighted; coming back from it clears the dot; tapping a claim opens G09, a payment opens G12.
 - AC-002.9 All fee screens: tokens only, every pressable labelled, 48-pt targets, amounts tabular, Marathi and Hindi
   complete, no clipping at 1.3× (manual, recorded in tasks.md; device checks may be deferred as in 001).
 

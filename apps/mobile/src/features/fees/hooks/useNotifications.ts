@@ -1,7 +1,7 @@
-/** G14: the feed joined to dues, payments and students; opening the screen marks everything read. */
+/** G14: the feed joined to dues, payments and students. Unread items show as new; leaving the screen marks all read. */
 import { istDateOf } from '@gurukool/shared';
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 
 import { useStudents } from '@/features/shared/hooks/useCore';
 import { qk } from '@/lib/queryKeys';
@@ -20,16 +20,10 @@ export function useNotificationFeed() {
     queries: items.flatMap((n) => (n.paymentId ? [n.paymentId] : [])).map((id) => ({ queryKey: qk.payment(id), queryFn: () => fees.payment(id) })),
   });
 
-  // What was unread when the screen opened stays marked as new for this visit.
-  const unreadAtOpen = useRef<Set<string> | null>(null);
-  if (unreadAtOpen.current === null && list.data) unreadAtOpen.current = new Set(list.data.filter((n) => !n.readAt).map((n) => n.id));
-
   const markRead = useMutation({ mutationFn: () => notifications.markAllRead(), onSuccess: () => qc.invalidateQueries({ queryKey: qk.notifications }) });
-  const hasUnread = items.some((n) => !n.readAt);
   const { mutate } = markRead;
-  useEffect(() => {
-    if (hasUnread) mutate();
-  }, [hasUnread, mutate]);
+  // Mark read on leaving, so the tutor still sees which ones are new while the screen is open.
+  useEffect(() => () => mutate(), [mutate]);
 
   const dueById = new Map(dues.flatMap((q) => (q.data ? [[q.data.id, q.data] as const] : [])));
   const payById = new Map(payments.flatMap((q) => (q.data ? [[q.data.id, q.data] as const] : [])));
@@ -38,7 +32,7 @@ export function useNotificationFeed() {
     const due = dueById.get(n.dueId);
     const student = due ? studentById.get(due.studentId) : undefined;
     if (!due || !student) return [];
-    return [{ n, due, student, payment: n.paymentId ? payById.get(n.paymentId) : undefined, day: istDateOf(n.createdAt), isNew: unreadAtOpen.current?.has(n.id) ?? false }];
+    return [{ n, due, student, payment: n.paymentId ? payById.get(n.paymentId) : undefined, day: istDateOf(n.createdAt), isNew: !n.readAt }];
   });
   const isPending = list.isPending || students.isPending || dues.some((q) => q.isPending) || payments.some((q) => q.isPending);
   return { isPending, isError: list.isError, rows };

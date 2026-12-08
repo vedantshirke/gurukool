@@ -18,9 +18,10 @@ describe('G14 Notifications (AC-002.8)', () => {
     expect(await screen.findByText('Today')).toBeTruthy();
     expect(screen.getByText('Yesterday')).toBeTruthy();
     expect(screen.getAllByText("Riya's parent says they've paid ₹1,200")).toHaveLength(2);
-    await waitFor(() => expect(store.state.notifications.every((n) => n.readAt)).toBe(true));
+    expect(store.state.notifications.some((n) => !n.readAt)).toBe(true);
 
     router.back();
+    await waitFor(() => expect(store.state.notifications.every((n) => n.readAt)).toBe(true));
     expect(await screen.findByRole('button', { name: 'Notifications' })).toBeTruthy();
 
     router.push('/notifications');
