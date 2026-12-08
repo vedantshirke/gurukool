@@ -113,6 +113,7 @@ New in `packages/shared/src/contracts`:
 Repository changes (`repositories/types.ts`):
 ```ts
 fees.outstanding(): Promise<Due[]>            // every due / partial / claimed due, any month up to the current one
+fees.due(id): Promise<Due | null>
 fees.payment(id): Promise<Payment | null>
 fees.payments(period): Promise<Payment[]>     // payments against that month's dues
 fees.paymentsForDue(dueId): Promise<Payment[]>

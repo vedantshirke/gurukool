@@ -189,6 +189,8 @@ export function runRepositoryContract(name: string, make: () => Promise<Contract
         expect(p).toMatchObject({ method: 'upi', utrLast4: '4821' });
         expect(await f.repos.fees.payment(p.id)).toEqual(p);
         expect(await f.repos.fees.payment('nope')).toBeNull();
+        expect((await f.repos.fees.due(a!.id))?.status).toBe('paid');
+        expect(await f.repos.fees.due('nope')).toBeNull();
         expect(await f.repos.fees.paymentsForDue(a!.id)).toEqual([p]);
         await expect(f.repos.fees.confirmClaim(a!.id)).rejects.toThrow();
 

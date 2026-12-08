@@ -56,6 +56,7 @@ export interface FeeRepository {
   rejectClaim(dueId: string): Promise<Due>;
   recordPayment(dueId: string, input: Pick<Payment, 'amount' | 'method' | 'receivedOn'>): Promise<Payment>;
   waive(dueId: string): Promise<Due>;
+  due(id: string): Promise<Due | null>;
   payment(id: string): Promise<Payment | null>;
   /** Payments made against that month's dues. */
   payments(period: string): Promise<Payment[]>;

@@ -7,6 +7,7 @@ export const qk = {
   dues: (period: string) => ['dues', period] as const,
   allDues: ['dues'] as const,
   outstanding: ['outstanding'] as const,
+  due: (id: string) => ['due', id] as const,
   payment: (id: string) => ['payment', id] as const,
   payments: (period: string) => ['payments', period] as const,
   allPayments: ['payments'] as const,
@@ -16,4 +17,4 @@ export const qk = {
 };
 
 /** Every key whose data a fee mutation (confirm, reject, record) can change. */
-export const FEE_KEYS = [qk.allDues, qk.outstanding, qk.allPayments, ['payment'], qk.notifications] as const;
+export const FEE_KEYS = [qk.allDues, qk.outstanding, qk.allPayments, ['payment'], ['due'], qk.notifications] as const;

@@ -160,6 +160,7 @@ export function createMockRepositories(store: MockStore = mockStore): Repositori
         if (input.amount > d.amount - d.amountPaid) throw new Error('More than is due');
         return pay(d, input.amount, input.method, input.receivedOn);
       },
+      due: async (id) => st().dues.get(id) ?? null,
       payment: async (id) => st().payments.find((p) => p.id === id) ?? null,
       payments: async (period) => {
         const ids = new Set([...st().dues.values()].filter((d) => d.period === period).map((d) => d.id));
