@@ -1,21 +1,11 @@
-import { QueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { fireEvent, screen, waitFor, within } from 'expo-router/testing-library';
 
-import { debugActions } from '@/debug/actions';
 import i18n from '@/i18n';
 import { createMockStore } from '@/repositories/mock';
 import { clock } from '@/services/clock';
+import { DESIGN_NOW, seededStore } from '@/test-utils/feeFixtures';
 import { renderApp } from '@/test-utils/renderApp';
-
-/** 18 Nov 2026, 10:00 IST — the designs' "today". */
-export const DESIGN_NOW = '2026-11-18T04:30:00Z';
-
-export function seededStore() {
-  const store = createMockStore();
-  debugActions.seedOverdue({ queryClient: new QueryClient(), store });
-  return store;
-}
 
 beforeEach(() => clock.setNow(DESIGN_NOW));
 afterEach(async () => {

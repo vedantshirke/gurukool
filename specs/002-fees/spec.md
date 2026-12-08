@@ -241,6 +241,7 @@ Messages to **parents** are not app copy: they are the default templates in `pac
 | `fees.confirm.confirmed` | Payment confirmed. Receipt ready. | पेमेंट नोंदवले. पावती तयार. | भुगतान दर्ज हुआ. रसीद तैयार. |
 | `fees.confirm.rejected` | Okay — it stays due. The parent isn't told. | ठीक आहे — फी देय राहील. पालकांना कळवले जात नाही. | ठीक है — फ़ीस देय रहेगी. अभिभावक को नहीं बताया जाता. |
 | `fees.confirm.gone` | This payment was already handled. | हे पेमेंट आधीच नोंदवले आहे. | यह भुगतान पहले ही दर्ज हो चुका है. |
+| `fees.confirm.viewReceipt` | View receipt | पावती पहा | रसीद देखें |
 | `fees.reminders.title` | Send reminders | आठवण पाठवा | रिमाइंडर भेजें |
 | `fees.reminders.intro` | {{count}} parents haven't paid. Each message opens in your WhatsApp, so it comes from your own number. Just tap send. | {{count}} पालकांनी भरले नाही. प्रत्येक मेसेज तुमच्या WhatsApp मध्ये उघडतो, म्हणजे तो तुमच्याच नंबरवरून जातो. फक्त पाठवा दाबा. | {{count}} अभिभावकों ने भुगतान नहीं किया. हर मैसेज आपके WhatsApp में खुलता है, यानी आपके अपने नंबर से जाता है. बस भेजें दबाएँ. |
 | `fees.reminders.intro_one` | 1 parent hasn't paid. The message opens in your WhatsApp, so it comes from your own number. Just tap send. | 1 पालकाने भरले नाही. मेसेज तुमच्या WhatsApp मध्ये उघडतो, म्हणजे तो तुमच्याच नंबरवरून जातो. फक्त पाठवा दाबा. | 1 अभिभावक ने भुगतान नहीं किया. मैसेज आपके WhatsApp में खुलता है, यानी आपके अपने नंबर से जाता है. बस भेजें दबाएँ. |

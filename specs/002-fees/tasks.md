@@ -5,7 +5,7 @@
 - [x] T-3 App plumbing: query keys, `lib/dates.ts` (+test), `services/share.ts`, toast store + Toast, ProgressBar, Skeleton, `test-utils/renderApp.tsx` — AC-002.9
 - [x] T-4 G08 Home: hooks, CollectedCard, FeeSection (see all), reminders button, bell dot, loading/error/no-dues states (`G08-Home.tsx`, `features/fees/{hooks,components}`) — AC-002.1
 - [x] T-5 G15 first-day state in Home (`FirstDayCard.tsx`) — AC-002.2
-- [ ] T-6 G09 Confirm payment sheet + toasts (`G09-ConfirmPayment.tsx`) — AC-002.3
+- [x] T-6 G09 Confirm payment sheet + toasts (`G09-ConfirmPayment.tsx`) — AC-002.3
 - [ ] T-7 G10 Send reminders: queue, preview bubble, send/skip, done/empty/no-UPI states (`G10-SendReminders.tsx`, `QueueRow`, `WhatsAppBubble`, `lib/message.ts`) — AC-002.4
 - [ ] T-8 G11 Record payment sheet with date picker and receipt toggle (`G11-RecordPayment.tsx`) — AC-002.5
 - [ ] T-9 G12 Receipt: card, share, resend (`G12-Receipt.tsx`, `ReceiptCard.tsx`) — AC-002.6

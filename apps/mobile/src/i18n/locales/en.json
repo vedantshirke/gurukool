@@ -220,7 +220,8 @@
       "no": "Not received yet",
       "confirmed": "Payment confirmed. Receipt ready.",
       "rejected": "Okay — it stays due. The parent isn't told.",
-      "gone": "This payment was already handled."
+      "gone": "This payment was already handled.",
+      "viewReceipt": "View receipt"
     },
     "reminders": {
       "title": "Send reminders",
