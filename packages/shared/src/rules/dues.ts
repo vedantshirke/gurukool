@@ -64,3 +64,9 @@ export function daysLate(due: Pick<Due, 'dueDate'>, today: string): number {
   const b = Date.parse(`${today}T00:00:00Z`);
   return Math.max(0, Math.round((b - a) / 86_400_000));
 }
+
+/** The IST calendar day of an ISO timestamp: "2026-11-17T20:42:00Z" → "2026-11-18" (02:12 IST). */
+export function istDateOf(isoDateTime: string): string {
+  const ms = Date.parse(isoDateTime) + 330 * 60_000;
+  return new Date(ms).toISOString().slice(0, 10);
+}

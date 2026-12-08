@@ -3,7 +3,9 @@
  * Supabase adapter in spec 100 with the same file. It only uses the interfaces in ../types plus a small fixture
  * for things the app itself can't do (a parent claiming a payment happens on the web page, P01).
  */
-import { Attendance, Batch, CalendarEvent, Due, Payment, ReminderSettings, Student, Tutor } from '@gurukool/shared';
+import { AppNotification, Attendance, Batch, CalendarEvent, Due, Payment, ReminderLog, ReminderSettings, Student, Tutor } from '@gurukool/shared';
+
+import { clock } from '@/services/clock';
 
 import { isAuthError } from '../errors';
 import type { Repositories } from '../types';
@@ -14,7 +16,7 @@ export type ContractFixture = {
   /** The phone of that account, and the SMS code the adapter accepts in tests. */
   knownPhone: string;
   otpCode: string;
-  /** Puts a due into the `claimed` state, as the parent's "I've paid" tap would. */
+  /** Puts a due into the `claimed` state with UPI reference 4821, as the parent's "I've paid" tap would. */
   markClaimed(dueId: string): Promise<void>;
 };
 
@@ -180,9 +182,70 @@ export function runRepositoryContract(name: string, make: () => Promise<Contract
         expect(list.find((x) => x.id === b!.id)?.status).toBe('due');
       });
 
+      it('confirming copies the UPI last 4 and notifies; part payments keep a claim partial on reject', async () => {
+        const [a, b] = await f.repos.fees.dues('2026-11');
+        await f.markClaimed(a!.id);
+        const p = await f.repos.fees.confirmClaim(a!.id);
+        expect(p).toMatchObject({ method: 'upi', utrLast4: '4821' });
+        expect(await f.repos.fees.payment(p.id)).toEqual(p);
+        expect(await f.repos.fees.payment('nope')).toBeNull();
+        expect(await f.repos.fees.paymentsForDue(a!.id)).toEqual([p]);
+        await expect(f.repos.fees.confirmClaim(a!.id)).rejects.toThrow();
+
+        await f.repos.fees.recordPayment(b!.id, { amount: 100_00, method: 'cash', receivedOn: '2026-11-03' });
+        await f.markClaimed(b!.id);
+        expect((await f.repos.fees.rejectClaim(b!.id)).status).toBe('partial');
+      });
+
+      it('refuses a payment above what is still due', async () => {
+        const [d] = await f.repos.fees.dues('2026-11');
+        await expect(f.repos.fees.recordPayment(d!.id, { amount: d!.amount + 1, method: 'cash', receivedOn: '2026-11-03' })).rejects.toThrow();
+      });
+
+      it('lists payments by month and outstanding dues up to the current month', async () => {
+        const nov = await f.repos.fees.dues('2026-11');
+        const p = await f.repos.fees.recordPayment(nov[0]!.id, { amount: nov[0]!.amount, method: 'cash', receivedOn: '2026-11-03' });
+        await f.markClaimed(nov[1]!.id);
+        expect((await f.repos.fees.payments('2026-11')).map((x) => x.id)).toEqual([p.id]);
+        expect(await f.repos.fees.payments('2026-10')).toEqual([]);
+        const out = await f.repos.fees.outstanding();
+        out.forEach((d) => expect(Due.safeParse(d).success).toBe(true));
+        expect(out.every((d) => ['due', 'partial', 'claimed'].includes(d.status))).toBe(true);
+        expect(out.some((d) => d.id === nov[0]!.id)).toBe(false);
+        expect(out.find((d) => d.id === nov[1]!.id)?.status).toBe('claimed');
+        // This month's dues exist once outstanding() has run.
+        expect(out.some((d) => d.period === clock.todayIST().slice(0, 7))).toBe(true);
+      });
+
       it('waives a due', async () => {
         const [d] = await f.repos.fees.dues('2026-11');
         expect((await f.repos.fees.waive(d!.id)).status).toBe('waived');
+      });
+    });
+
+    describe('reminders', () => {
+      it('logs a manual reminder and finds it by IST day', async () => {
+        const [d] = await f.repos.fees.dues('2026-11');
+        const r = await f.repos.reminders.log({ dueId: d!.id, kind: 'feeFollowUp', channel: 'whatsapp_manual' });
+        expect(ReminderLog.safeParse(r).success).toBe(true);
+        expect((await f.repos.reminders.sentOn(clock.todayIST())).map((x) => x.id)).toEqual([r.id]);
+        expect(await f.repos.reminders.sentOn('2000-01-01')).toEqual([]);
+      });
+    });
+
+    describe('notifications', () => {
+      it('adds claim and payment items newest first and marks them read', async () => {
+        const [a, b] = await f.repos.fees.dues('2026-11');
+        await f.markClaimed(a!.id);
+        await f.repos.fees.recordPayment(b!.id, { amount: 100_00, method: 'cash', receivedOn: '2026-11-03' });
+        const list = await f.repos.notifications.list();
+        list.forEach((n) => expect(AppNotification.safeParse(n).success).toBe(true));
+        expect(list.map((n) => n.kind).sort()).toEqual(['claim', 'payment']);
+        expect(list.find((n) => n.kind === 'payment')?.paymentId).toBeDefined();
+        expect([...list].sort((x, y) => y.createdAt.localeCompare(x.createdAt))).toEqual(list);
+        expect(list.every((n) => !n.readAt)).toBe(true);
+        await f.repos.notifications.markAllRead();
+        expect((await f.repos.notifications.list()).every((n) => n.readAt)).toBe(true);
       });
     });
 

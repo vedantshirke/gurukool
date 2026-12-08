@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { AppNotification, Batch, Due, Payment, ReminderLog, Student } from '../contracts';
+import { istDateOf } from './dues';
 import { feeSummary, homeBuckets, stillDue } from './home';
 import { payLink, receiptLink, waLink } from './links';
 import { monthName, renderMessage, renderTemplate } from './messages';
@@ -144,5 +145,13 @@ describe('contracts', () => {
     expect(ReminderLog.safeParse({ id: 'r1', dueId: 'd1', kind: 'feeDue', channel: 'whatsapp_manual', sentAt: '2026-11-18T10:00:00+05:30' }).success).toBe(true);
     expect(AppNotification.safeParse({ id: 'n1', kind: 'claim', createdAt: '2026-11-17T20:42:00Z', dueId: 'd1' }).success).toBe(true);
     expect(Payment.safeParse({ id: 'p', dueId: 'd', amount: 1, method: 'upi', receivedOn: '2026-11-01', receiptNo: 'x', utrLast4: '482' }).success).toBe(false);
+  });
+});
+
+describe('istDateOf', () => {
+  it('uses the IST day', () => {
+    expect(istDateOf('2026-11-17T20:42:00Z')).toBe('2026-11-18');
+    expect(istDateOf('2026-11-17T18:29:59Z')).toBe('2026-11-17');
+    expect(istDateOf('2026-11-17T23:59:00+05:30')).toBe('2026-11-17');
   });
 });

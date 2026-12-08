@@ -3,7 +3,7 @@
 import { dueFor, type Plan } from '@gurukool/shared';
 import type { QueryClient } from '@tanstack/react-query';
 
-import { mockStore, type MockStore } from '@/repositories/mock';
+import { mockStore, simulateParentClaim, type MockStore } from '@/repositories/mock';
 import { clock } from '@/services/clock';
 import { useDevState } from '@/stores/devState';
 
@@ -67,8 +67,11 @@ export const debugActions = {
     }
     const thisMonth = [...st.dues.values()].filter((d) => d.period === current && d.status === 'due');
     const [claimed, paid] = thisMonth;
-    if (claimed) st.dues.set(claimed.id, { ...claimed, status: 'claimed', claimedAt: clock.now().toISOString(), claimUtrLast4: '4821' });
-    if (paid) st.dues.set(paid.id, { ...paid, status: 'paid', amountPaid: paid.amount, paidAt: clock.now().toISOString() });
+    if (claimed) simulateParentClaim(store, claimed.id, clock.now().toISOString(), '4821');
+    if (paid) {
+      st.dues.set(paid.id, { ...paid, status: 'paid', amountPaid: paid.amount, paidAt: clock.now().toISOString() });
+      st.payments.push({ id: store.nextId('p'), dueId: paid.id, amount: paid.amount, method: 'upi', receivedOn: clock.todayIST(), receiptNo: `GK-${current.slice(0, 4)}-${1000 + st.payments.length + 1}` });
+    }
     refresh(ctx);
   },
 

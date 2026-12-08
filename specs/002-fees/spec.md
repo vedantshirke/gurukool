@@ -57,7 +57,8 @@ students** → `/student/new?batchId=<first batch>` (spec 003) · empty illustra
 "Marked paid on {{date}}", and "UPI reference ending 4821" when given · info note · **Yes, I received it**
 (primary) · **Not received yet** (secondary).
 - Yes → `fees.confirmClaim` → close the sheet → toast "Payment confirmed. Receipt ready." with **Send receipt**
-  action → G12. No → `fees.rejectClaim` → close → toast "Okay — it stays due…". The parent is never told.
+  action → G12. No → `fees.rejectClaim` → close → toast "Okay — it stays due…" (the due returns to `due`, or `partial` if part was
+  paid before). The parent is never told.
 - If the due is no longer `claimed` (handled elsewhere): show `confirm.gone` and a Close button.
 - **Loading:** button spinners; buttons disabled while either runs. **Error:** `common.errorGeneric` above buttons.
 

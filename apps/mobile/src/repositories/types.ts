@@ -2,7 +2,7 @@
  * Repository interfaces (CLAUDE.md rule 1). Screens reach these only through useRepositories(); the mock adapter
  * implements them now, a Supabase adapter later — with no screen changes.
  */
-import type { Attendance, Batch, CalendarEvent, Due, Payment, ReminderSettings, Student, Tutor } from '@gurukool/shared';
+import type { AppNotification, Attendance, Batch, CalendarEvent, Due, Payment, ReminderLog, ReminderSettings, Student, Tutor } from '@gurukool/shared';
 
 /** Omit that keeps a discriminated union a union (plain Omit collapses it to the shared keys). */
 export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
@@ -47,11 +47,33 @@ export interface StudentRepository {
 export interface FeeRepository {
   /** Dues for a month, created on demand from students (rules/dues.ts). */
   dues(period: string): Promise<Due[]>;
+  /** Every due, part-paid or claimed due from any month up to the current one (creates this month's first). */
+  outstanding(): Promise<Due[]>;
   dueHistory(studentId: string): Promise<Due[]>;
+  /** Marks a claimed due paid in full (UPI), copying the parent's UPI last 4 onto the payment. */
   confirmClaim(dueId: string): Promise<Payment>;
+  /** Returns a claimed due to `due`. The parent is not told. */
   rejectClaim(dueId: string): Promise<Due>;
   recordPayment(dueId: string, input: Pick<Payment, 'amount' | 'method' | 'receivedOn'>): Promise<Payment>;
   waive(dueId: string): Promise<Due>;
+  payment(id: string): Promise<Payment | null>;
+  /** Payments made against that month's dues. */
+  payments(period: string): Promise<Payment[]>;
+  paymentsForDue(dueId: string): Promise<Payment[]>;
+}
+
+/** Reminders the tutor opened in WhatsApp (G10). */
+export interface ReminderRepository {
+  log(input: Omit<ReminderLog, 'id' | 'sentAt'>): Promise<ReminderLog>;
+  /** Reminders logged on an IST day (YYYY-MM-DD). */
+  sentOn(date: string): Promise<ReminderLog[]>;
+}
+
+/** In-app feed (G14). */
+export interface NotificationRepository {
+  /** Newest first. */
+  list(): Promise<AppNotification[]>;
+  markAllRead(): Promise<void>;
 }
 
 export interface AttendanceRepository {
@@ -75,6 +97,8 @@ export interface Repositories {
   batches: BatchRepository;
   students: StudentRepository;
   fees: FeeRepository;
+  reminders: ReminderRepository;
+  notifications: NotificationRepository;
   attendance: AttendanceRepository;
   calendar: CalendarRepository;
   settings: SettingsRepository;
