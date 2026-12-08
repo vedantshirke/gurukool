@@ -6,7 +6,7 @@
 - [x] T-4 G08 Home: hooks, CollectedCard, FeeSection (see all), reminders button, bell dot, loading/error/no-dues states (`G08-Home.tsx`, `features/fees/{hooks,components}`) — AC-002.1
 - [x] T-5 G15 first-day state in Home (`FirstDayCard.tsx`) — AC-002.2
 - [x] T-6 G09 Confirm payment sheet + toasts (`G09-ConfirmPayment.tsx`) — AC-002.3
-- [ ] T-7 G10 Send reminders: queue, preview bubble, send/skip, done/empty/no-UPI states (`G10-SendReminders.tsx`, `QueueRow`, `WhatsAppBubble`, `lib/message.ts`) — AC-002.4
+- [x] T-7 G10 Send reminders: queue, preview bubble, send/skip, done/empty/no-UPI states (`G10-SendReminders.tsx`, `QueueRow`, `WhatsAppBubble`, `lib/message.ts`) — AC-002.4
 - [ ] T-8 G11 Record payment sheet with date picker and receipt toggle (`G11-RecordPayment.tsx`) — AC-002.5
 - [ ] T-9 G12 Receipt: card, share, resend (`G12-Receipt.tsx`, `ReceiptCard.tsx`) — AC-002.6
 - [ ] T-10 G13 Monthly report (`G13-Report.tsx`, `StatCard`, `BatchBar`) — AC-002.7
@@ -18,3 +18,7 @@
   `Screen` gained `inTabs` (no bottom inset under the tab bar) and pull-to-refresh. `clock.setNow()` added for tests,
   which pin "today" to 18 Nov 2026, the designs' date. With the seed + "Seed overdue fees" on that day: ₹1,000 of
   ₹8,300, 6 yet to pay, 12 overdue (7 October + 5 November), 1 claim, 1 paid.
+- T-7: new colour token `whatsappSoft` (#DCF3E3, the bubble in the designs) — **add it to Figma "Gurukool tokens"**.
+  The reminder is logged when WhatsApp opens; we can't see whether Send was pressed there. Skip only reorders
+  for the current visit. Tests: render once per test and navigate (expo-router keeps one app instance; a second
+  render in the same test renders nothing).

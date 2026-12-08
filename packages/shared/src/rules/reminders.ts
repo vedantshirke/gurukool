@@ -27,13 +27,15 @@ export function feeReminderFor(due: Pick<Due, 'status' | 'dueDate'>, today: stri
 }
 
 /** Which template a reminder the tutor sends by hand uses: due day → feeDue, 10+ days late → feeFinal, else follow-up. */
-export function manualReminderKind(due: Pick<Due, 'dueDate'>, today: string): ReminderKind {
+export type FeeReminderKind = Extract<ReminderKind, 'feeDue' | 'feeFollowUp' | 'feeFinal'>;
+
+export function manualReminderKind(due: Pick<Due, 'dueDate'>, today: string): FeeReminderKind {
   const late = daysLate(due, today);
   if (late === 0) return 'feeDue';
   return late >= 10 ? 'feeFinal' : 'feeFollowUp';
 }
 
-export type QueueItem = { due: Due; kind: ReminderKind; sentToday: boolean };
+export type QueueItem = { due: Due; kind: FeeReminderKind; sentToday: boolean };
 
 /**
  * G10 queue: every due or part-paid due whose due date has come (any month), never a claimed, paid or waived one.

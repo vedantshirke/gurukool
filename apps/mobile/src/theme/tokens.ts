@@ -24,6 +24,8 @@ export const colors = {
   infoSoft: '#E7EEFB',
   onInk: '#FFFFFF',
   whatsapp: '#17914A',
+  /** WhatsApp message bubble (G10 preview, G24 parent message). */
+  whatsappSoft: '#DCF3E3',
   scrim: 'rgba(20,23,46,0.45)',
 } as const;
 
