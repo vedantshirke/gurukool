@@ -99,7 +99,9 @@ function RecordForm({ due, student, tutor }: { due: Due; student: Student; tutor
             error={error}
           />
         </View>
-        <SelectField label={t('common.date')} value={formatDay(date, t, year)} onPress={() => setPicking((p) => !p)} icon={<CalendarBlank color={colors.muted} size={20} />} />
+        <View style={styles.cell}>
+          <SelectField label={t('common.date')} value={formatDay(date, t, year)} onPress={() => setPicking((p) => !p)} icon={<CalendarBlank color={colors.muted} size={20} />} />
+        </View>
       </View>
       {picking ? (
         <DateTimePicker
@@ -132,6 +134,7 @@ function RecordForm({ due, student, tutor }: { due: Due; student: Student; tutor
 const styles = StyleSheet.create({
   group: { gap: space.sm },
   two: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, alignItems: 'flex-start' },
-  cell: { flex: 1, minWidth: 140 },
+  // Side by side from 352 pt wide; stacked on a 360 screen (320 pt of content), where a date wouldn't fit.
+  cell: { flex: 1, minWidth: 170 },
   toggle: { backgroundColor: colors.bg, borderRadius: radius.md, overflow: 'hidden' },
 });

@@ -11,7 +11,7 @@
 - [x] T-9 G12 Receipt: card, share, resend (`G12-Receipt.tsx`, `ReceiptCard.tsx`) — AC-002.6
 - [x] T-10 G13 Monthly report (`G13-Report.tsx`, `StatCard`, `BatchBar`) — AC-002.7
 - [x] T-11 G14 Notifications + bell unread dot (`G14-Notifications.tsx`, `NotificationRow`) — AC-002.8
-- [ ] T-12 Web pass at 360×800 (en/mr/hi) and device check in Expo Go — AC-002.9
+- [ ] T-12 Web pass at 360×800 (en/mr/hi) and device check in Expo Go — AC-002.9 *(web pass done; Expo Go device pass open)*
 
 ## Notes
 - T-4: `useTutor/useBatches/useStudents` moved to `features/shared/hooks/useCore.ts` (onboarding re-exports them).
@@ -23,3 +23,9 @@
   The reminder is logged when WhatsApp opens; we can't see whether Send was pressed there. Skip only reorders
   for the current visit. Tests: render once per test and navigate (expo-router keeps one app instance; a second
   render in the same test renders nothing).
+- T-12 web pass (8 Dec 2026, 360×800, en + mr): G08 → G10 → G09 → toast → G12 → G11 → G13 → G14 walked with
+  "Sign in as Sunita" + "Seed overdue fees". Fixed: G11 amount/date sat side by side and the date read "8 Dece…"
+  (now stacked below 352 pt); tab label "Attendance" truncated at 360 (tab items lose their side padding — spec 000
+  file, one line). Web-only, not fixed: the switch thumb is teal (react-native-web default; native uses ours).
+  Still to do in Expo Go on a phone: form sheets (G09/G11) on Android, WhatsApp opening with the text typed in, the
+  share sheet, the native date picker, Hindi, 1.3× font scale, TalkBack.
