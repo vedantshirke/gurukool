@@ -8,10 +8,10 @@ import { SelectField } from '@/components/ui';
 import { formatDay, isoToPickerDate, pickerDateToIso } from '@/lib/dates';
 import { colors } from '@/theme/tokens';
 
-type Props = { label: string; value: string; onChange: (iso: string) => void; max?: string; thisYear: string; error?: string; helper?: string };
+type Props = { label: string; value: string; onChange: (iso: string) => void; min?: string; max?: string; thisYear: string; error?: string; helper?: string };
 
 /** An IST calendar date (YYYY-MM-DD). Android: system date dialog. iOS: inline calendar under the field. */
-export function DateField({ label, value, onChange, max, thisYear, error, helper }: Props) {
+export function DateField({ label, value, onChange, min, max, thisYear, error, helper }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
@@ -21,6 +21,7 @@ export function DateField({ label, value, onChange, max, thisYear, error, helper
         <DateTimePicker
           value={isoToPickerDate(value)}
           mode="date"
+          minimumDate={min ? isoToPickerDate(min) : undefined}
           maximumDate={max ? isoToPickerDate(max) : undefined}
           display={Platform.OS === 'ios' ? 'inline' : 'default'}
           onChange={(event, d) => {

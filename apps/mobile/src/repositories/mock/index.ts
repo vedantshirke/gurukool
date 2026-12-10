@@ -2,7 +2,7 @@
  * In-memory mock adapter. State lives in ./store (seeded to match the designs); business rules come from
  * @gurukool/shared. Every method reads store.state at call time, so a debug reset takes effect immediately.
  */
-import { Batch, dueFor, istDateOf, Payment, Phone, ReminderLog, Student, Tutor, statusAfterPayment, type CalendarEvent, type Due } from '@gurukool/shared';
+import { Attendance, Batch, CalendarEvent, dueFor, eventFrom, eventTo, istDateOf, Payment, Phone, ReminderLog, Student, Tutor, statusAfterPayment, type Due } from '@gurukool/shared';
 
 import { clock } from '@/services/clock';
 
@@ -200,18 +200,35 @@ export function createMockRepositories(store: MockStore = mockStore): Repositori
       forDay: async (batchId, date) => st().attendance.filter((a) => a.batchId === batchId && a.date === date),
       save: async (batchId, date, marks) => {
         const s = st();
-        s.attendance = [...s.attendance.filter((a) => !(a.batchId === batchId && a.date === date)), ...marks];
+        s.attendance = [...s.attendance.filter((a) => !(a.batchId === batchId && a.date === date)), ...marks.map((m) => Attendance.parse(m))];
       },
+      forStudent: async (studentId, period) =>
+        st()
+          .attendance.filter((a) => a.studentId === studentId && a.date.startsWith(period))
+          .sort((a, b) => a.date.localeCompare(b.date)),
     },
     calendar: {
-      month: async (period) =>
-        st().events.filter((e) =>
-          e.kind === 'classChange' ? e.date.startsWith(period) : e.from.slice(0, 7) <= period && e.to.slice(0, 7) >= period,
-        ),
+      month: async (period) => st().events.filter((e) => eventFrom(e).slice(0, 7) <= period && eventTo(e).slice(0, 7) >= period),
+      range: async (from, to) => st().events.filter((e) => eventFrom(e) <= to && eventTo(e) >= from),
       add: async (event) => {
-        const e = { ...event, id: store.nextId('e') } as CalendarEvent;
-        st().events.push(e);
+        const s = st();
+        const e = CalendarEvent.parse({ ...event, id: store.nextId('e') });
+        if (e.kind === 'classChange') s.events = s.events.filter((x) => !(x.kind === 'classChange' && x.batchId === e.batchId && x.date === e.date));
+        if (e.kind === 'studentLeave') {
+          s.attendance = s.attendance.map((a) => (a.studentId === e.studentId && a.date >= e.from && a.date <= e.to ? { ...a, mark: 'leave' } : a));
+        }
+        s.events.push(e);
         return e;
+      },
+      remove: async (id) => {
+        const s = st();
+        const e = s.events.find((x) => x.id === id);
+        s.events = s.events.filter((x) => x.id !== id);
+        return e;
+      },
+      restore: async (event) => {
+        const s = st();
+        if (!s.events.some((x) => x.id === event.id)) s.events.push(CalendarEvent.parse(event));
       },
     },
     settings: {

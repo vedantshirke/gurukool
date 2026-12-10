@@ -84,12 +84,26 @@ export interface NotificationRepository {
 
 export interface AttendanceRepository {
   forDay(batchId: string, date: string): Promise<Attendance[]>;
+  /** Replaces the day's marks for the batch. */
   save(batchId: string, date: string, marks: Attendance[]): Promise<void>;
+  /** One student's marks in a month (any batch), by date. */
+  forStudent(studentId: string, period: string): Promise<Attendance[]>;
 }
 
 export interface CalendarRepository {
+  /** Events touching the month. */
   month(period: string): Promise<CalendarEvent[]>;
+  /** Events touching [from, to]. */
+  range(from: string, to: string): Promise<CalendarEvent[]>;
+  /**
+   * A class change replaces any change for the same batch and date. A student leave rewrites that student's saved
+   * marks in its range to `leave` (they never count as absent).
+   */
   add(event: NewCalendarEvent): Promise<CalendarEvent>;
+  /** Removes and returns the event (for Undo). Marks rewritten by a leave stay as they are. */
+  remove(id: string): Promise<CalendarEvent | undefined>;
+  /** Puts a removed event back with its id. */
+  restore(event: CalendarEvent): Promise<void>;
 }
 
 export interface SettingsRepository {

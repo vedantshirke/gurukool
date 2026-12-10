@@ -1,4 +1,4 @@
-import { isOverdue } from '@gurukool/shared';
+import { addDays, isOverdue } from '@gurukool/shared';
 import { QueryClient } from '@tanstack/react-query';
 
 import { createMockRepositories, createMockStore } from '@/repositories/mock';
@@ -50,6 +50,19 @@ describe('debug actions (AC-000.8)', () => {
     expect(last.every((d) => isOverdue(d, today))).toBe(true);
     const now = await repos.fees.dues(today.slice(0, 7));
     expect(now.map((d) => d.status)).toEqual(expect.arrayContaining(['claimed', 'paid', 'due']));
+  });
+
+  it('seeds the calendar (holiday, leave, class change) and two weeks of attendance', async () => {
+    const { ctx, repos } = setup();
+    debugActions.seedCalendar(ctx);
+    const today = clock.todayIST();
+    const upcoming = await repos.calendar.range(today, addDays(today, 60));
+    expect(upcoming.map((e) => e.kind).sort()).toEqual(['classChange', 'holiday', 'studentLeave']);
+    const [b] = await repos.batches.list();
+    const marked = [];
+    for (let i = 1; i <= 14; i++) marked.push(...(await repos.attendance.forDay(b!.id, addDays(today, -i))));
+    expect(marked.length).toBeGreaterThan(0);
+    expect(marked.some((m) => m.mark === 'absent')).toBe(true);
   });
 
   it('empties the account, and resets to the seed', async () => {

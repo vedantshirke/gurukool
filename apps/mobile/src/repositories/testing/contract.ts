@@ -285,6 +285,18 @@ export function runRepositoryContract(name: string, make: () => Promise<Contract
         expect(again).toEqual([{ batchId, studentId: s1!.id, date: day, mark: 'leave' }]);
         expect(await f.repos.attendance.forDay(batchId, '2026-11-19')).toEqual([]);
       });
+
+      it("lists one student's marks for a month, by date", async () => {
+        const [s1] = await f.repos.students.list();
+        const batchId = s1!.batchId;
+        for (const [date, mark] of [['2026-11-19', 'absent'], ['2026-11-18', 'present'], ['2026-12-01', 'present']] as const) {
+          await f.repos.attendance.save(batchId, date, [{ batchId, studentId: s1!.id, date, mark }]);
+        }
+        expect((await f.repos.attendance.forStudent(s1!.id, '2026-11')).map((a) => [a.date, a.mark])).toEqual([
+          ['2026-11-18', 'present'],
+          ['2026-11-19', 'absent'],
+        ]);
+      });
     });
 
     describe('calendar', () => {
@@ -298,6 +310,36 @@ export function runRepositoryContract(name: string, make: () => Promise<Contract
         expect((await f.repos.calendar.month('2026-11')).map((e) => e.kind).sort()).toEqual(['classChange', 'holiday', 'studentLeave']);
         expect((await f.repos.calendar.month('2026-12')).map((e) => e.kind)).toEqual(['studentLeave']);
         expect(await f.repos.calendar.month('2027-01')).toEqual([]);
+        expect((await f.repos.calendar.range('2026-11-23', '2026-11-30')).map((e) => e.kind).sort()).toEqual(['classChange', 'studentLeave']);
+      });
+
+      it('a class change replaces the one for the same batch and date', async () => {
+        const [b] = await f.repos.batches.list();
+        await f.repos.calendar.add({ kind: 'classChange', batchId: b!.id, date: '2026-11-27', change: 'newTime', startsAt: '16:00', endsAt: '17:30', notifyParents: false });
+        await f.repos.calendar.add({ kind: 'classChange', batchId: b!.id, date: '2026-11-27', change: 'cancel', notifyParents: true });
+        const changes = (await f.repos.calendar.range('2026-11-27', '2026-11-27')).filter((e) => e.kind === 'classChange');
+        expect(changes).toHaveLength(1);
+        expect(changes[0]).toMatchObject({ change: 'cancel' });
+      });
+
+      it('a student leave rewrites saved marks in its range to leave', async () => {
+        const [s1] = await f.repos.students.list();
+        const batchId = s1!.batchId;
+        await f.repos.attendance.save(batchId, '2026-11-24', [{ batchId, studentId: s1!.id, date: '2026-11-24', mark: 'absent' }]);
+        await f.repos.attendance.save(batchId, '2026-11-27', [{ batchId, studentId: s1!.id, date: '2026-11-27', mark: 'absent' }]);
+        await f.repos.calendar.add({ kind: 'studentLeave', studentId: s1!.id, from: '2026-11-24', to: '2026-11-26' });
+        expect((await f.repos.attendance.forDay(batchId, '2026-11-24'))[0]?.mark).toBe('leave');
+        expect((await f.repos.attendance.forDay(batchId, '2026-11-27'))[0]?.mark).toBe('absent');
+      });
+
+      it('removes an event and restores it with its id', async () => {
+        const [b] = await f.repos.batches.list();
+        const e = await f.repos.calendar.add({ kind: 'holiday', from: '2026-11-22', to: '2026-11-22', batchIds: [b!.id], notifyParents: false });
+        expect(await f.repos.calendar.remove(e.id)).toEqual(e);
+        expect(await f.repos.calendar.month('2026-11')).toEqual([]);
+        await f.repos.calendar.restore(e);
+        expect(await f.repos.calendar.month('2026-11')).toEqual([e]);
+        expect(await f.repos.calendar.remove('nope')).toBeUndefined();
       });
     });
 

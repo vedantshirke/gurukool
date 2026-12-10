@@ -70,3 +70,26 @@ describe('G19 Student (AC-003.6, .7)', () => {
     expect(await screen.findByText('This no longer exists.')).toBeTruthy();
   });
 });
+
+describe('G19 attendance (AC-004.9)', () => {
+  it("shows this month's attendance, today's leave, and Add leave opens G25 locked to the student", async () => {
+    const store = seededStore();
+    const mark = (date: string, m: 'present' | 'absent' | 'leave') => store.state.attendance.push({ batchId: 'b1', studentId: 's3', date, mark: m });
+    mark('2026-11-16', 'present');
+    mark('2026-11-17', 'absent');
+    mark('2026-11-13', 'leave');
+    mark('2026-10-30', 'absent'); // last month: not counted
+    store.state.events.push({ id: 'l', kind: 'studentLeave', studentId: 's3', from: '2026-11-18', to: '2026-11-20' });
+    const { getPathname } = await renderApp({ store, initialUrl: '/student/s3' });
+    expect(await screen.findByText('1 of 2 classes · 1 on leave')).toBeTruthy();
+    expect(screen.getByText('On leave till 20 November')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add leave' }));
+    await waitFor(() => expect(getPathname()).toBe('/calendar/new'));
+    expect(await screen.findByText('Tanvi Shinde · Evening Maths')).toBeTruthy();
+  });
+
+  it('no classes marked yet', async () => {
+    await renderApp({ store: seededStore(), initialUrl: '/student/s5' });
+    expect(await screen.findByText('No classes marked yet')).toBeTruthy();
+  });
+});
