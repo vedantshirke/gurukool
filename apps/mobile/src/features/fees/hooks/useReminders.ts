@@ -40,6 +40,7 @@ export function useSendReminder() {
       await share.openWhatsApp(phone, text);
       return Promise.all(dueIds.map((dueId) => reminders.log({ dueId, kind, channel: 'whatsapp_manual' })));
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.reminders(clock.todayIST()) }),
+    // Every reminder view: today's list (G10, Home) and per-due counts (G19).
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['reminders'] }),
   });
 }
