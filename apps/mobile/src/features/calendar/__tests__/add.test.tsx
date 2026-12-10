@@ -79,6 +79,7 @@ describe('G24 My leave (AC-004.6)', () => {
     const { getPathname } = await openSheet({ date: '2026-11-20' });
     await fireEvent.press(screen.getByRole('tab', { name: 'Class change' }));
     await waitFor(() => expect(getPathname()).toBe('/class-change'));
+    expect(await screen.findByText('Change a class')).toBeTruthy();
   });
 });
 

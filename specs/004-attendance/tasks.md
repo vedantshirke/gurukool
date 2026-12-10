@@ -9,7 +9,7 @@
 - [x] T-5 G23 Calendar: month grid with dots, Coming up, selected day, month nav, Remove + Undo (`G23-Calendar.tsx`) — AC-004.5
 - [x] T-6 G24/G25 Add to calendar: My leave (dates, batches, preview, share) and Student leave (student search, locked
       from G19) — AC-004.6, .7
-- [ ] T-7 G26 Change a class: next classes, new time / cancel / extra, preview, share (`G26-ClassChange.tsx`) — AC-004.8
+- [x] T-7 G26 Change a class: next classes, new time / cancel / extra, preview, share (`G26-ClassChange.tsx`) — AC-004.8
 - [ ] T-8 G19: attendance this month, Add leave, on-leave chip — AC-004.9
 - [ ] T-9 Web pass at 360×800 (en/mr) and device check in Expo Go — AC-004.10
 
@@ -29,3 +29,6 @@
 - T-6: `WhatsAppBubble` moved from `features/fees` to `features/shared` (G10 and G24 use it). `DateField` gained `min`.
   New `Segmented` control in `features/calendar/components` (48 dp segments). The share sheet opens after the sheet
   closes; `notifyParents` is true whenever the tutor chose "Save and share" (Android's share result is unreliable).
+- T-7: validation shows after the first save attempt and then follows the form. New time must differ from the
+  batch's usual time; New time and Cancel need a day the batch meets; Extra class needs a day it doesn't. "Another
+  date…" covers classes beyond the next six.
