@@ -63,7 +63,16 @@
     "dueDayOption": "{{day}}",
     "notFound": "यह अब उपलब्ध नहीं है.",
     "weekdayRange": "{{from}}–{{to}}",
-    "timeRange": "{{from}}–{{to}}"
+    "timeRange": "{{from}}–{{to}}",
+    "weekdaysLong": {
+      "mon": "सोमवार",
+      "tue": "मंगलवार",
+      "wed": "बुधवार",
+      "thu": "गुरुवार",
+      "fri": "शुक्रवार",
+      "sat": "शनिवार",
+      "sun": "रविवार"
+    }
   },
   "status": {
     "paid": "जमा",

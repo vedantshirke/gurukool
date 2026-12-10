@@ -3,8 +3,8 @@
 - [x] T-1 Shared: `rules/calendar.ts` + tests; holiday / class-change / absent messages (en/mr/hi) — AC-004.1–.8
 - [x] T-2 Repos: `attendance.forStudent`, `calendar.range/remove/restore`, class-change replace, leave rewrites marks;
       contract cases; debug "Seed calendar & attendance"; `lib/calendar.ts` month grid — AC-004.2, .5, .8
-- [ ] T-3 G22 Attendance: hook, rows, P/A toggle, counts, save/update, day navigation, batch pick (`G22-Attendance.tsx`) — AC-004.1, .2
-- [ ] T-4 G22 states (not a class day, holiday, cancelled, moved/extra, no batches, no students, unsaved changes) and
+- [x] T-3 G22 Attendance: hook, rows, P/A toggle, counts, save/update, day navigation, batch pick (`G22-Attendance.tsx`) — AC-004.1, .2
+- [x] T-4 G22 states (not a class day, holiday, cancelled, moved/extra, no batches, no students, unsaved changes) and
       absence messages — AC-004.3, .4
 - [ ] T-5 G23 Calendar: month grid with dots, Coming up, selected day, month nav, Remove + Undo (`G23-Calendar.tsx`) — AC-004.5
 - [ ] T-6 G24/G25 Add to calendar: My leave (dates, batches, preview, share) and Student leave (student search, locked
@@ -20,3 +20,6 @@
   दुपारी until 5 pm, Hindi दोपहर until 4 pm. A `newTime` change on a day the batch doesn't meet still counts as moved
   (G26 offers Extra class for those days). The design's dates ("Tue 18 Nov", "22 Sat") are a day off from the real
   2026 calendar; tests use real weekdays.
+- T-3/T-4: one screen file holds the list and its day states, so they landed in one commit. The Figma
+  `AttendanceRow` (spec 000) is reused as is. New copy `common.weekdaysLong` for "No English class on Wednesdays".
+  A saved day whose class is "none" still shows its list (the tutor took it anyway). "Told ✓" is per visit.

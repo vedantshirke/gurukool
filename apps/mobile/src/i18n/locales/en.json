@@ -63,7 +63,16 @@
     "dueDayOption": "{{day}}",
     "notFound": "This no longer exists.",
     "weekdayRange": "{{from}}–{{to}}",
-    "timeRange": "{{from}}–{{to}}"
+    "timeRange": "{{from}}–{{to}}",
+    "weekdaysLong": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    }
   },
   "status": {
     "paid": "Paid",
