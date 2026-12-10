@@ -66,6 +66,7 @@ export function DebugMenuScreen() {
 
       <Section title="Data">
         <Button kind="secondary" label="Seed overdue fees" onPress={() => debugActions.seedOverdue(ctx)} />
+        <Button kind="secondary" label="Seed calendar & attendance" onPress={() => debugActions.seedCalendar(ctx)} />
         <Button kind="secondary" label="Empty account (first day)" onPress={() => debugActions.emptyAccount(ctx)} />
         <Button kind="secondary" label="Sign in as Sunita (designed seed)" onPress={() => debugActions.resetSeed(ctx)} />
         <Button kind="ghost" label="Fresh install (signed out)" onPress={() => debugActions.freshInstall(ctx)} />

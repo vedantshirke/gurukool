@@ -1,7 +1,7 @@
 # 004 — Tasks
 
 - [x] T-1 Shared: `rules/calendar.ts` + tests; holiday / class-change / absent messages (en/mr/hi) — AC-004.1–.8
-- [ ] T-2 Repos: `attendance.forStudent`, `calendar.range/remove/restore`, class-change replace, leave rewrites marks;
+- [x] T-2 Repos: `attendance.forStudent`, `calendar.range/remove/restore`, class-change replace, leave rewrites marks;
       contract cases; debug "Seed calendar & attendance"; `lib/calendar.ts` month grid — AC-004.2, .5, .8
 - [ ] T-3 G22 Attendance: hook, rows, P/A toggle, counts, save/update, day navigation, batch pick (`G22-Attendance.tsx`) — AC-004.1, .2
 - [ ] T-4 G22 states (not a class day, holiday, cancelled, moved/extra, no batches, no students, unsaved changes) and
