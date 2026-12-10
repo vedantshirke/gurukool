@@ -12,7 +12,7 @@ import { showToast } from '@/stores/toast';
 import { colors, space } from '@/theme/tokens';
 
 import { QueueRow } from '../components/QueueRow';
-import { WhatsAppBubble } from '../components/WhatsAppBubble';
+import { WhatsAppBubble } from '@/features/shared/components/WhatsAppBubble';
 import { useReminderQueue, useSendReminder, type QueueEntry } from '../hooks/useReminders';
 import { reminderMessage } from '../lib/message';
 

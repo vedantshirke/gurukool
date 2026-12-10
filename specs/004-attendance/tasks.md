@@ -7,7 +7,7 @@
 - [x] T-4 G22 states (not a class day, holiday, cancelled, moved/extra, no batches, no students, unsaved changes) and
       absence messages — AC-004.3, .4
 - [x] T-5 G23 Calendar: month grid with dots, Coming up, selected day, month nav, Remove + Undo (`G23-Calendar.tsx`) — AC-004.5
-- [ ] T-6 G24/G25 Add to calendar: My leave (dates, batches, preview, share) and Student leave (student search, locked
+- [x] T-6 G24/G25 Add to calendar: My leave (dates, batches, preview, share) and Student leave (student search, locked
       from G19) — AC-004.6, .7
 - [ ] T-7 G26 Change a class: next classes, new time / cancel / extra, preview, share (`G26-ClassChange.tsx`) — AC-004.8
 - [ ] T-8 G19: attendance this month, Add leave, on-leave chip — AC-004.9
@@ -26,3 +26,6 @@
 - T-5: month grid cells are 1/7 of the card width (~45 dp at 360) by 48 dp tall — just under 48 wide; noted for the
   device pass. Dots use accent (holiday), info (leave) and ink (class change). A holiday range shows "24 December –
   26 December" in its meta.
+- T-6: `WhatsAppBubble` moved from `features/fees` to `features/shared` (G10 and G24 use it). `DateField` gained `min`.
+  New `Segmented` control in `features/calendar/components` (48 dp segments). The share sheet opens after the sheet
+  closes; `notifyParents` is true whenever the tutor chose "Save and share" (Android's share result is unreliable).
