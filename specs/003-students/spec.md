@@ -25,7 +25,8 @@ student added here starts producing monthly dues for spec 002.
 ## Screens
 
 ### G16 — Students (`/(tabs)/students`)
-Header "Students" with "N students · M batches" above it and a Batches icon button (→ G20) · search field
+Header "Students" with "N students · M batches" above it, a Pick from contacts icon button (→ G18 with the filtered
+batch; shown once there are students — the empty state has its own button) and a Batches icon button (→ G20) · search field
 (student name, parent name or phone digits) · batch filter pills (All + each batch, single select) · list grouped
 by batch (overline "{{batch}} · n"), each row a Fee row: avatar, name, "Class 8 · ₹1,200/month" (class omitted if
 empty), and this month's due amount + status chip (none if no due this month) · a "Left · n" section at the end,
@@ -47,7 +48,9 @@ Footer: (new only) toggle **Send a welcome message** (default on) · **Save stud
 - Picking another batch resets fee and due day to that batch's unless the tutor changed them.
 - Save → create/update → back → toast "Ishaan Joshi added." / "Changes saved."; with the toggle on, WhatsApp opens
   with the welcome message (parent's language): who joined, the fee and due day, and that reminders come on WhatsApp
-  with a UPI link.
+  with a UPI link. When the first month is prorated, it also names that month's amount (`welcomeFirst`); when the
+  first fee is already due (joined on or after the due day), it carries that fee's pay link and is logged as its
+  due-day reminder, so the parent doesn't get a second message the same day (`welcomeFirstFee`, follow-up 10 Dec 2026).
 - Errors under each field; `common.errorGeneric` above the button on failure.
 
 ### G18 — Pick parents from contacts (`/import-contacts?batchId=&source=contacts|paste`)
@@ -108,7 +111,8 @@ Editing never changes existing students' fee or due day.
   `:`, tab or 2+ spaces into child name then parent name; blank lines ignored; a line with no valid mobile is skipped;
   duplicate phone+child lines are kept once. Tested with WhatsApp-style, notebook-style and Devanagari lines.
 - `formatDays(days)` (mobile, `lib/schedule.ts`): runs of 3+ consecutive weekdays as "Mon–Fri", else a list.
-- Welcome message: new `welcome` template (en/mr/hi) in `rules/messages.ts`.
+- Welcome message: new `welcome` and `welcomeFirst` templates (en/mr/hi) in `rules/messages.ts`; `welcomeFirstFee`
+  in `rules/reminders.ts` decides whether it names the first month and carries its link.
 - First-month helper uses the existing `proratedFirstFee` (₹1,200 from 18 Nov → ₹520).
 - The first due is dated the due day, or the joining day if the student joins after it (`dueFor`): joining on 18 Nov
   with fees due on the 5th → due 18 Nov, not 5 Nov, so it isn't overdue or chased on day one (owner's decision,
@@ -123,7 +127,8 @@ Reserved for 106: `student_added { source: form | contacts | paste }`, `students
   parent / phone digits, shows left students separately, and opens G19 on tap.
 - AC-003.2 G17 validates name, parent name and mobile; defaults fee and due day from the batch; shows the prorated
   first-month amount for a mid-month joiner; saves a student whose first due is prorated and dated no earlier than the joining day; with the toggle on, opens
-  WhatsApp with the welcome message to the parent's number.
+  WhatsApp with the welcome message to the parent's number (with the prorated first month and, if already due, its pay
+  link, logged as a reminder).
 - AC-003.3 Editing a student saves the change; a fee change applies to dues created after it (this month's stays).
 - AC-003.4 G18 contacts: asks permission; denied shows Settings and paste; granted lists only contacts with an Indian
   mobile, marks existing parents, and the names step creates one student per picked parent with the batch's fee.

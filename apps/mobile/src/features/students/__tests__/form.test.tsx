@@ -48,6 +48,10 @@ describe('G17 Add student (AC-003.2)', () => {
     await waitFor(() => expect(opened).toHaveLength(1));
     expect(opened[0]!.phone).toBe('+919890122654');
     expect(opened[0]!.text).toContain("Ishaan Joshi यांनी Sunita's Classes मध्ये प्रवेश घेतला आहे");
+    // Joined after the 5th: the first fee (₹520, due today) is in the welcome with its link, and counts as reminded.
+    expect(opened[0]!.text).toContain('नोव्हेंबरची फी उरलेल्या दिवसांसाठी ₹520.');
+    expect(opened[0]!.text).toContain(`pay.anveshlabs.com/f/${nov!.id}`);
+    await waitFor(() => expect(store.state.reminderLogs.filter((r) => r.dueId === nov!.id)).toHaveLength(1));
   });
 
   it('switching batch follows its fee and due day unless changed; welcome can be off', async () => {

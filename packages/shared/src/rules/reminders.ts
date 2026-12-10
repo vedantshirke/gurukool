@@ -72,3 +72,14 @@ export function reminderQueue(outstanding: Due[], today: string, remindedToday: 
     })
     .sort((a, b) => a.dues[0]!.dueDate.localeCompare(b.dues[0]!.dueDate) || a.studentId.localeCompare(b.studentId));
 }
+
+/**
+ * The welcome message and the student's first fee. It names the first month's amount when that is prorated, and when
+ * the first fee is already due (joined on or after the due day) it carries the pay link and counts as that fee's
+ * due-day reminder — so the parent doesn't get a welcome and a reminder on the same day.
+ */
+export function welcomeFirstFee(firstDue: Due | undefined, monthlyFee: number, today: string): { mention: boolean; withLink: boolean } {
+  if (!firstDue || firstDue.status !== 'due') return { mention: false, withLink: false };
+  const withLink = firstDue.dueDate <= today;
+  return { mention: withLink || firstDue.amount !== monthlyFee, withLink };
+}

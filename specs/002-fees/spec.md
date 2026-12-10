@@ -66,7 +66,8 @@ students** → `/student/new?batchId=<first batch>` (spec 003) · empty illustra
 Top bar · intro ("7 parents haven't paid…") · **message preview** card: the WhatsApp bubble for the *current*
 parent, in that parent's language (`student.parentLocale ?? tutor.locale`), with the pay link · **queue**: one row per
 parent from `reminderQueue()` with name, "parent · total" (plus the months when more than one) and state Sent ✓ / Next (accent border) / Waiting ·
-footer: **Send to {{name}}'s parent · n of N** (WhatsApp button) and "Skip {{name}} for now".
+footer: **Send to {{name}}'s parent · n of N** (WhatsApp button; n is the parent's place in today's list, so Skip moves it
+on) and "Skip {{name}} for now".
 - Send → `services/share.openWhatsApp(phone, text)` (a `https://wa.me/91…?text=` link; works without the app on a
   web browser) → `reminders.log({ dueId, kind, channel: 'whatsapp_manual' })` for each due in the message → advance to the next unsent.
   The log is written when WhatsApp opens — we can't know if the tutor pressed Send there (noted in tasks).

@@ -21,6 +21,7 @@ export function StudentsScreen() {
   const list = useStudentList(query, filter === ALL ? null : filter);
   const batchParam = filter !== ALL ? filter : list.batches.length === 1 ? list.batches[0]!.id : undefined;
   const add = () => router.push(batchParam ? { pathname: '/student/new', params: { batchId: batchParam } } : '/student/new');
+  const importContacts = () => router.push(batchParam ? { pathname: '/import-contacts', params: { batchId: batchParam } } : '/import-contacts');
   const open = (r: StudentRow) => router.push({ pathname: '/student/[id]', params: { id: r.student.id } });
 
   const row = (r: StudentRow) => {
@@ -40,6 +41,12 @@ export function StudentsScreen() {
           {t('students.list.title')}
         </Text>
       </View>
+      {/* Bulk add stays reachable once there are students (device check, 003). */}
+      {list.hasAnyone ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={t('students.list.import')} onPress={importContacts} style={styles.iconBtn}>
+          <AddressBook color={colors.ink} size={22} />
+        </Pressable>
+      ) : null}
       <Pressable accessibilityRole="button" accessibilityLabel={t('students.list.batches')} onPress={() => router.push('/batches')} style={styles.iconBtn}>
         <Stack color={colors.ink} size={22} />
       </Pressable>
@@ -76,7 +83,7 @@ export function StudentsScreen() {
             kind="secondary"
             icon={<AddressBook color={colors.ink} size={20} />}
             label={t('students.list.import')}
-            onPress={() => router.push(batchParam ? { pathname: '/import-contacts', params: { batchId: batchParam } } : '/import-contacts')}
+            onPress={importContacts}
           />
         </View>
       </Screen>
@@ -143,7 +150,7 @@ export function StudentsScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   iconBtn: { width: 48, height: 48, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   section: { gap: space.sm },
   sectionHead: { flexDirection: 'row', alignItems: 'center' },

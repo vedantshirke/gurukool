@@ -1,6 +1,6 @@
 /* Debug-menu actions (G99, AC-000.8). They edit the mock "backend" directly, then invalidate every query so the
    UI shows the new state. Never imported by feature code. */
-import { dueFor, type Plan } from '@gurukool/shared';
+import { addDays, classOn, defaultMarks, dueFor, hasClass, nextClasses, type Plan } from '@gurukool/shared';
 import type { QueryClient } from '@tanstack/react-query';
 
 import { mockStore, simulateParentClaim, type MockStore } from '@/repositories/mock';
@@ -71,6 +71,39 @@ export const debugActions = {
     if (paid) {
       st.dues.set(paid.id, { ...paid, status: 'paid', amountPaid: paid.amount, paidAt: clock.now().toISOString() });
       st.payments.push({ id: store.nextId('p'), dueId: paid.id, amount: paid.amount, method: 'upi', receivedOn: clock.todayIST(), receiptNo: `GK-${current.slice(0, 4)}-${1000 + st.payments.length + 1}` });
+    }
+    refresh(ctx);
+  },
+
+  /**
+   * The designed calendar, relative to today: a holiday for all batches in 4 days, the first Morning Science
+   * student on leave from day 6 to 8, Evening Maths' class moved to 4:00 pm on its first class from day 9; and the
+   * last two weeks of attendance saved for every batch (the second student of each batch absent every third class).
+   */
+  seedCalendar(ctx: DebugContext) {
+    const store = storeOf(ctx);
+    const st = store.state;
+    const today = clock.todayIST();
+    const batches = st.batches.filter((b) => b.active);
+    if (!batches.length) return;
+    const add = (e: Record<string, unknown>) => st.events.push({ ...e, id: store.nextId('e') } as (typeof st.events)[number]);
+    const h = addDays(today, 4);
+    add({ kind: 'holiday', from: h, to: h, batchIds: batches.map((b) => b.id), note: 'Diwali', notifyParents: true });
+    const science = batches[1] ?? batches[0]!;
+    const onLeave = st.students.find((s) => s.active && s.batchId === science.id);
+    if (onLeave) add({ kind: 'studentLeave', studentId: onLeave.id, from: addDays(today, 6), to: addDays(today, 8), reason: 'Family function' });
+    const maths = batches[0]!;
+    const moveOn = nextClasses(maths, addDays(today, 9), 1, st.events)[0];
+    if (moveOn) add({ kind: 'classChange', batchId: maths.id, date: moveOn.date, change: 'newTime', startsAt: '16:00', endsAt: '17:30', notifyParents: true });
+    for (const b of batches) {
+      let n = 0;
+      for (let i = 14; i >= 1; i--) {
+        const date = addDays(today, -i);
+        if (!hasClass(classOn(b, date, st.events))) continue;
+        n += 1;
+        const marks = defaultMarks(st.students, b.id, date, st.events).map((m, idx) => (idx === 1 && n % 3 === 0 && m.mark === 'present' ? { ...m, mark: 'absent' as const } : m));
+        st.attendance = [...st.attendance.filter((a) => !(a.batchId === b.id && a.date === date)), ...marks];
+      }
     }
     refresh(ctx);
   },

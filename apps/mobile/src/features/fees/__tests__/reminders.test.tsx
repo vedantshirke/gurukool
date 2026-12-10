@@ -48,7 +48,7 @@ describe('G10 Send reminders (AC-002.4)', () => {
     await renderApp({ store, initialUrl: '/reminders' });
     await fireEvent.press(await screen.findByRole('button', { name: /^Skip Riya/ }));
     await fireEvent.press(await screen.findByRole('button', { name: /^Skip Om/ }));
-    await fireEvent.press(await screen.findByRole('button', { name: /^Send to Tanvi's parent · 1 of 7/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Send to Tanvi's parent · 3 of 7/ }));
     await waitFor(() => expect(opened).toHaveLength(1));
     expect(opened[0]!.text).toContain("Tanvi Shinde's fee of ₹2,400 for October and November is pending.");
     expect(opened[0]!.text).toMatch(/pay\.anveshlabs\.com\/f\/[^.\s]+\.[^.\s]+/);
@@ -61,7 +61,7 @@ describe('G10 Send reminders (AC-002.4)', () => {
     router.push('/reminders');
     expect(await screen.findByRole('button', { name: /^Send to Riya's parent · 1 of 7/ })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /^Skip Riya/ }));
-    await fireEvent.press(await screen.findByRole('button', { name: /^Send to Om's parent · 1 of 7/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Send to Om's parent · 2 of 7/ }));
     await waitFor(() => expect(store.state.reminderLogs).toHaveLength(1));
 
     router.back();
@@ -69,8 +69,8 @@ describe('G10 Send reminders (AC-002.4)', () => {
     router.push('/reminders');
     expect(await screen.findByText('Queue · 1 of 7 sent')).toBeTruthy();
     expect(screen.getByLabelText(/^Om Pawar, .* Sent$/)).toBeTruthy();
-    // Skip only lasted for that visit: Riya is next again.
-    expect(await screen.findByRole('button', { name: /^Send to Riya's parent · 2 of 7/ })).toBeTruthy();
+    // Skip only lasted for that visit: Riya is next again, first in the list.
+    expect(await screen.findByRole('button', { name: /^Send to Riya's parent · 1 of 7/ })).toBeTruthy();
   });
 
   it('done state after the last one; no pay link without a UPI ID', async () => {

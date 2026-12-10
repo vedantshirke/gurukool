@@ -1,13 +1,27 @@
-import { dueDayLabel, formatRupees, renderMessage, type Student, type Tutor } from '@gurukool/shared';
+import { dueDayLabel, formatRupees, monthName, payLink, renderMessage, welcomeFirstFee, type Due, type Student, type Tutor } from '@gurukool/shared';
 
-/** The welcome WhatsApp for a new student's parent, in the parent's language. */
-export function welcomeMessage(student: Pick<Student, 'name' | 'monthlyFee' | 'dueDay' | 'parentLocale'>, tutor: Tutor): string {
+/**
+ * The welcome WhatsApp for a new student's parent, in the parent's language. With the first due it names a prorated
+ * first month and, when that fee is already due, carries its pay link: `remindsDueId` is then the due this message
+ * also reminds about (logged so the due-day reminder isn't sent again the same day).
+ */
+export function welcomeMessage(
+  student: Pick<Student, 'name' | 'monthlyFee' | 'dueDay' | 'parentLocale'>,
+  tutor: Tutor,
+  firstDue?: Due,
+  today = '',
+): { text: string; remindsDueId?: string } {
   const locale = student.parentLocale ?? tutor.locale;
-  return renderMessage('welcome', locale, {
+  const { mention, withLink } = welcomeFirstFee(firstDue, student.monthlyFee, today);
+  const text = renderMessage(mention ? 'welcomeFirst' : 'welcome', locale, {
     class: tutor.className,
     student: student.name,
     amount: formatRupees(student.monthlyFee),
-    month: '',
+    month: firstDue ? monthName(firstDue.period, locale) : '',
+    first: firstDue ? formatRupees(firstDue.amount) : undefined,
     dueDay: dueDayLabel(student.dueDay, locale),
+    // No UPI ID yet → no pay link line, as in reminders.
+    link: withLink && firstDue && tutor.upiVpa ? payLink([firstDue.id]) : undefined,
   });
+  return { text, remindsDueId: withLink ? firstDue?.id : undefined };
 }

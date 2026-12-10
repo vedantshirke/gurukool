@@ -27,7 +27,7 @@ export function CollectedCard({ collected, expected, unpaidCount, onReport }: Pr
       <View style={styles.bar}>
         <ProgressBar value={expected ? collected / expected : 0} track="onInk" trackOpacity={0.15} label={`${t('fees.home.collected')}: ${formatRupees(collected)} / ${total}`} />
       </View>
-      <Pressable accessibilityRole="link" accessibilityLabel={t('fees.home.report')} onPress={onReport} hitSlop={8} style={styles.link}>
+      <Pressable accessibilityRole="link" accessibilityLabel={t('fees.home.report')} onPress={onReport} style={styles.link}>
         <Text variant="label" color="onInk">
           {t('fees.home.report')}
         </Text>
@@ -42,5 +42,6 @@ const styles = StyleSheet.create({
   dim: { opacity: 0.82 },
   amount: { fontSize: 32, lineHeight: 40, fontVariant: ['tabular-nums'] },
   bar: { paddingVertical: space.xs },
-  link: { flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start', minHeight: 32 },
+  // 48 dp to tap; the negative margin keeps the card's spacing as designed.
+  link: { flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start', minHeight: 48, marginVertical: -space.sm },
 });

@@ -27,7 +27,7 @@ Screen IDs match the design canvas ("Gurukool — Complete App Design") and Figm
 | 001 | [Onboarding](001-onboarding/spec.md) — phone sign-in (mock OTP), class, UPI, first batch, resume | G00–G07 | 000 |
 | 002 | [Fees](002-fees/spec.md) — Home, confirm claims, WhatsApp reminders (one tap each), record cash, receipts, report, notifications | G08–G15 | 001 |
 | 003 | [Students and batches](003-students/spec.md) — list, add/edit, import from contacts, paste a list, student page, left/rejoin, batches | G16–G21 | 001 |
-| 004 | Attendance, leaves and class changes | G22–G26 | 003 |
+| 004 | [Attendance, leaves and class changes](004-attendance/spec.md) — attendance with leave-aware defaults, calendar, holidays, student leaves, one-off class changes, WhatsApp share | G22–G26 | 003 |
 | 005 | Profile and settings | G27–G32 | 001 |
 | 006 | Monetization (Play Billing mocked) | G33–G37, `usePlan()` | 002, 003 |
 

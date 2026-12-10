@@ -20,7 +20,7 @@ export function SearchField({ value, onChangeText, placeholder, clearLabel }: { 
         style={styles.input}
       />
       {value ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={clearLabel} onPress={() => onChangeText('')} hitSlop={8} style={styles.clear}>
+        <Pressable accessibilityRole="button" accessibilityLabel={clearLabel} onPress={() => onChangeText('')} style={styles.clear}>
           <X color={colors.muted} size={18} />
         </Pressable>
       ) : null}
@@ -31,5 +31,5 @@ export function SearchField({ value, onChangeText, placeholder, clearLabel }: { 
 const styles = StyleSheet.create({
   box: { flexDirection: 'row', alignItems: 'center', gap: space.sm + 2, minHeight: 48, paddingLeft: space.lg, paddingRight: space.xs, backgroundColor: colors.surface, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line },
   input: { flex: 1, minHeight: 46, ...typeTokens.body, color: colors.ink, paddingVertical: 0 },
-  clear: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  clear: { width: 48, height: 48, marginVertical: -1, alignItems: 'center', justifyContent: 'center' }, // inside the 1 px border
 });

@@ -28,6 +28,10 @@ import { ImportContactsScreen } from '@/features/students/screens/G18-ImportCont
 import { StudentDetailScreen } from '@/features/students/screens/G19-StudentDetail';
 import { BatchesScreen } from '@/features/students/screens/G20-Batches';
 import { AddBatchScreen, EditBatchScreen } from '@/features/students/screens/G21-AddBatch';
+import { AttendanceScreen } from '@/features/attendance/screens/G22-Attendance';
+import { CalendarScreen } from '@/features/calendar/screens/G23-Calendar';
+import { AddCalendarItemScreen } from '@/features/calendar/screens/G24-AddCalendarItem';
+import { ClassChangeScreen } from '@/features/calendar/screens/G26-ClassChange';
 import { createMockRepositories, createMockStore, type MockStore } from '@/repositories/mock';
 import { RepositoryProvider } from '@/repositories/RepositoryProvider';
 import { useToast } from '@/stores/toast';
@@ -48,6 +52,10 @@ export const ROUTES: Record<string, ComponentType> = {
   '(onboarding)/students': SetupStudentsScreen,
   '(tabs)/home': HomeScreen,
   '(tabs)/students': StudentsScreen,
+  '(tabs)/attendance': AttendanceScreen,
+  '(tabs)/calendar': CalendarScreen,
+  'calendar/new': AddCalendarItemScreen,
+  'class-change': ClassChangeScreen,
   'confirm-payment/[dueId]': ConfirmPaymentScreen,
   reminders: SendRemindersScreen,
   'record-payment/[dueId]': RecordPaymentScreen,
