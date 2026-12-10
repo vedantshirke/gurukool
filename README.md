@@ -20,7 +20,7 @@ PR. Product and code rules are in [CLAUDE.md](CLAUDE.md); what to build next is 
 | Tool | Version | Needed for |
 |---|---|---|
 | Node.js | **22.13 or newer** (`.nvmrc` pins 22) | everything (Expo SDK 58 minimum) |
-| npm | comes with Node | workspaces install |
+| npm | comes with Node | workspaces install — **npm only** (no yarn/pnpm; `package-lock.json` is the lockfile). `.npmrc` sets `engine-strict`, so `npm install` stops on a Node older than 22.13 |
 | Android Studio | latest stable, Android SDK Platform 37, an emulator image (360×800 preferred) | Android emulator, local builds |
 | Xcode | 26.4 or newer (macOS only) | iOS later |
 | EAS CLI | 24.4.2 or newer (`npm i -g eas-cli`) and the Expo account `vedants99` | cloud development builds |
@@ -120,6 +120,8 @@ plugin in `app.json`. It's included in Expo Go; a development build made before 
 | Red screen about a missing native module after pulling | a native dependency was added — rebuild: `npm run mobile:android` |
 | Gradle build fails after a dependency upgrade | `cd apps/mobile && npx expo prebuild --clean --platform android`, then `npm run mobile:android` |
 | Expo Go says the project is incompatible | update Expo Go, or use A–C |
+| `TypeError: Promise.withResolvers is not a function` when Metro starts | Node is older than 22 — `nvm use` (reads `.nvmrc`), then `rm -rf node_modules && npm install` |
+| A `packageManager: yarn…` line appears in `package.json` | Corepack added it — delete the line; this repo uses npm |
 | Stale screens or `.env` not picked up | `npm run mobile -- --clear` |
 
 ## 4. App identity

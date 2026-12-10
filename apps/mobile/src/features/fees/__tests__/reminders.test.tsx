@@ -26,10 +26,10 @@ describe('G10 Send reminders (AC-002.4)', () => {
     store.state.students = store.state.students.map((s) => (s.id === 's1' ? { ...s, parentLocale: 'mr' } : s));
     await renderApp({ store, initialUrl: '/reminders' });
 
-    expect(await screen.findByText(/12 parents haven't paid/)).toBeTruthy();
-    expect(screen.getByText('Queue · 0 of 12 sent')).toBeTruthy();
+    expect(await screen.findByText(/7 parents haven't paid/)).toBeTruthy();
+    expect(screen.getByText('Queue · 0 of 7 sent')).toBeTruthy();
     // Claimed (Riya, November) and paid (Om, November) are not in the queue; Riya's October due is.
-    await fireEvent.press(screen.getByRole('button', { name: /^Send to Riya's parent · 1 of 12/ }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Send to Riya's parent · 1 of 7/ }));
     await waitFor(() => expect(opened).toHaveLength(1));
     expect(opened[0]!.phone).toBe('+919850012345');
     expect(opened[0]!.text).toContain('ऑक्टोबर महिन्याची ₹1,200 फी');
@@ -37,25 +37,40 @@ describe('G10 Send reminders (AC-002.4)', () => {
     expect(opened[0]!.text).toContain("Sunita's Classes");
     expect(store.state.reminderLogs).toHaveLength(1);
     expect(store.state.reminderLogs[0]).toMatchObject({ kind: 'feeFinal', channel: 'whatsapp_manual' });
-    expect(await screen.findByText('Queue · 1 of 12 sent')).toBeTruthy();
+    // Riya owes only October (November is claimed); Tanvi owes October and November → one combined message.
+    expect(screen.getByLabelText(/^Tanvi Shinde, Mrs. Deepa Shinde, ₹2,400/)).toBeTruthy();
+    expect(screen.getByText('Mrs. Deepa Shinde · ₹2,400 · October, November')).toBeTruthy();
+    expect(await screen.findByText('Queue · 1 of 7 sent')).toBeTruthy();
+  });
+
+  it('a parent with two unpaid months gets one message for the total, and both months are logged', async () => {
+    const store = seededStore();
+    await renderApp({ store, initialUrl: '/reminders' });
+    await fireEvent.press(await screen.findByRole('button', { name: /^Skip Riya/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Skip Om/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Send to Tanvi's parent · 1 of 7/ }));
+    await waitFor(() => expect(opened).toHaveLength(1));
+    expect(opened[0]!.text).toContain("Tanvi Shinde's fee of ₹2,400 for October and November is pending.");
+    expect(opened[0]!.text).toMatch(/pay\.anveshlabs\.com\/f\/[^.\s]+\.[^.\s]+/);
+    expect(store.state.reminderLogs.map((r) => r.dueId)).toHaveLength(2);
   });
 
   it('skip moves a parent to the end; reopening the same day keeps them sent', async () => {
     const store = seededStore();
     const { getPathname } = await renderApp({ store, initialUrl: '/home' });
     router.push('/reminders');
-    expect(await screen.findByRole('button', { name: /^Send to Riya's parent · 1 of 12/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Send to Riya's parent · 1 of 7/ })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /^Skip Riya/ }));
-    await fireEvent.press(await screen.findByRole('button', { name: /^Send to Om's parent · 1 of 12/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Send to Om's parent · 1 of 7/ }));
     await waitFor(() => expect(store.state.reminderLogs).toHaveLength(1));
 
     router.back();
     await waitFor(() => expect(getPathname()).toBe('/home'));
     router.push('/reminders');
-    expect(await screen.findByText('Queue · 1 of 12 sent')).toBeTruthy();
+    expect(await screen.findByText('Queue · 1 of 7 sent')).toBeTruthy();
     expect(screen.getByLabelText(/^Om Pawar, .* Sent$/)).toBeTruthy();
     // Skip only lasted for that visit: Riya is next again.
-    expect(await screen.findByRole('button', { name: /^Send to Riya's parent · 2 of 12/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /^Send to Riya's parent · 2 of 7/ })).toBeTruthy();
   });
 
   it('done state after the last one; no pay link without a UPI ID', async () => {

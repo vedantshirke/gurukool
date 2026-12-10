@@ -61,3 +61,10 @@
   trailing thin space to Android strings with Devanagari (`lib/devanagari.ts`, tested), which widens the measure
   but hangs when breaking lines. This also fixes the 001 deferred item (G03 "नंबर बदला" now whole; G04 pills not
   rechecked). Still open: 1.3× font scale, TalkBack.
+- Device findings follow-up (10 Dec 2026, owner's decisions): **one combined reminder per parent** — the queue is
+  per student; "₹2,400 for October and November" with one link for both dues; one log per due. Home counts parents
+  (seed on 18 Nov: 7, was 12 dues). Debug account switches use `resetQueries()` instead of `clear()`, so mounted
+  screens refetch. "See all" and "Skip … for now" are real 48-pt targets. The ToggleRow's inner Switch is hidden
+  from TalkBack (the row is the switch). Toasts with an action stay 8 s (plain ones 4.5 s). Repo is **npm only**:
+  `packageManager` removed again, `.npmrc` `engine-strict=true`. Expo 58.0.25 → 58.1.2 (`expo install --fix`:
+  expo-router 58.0.35, RN 0.88.2, react-native-screens 4.31, expo-status-bar plugin added to app.json).

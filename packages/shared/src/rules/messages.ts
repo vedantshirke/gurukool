@@ -17,6 +17,15 @@ export const MONTHS: Record<Locale, string[]> = {
 /** "2026-11" → "November" (or मराठी / हिंदी). */
 export const monthName = (period: string, locale: Locale) => MONTHS[locale][Number(period.slice(5, 7)) - 1] ?? period;
 
+const AND: Record<Locale, string> = { en: 'and', mr: 'आणि', hi: 'और' };
+
+/** ["2026-10", "2026-11"] → "October and November"; three or more → "August, October and November". */
+export function monthList(periods: string[], locale: Locale): string {
+  const names = periods.map((p) => monthName(p, locale));
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} ${AND[locale]} ${names[names.length - 1]}`;
+}
+
 export const DEFAULT_TEMPLATES: Record<Locale, Record<MessageKind, string>> = {
   en: {
     feeDue: "Namaste! A gentle reminder from {class}: {student}'s tuition fee of {amount} for {month} is due today.\nPay here: {link}",

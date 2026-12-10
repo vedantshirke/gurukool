@@ -1,4 +1,4 @@
-import { formatRupees, stillDue, type Tutor } from '@gurukool/shared';
+import { formatRupees, type Tutor } from '@gurukool/shared';
 import { router } from 'expo-router';
 import { CheckCircle, WhatsappLogo } from 'phosphor-react-native';
 import { useState } from 'react';
@@ -6,6 +6,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Button, Note, Screen, Skeleton, Text, TopBar } from '@/components/ui';
+import { formatPeriod } from '@/lib/dates';
+import { clock } from '@/services/clock';
 import { showToast } from '@/stores/toast';
 import { colors, space } from '@/theme/tokens';
 
@@ -43,15 +45,15 @@ function Queue({ initial, tutor }: { initial: QueueEntry[]; tutor: Tutor }) {
   const { t } = useTranslation();
   const live = useReminderQueue();
   const send = useSendReminder();
-  const [order, setOrder] = useState(() => initial.map((i) => i.due.id));
+  const [order, setOrder] = useState(() => initial.map((i) => i.studentId));
   const [sentHere, setSentHere] = useState<Set<string>>(() => new Set());
 
-  const byId = new Map(initial.map((i) => [i.due.id, i]));
-  const sentToday = new Set(live.items.filter((i) => i.sentToday).map((i) => i.due.id));
+  const byId = new Map(initial.map((i) => [i.studentId, i]));
+  const sentToday = new Set(live.items.filter((i) => i.sentToday).map((i) => i.studentId));
   const isSent = (id: string) => sentHere.has(id) || sentToday.has(id) || !!byId.get(id)?.sentToday;
   const entries = order.map((id) => byId.get(id)).filter((e): e is QueueEntry => !!e);
-  const current = entries.find((e) => !isSent(e.due.id));
-  const sentCount = entries.filter((e) => isSent(e.due.id)).length;
+  const current = entries.find((e) => !isSent(e.studentId));
+  const sentCount = entries.filter((e) => isSent(e.studentId)).length;
   const total = entries.length;
   const first = (name: string) => name.split(' ')[0] ?? name;
 
@@ -63,19 +65,20 @@ function Queue({ initial, tutor }: { initial: QueueEntry[]; tutor: Tutor }) {
     );
   }
 
-  const text = reminderMessage(current.kind, current.due, current.student, tutor);
+  const text = reminderMessage(current.kind, current.dues, current.student, tutor);
+  const year = clock.todayIST().slice(0, 4);
   const n = sentCount + 1;
 
   const onSend = () =>
     send.mutate(
-      { dueId: current.due.id, phone: current.student.parentPhone, text, kind: current.kind },
+      { dueIds: current.dues.map((d) => d.id), phone: current.student.parentPhone, text, kind: current.kind },
       {
-        onSuccess: () => setSentHere((s) => new Set(s).add(current.due.id)),
+        onSuccess: () => setSentHere((s) => new Set(s).add(current.studentId)),
         onError: () => showToast({ message: t('fees.reminders.whatsappMissing'), tone: 'danger' }),
       },
     );
 
-  const onSkip = () => setOrder((o) => [...o.filter((id) => id !== current.due.id), current.due.id]);
+  const onSkip = () => setOrder((o) => [...o.filter((id) => id !== current.studentId), current.studentId]);
 
   return (
     <Screen
@@ -90,7 +93,7 @@ function Queue({ initial, tutor }: { initial: QueueEntry[]; tutor: Tutor }) {
             onPress={onSend}
           />
           {total - sentCount > 1 ? (
-            <Pressable accessibilityRole="button" onPress={onSkip} style={styles.skip}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('fees.reminders.skip', { name: first(current.student.name) })} onPress={onSkip} style={styles.skip}>
               <Text variant="label" color="muted">
                 {t('fees.reminders.skip', { name: first(current.student.name) })}
               </Text>
@@ -118,14 +121,16 @@ function Queue({ initial, tutor }: { initial: QueueEntry[]; tutor: Tutor }) {
           {t('fees.reminders.queue', { sent: sentCount, total })}
         </Text>
         {entries.map((e) => {
-          const state = isSent(e.due.id) ? 'sent' : e === current ? 'next' : 'waiting';
+          const state = isSent(e.studentId) ? 'sent' : e === current ? 'next' : 'waiting';
           const labels = { sent: t('fees.reminders.sent'), next: t('fees.reminders.next'), waiting: t('fees.reminders.waiting') };
-          const amount = formatRupees(stillDue(e.due));
+          const amount = formatRupees(e.total);
+          // Name the months when a parent owes more than one, so the tutor sees why the amount is bigger.
+          const months = e.dues.length > 1 ? ` · ${e.dues.map((d) => formatPeriod(d.period, t, year)).join(', ')}` : '';
           return (
             <QueueRow
-              key={e.due.id}
+              key={e.studentId}
               name={e.student.name}
-              sub={`${e.student.parentName} · ${amount}`}
+              sub={`${e.student.parentName} · ${amount}${months}`}
               state={state}
               labels={labels}
               a11y={t('fees.reminders.parentA11y', { name: e.student.name, parent: e.student.parentName, amount, state: labels[state] })}
@@ -154,7 +159,7 @@ function Centered({ title, body, icon }: { title: string; body: string; icon?: b
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: 16, padding: space.lg, gap: space.sm, borderWidth: 1, borderColor: colors.line },
   list: { gap: space.sm },
-  skip: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  skip: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   noUpi: { gap: space.sm },
   centered: { alignItems: 'center', gap: space.md, paddingTop: space.xxxl, paddingHorizontal: space.lg },
   center: { textAlign: 'center' },

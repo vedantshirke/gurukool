@@ -24,16 +24,17 @@ export function ToggleRow({ title, sub, value, onChange, disabled }: Props) {
           </Text>
         ) : null}
       </View>
-      <Switch
-        importantForAccessibility="no"
-        accessibilityElementsHidden
-        value={value}
-        disabled={disabled}
-        onValueChange={onChange}
-        trackColor={{ true: colors.accent, false: colors.line }}
-        thumbColor={colors.surface}
-        ios_backgroundColor={colors.line}
-      />
+      {/* The row is the switch for TalkBack; hide the inner native Switch so it isn't read twice, unlabelled. */}
+      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <Switch
+          value={value}
+          disabled={disabled}
+          onValueChange={onChange}
+          trackColor={{ true: colors.accent, false: colors.line }}
+          thumbColor={colors.surface}
+          ios_backgroundColor={colors.line}
+        />
+      </View>
     </Pressable>
   );
 }

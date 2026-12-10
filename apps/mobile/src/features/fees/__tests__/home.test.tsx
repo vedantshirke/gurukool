@@ -33,8 +33,8 @@ describe('G08 Home (AC-002.1)', () => {
     await fireEvent.press(screen.getAllByRole('button', { name: 'See all' })[0]!);
     expect(screen.getAllByText(/October fee/)).toHaveLength(7);
 
-    // WhatsApp button counts everyone who can be reminded today.
-    await fireEvent.press(screen.getByRole('button', { name: 'Send reminders to 12 parents' }));
+    // WhatsApp button counts parents (one combined message each), not dues: all 7 owe October.
+    await fireEvent.press(screen.getByRole('button', { name: 'Send reminders to 7 parents' }));
     await waitFor(() => expect(getPathname()).toBe('/reminders'));
   });
 
