@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ToastHost } from '@/components/ui';
 import { RepositoryProvider } from '@/repositories/RepositoryProvider';
 import { useAppFonts } from '@/theme/fonts';
 import { colors } from '@/theme/tokens';
@@ -39,6 +40,7 @@ export function RootLayout() {
               ))}
               <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
             </Stack>
+            <ToastHost />
           </RepositoryProvider>
         </QueryClientProvider>
       </SafeAreaProvider>

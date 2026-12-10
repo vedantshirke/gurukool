@@ -14,6 +14,8 @@ export function TabsLayout() {
         tabBarActiveTintColor: colors.accentText,
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12 },
+        // 5 tabs share 360 pt: no side padding, so "Attendance" (the longest label) fits at 12 pt.
+        tabBarItemStyle: { paddingHorizontal: 0 },
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line },
       }}>
       <Tabs.Screen name="home" options={{ title: t('tabs.home'), tabBarIcon: ({ color }) => <House color={color as string} size={24} /> }} />

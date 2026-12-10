@@ -2,7 +2,7 @@
  * In-memory mock adapter. State lives in ./store (seeded to match the designs); business rules come from
  * @gurukool/shared. Every method reads store.state at call time, so a debug reset takes effect immediately.
  */
-import { Batch, Phone, Student, Tutor, dueFor, statusAfterPayment, type CalendarEvent, type Due, type Payment } from '@gurukool/shared';
+import { Batch, dueFor, istDateOf, Payment, Phone, ReminderLog, Student, Tutor, statusAfterPayment, type CalendarEvent, type Due } from '@gurukool/shared';
 
 import { clock } from '@/services/clock';
 
@@ -18,6 +18,7 @@ export {
   mockStore,
   SEED_PHONE,
   seedState,
+  simulateParentClaim,
   type MockState,
   type MockStore,
   type ResetKind,
@@ -44,17 +45,19 @@ export function createMockRepositories(store: MockStore = mockStore): Repositori
     return d;
   }
 
-  function pay(due: Due, amount: number, method: Payment['method'], receivedOn: string): Payment {
+  function pay(due: Due, amount: number, method: Payment['method'], receivedOn: string, utrLast4?: string): Payment {
     const { payments, dues } = st();
-    const p: Payment = {
+    const p: Payment = Payment.parse({
       id: store.nextId('p'),
       dueId: due.id,
       amount,
       method,
       receivedOn,
       receiptNo: `GK-${receivedOn.slice(0, 4)}-${1000 + payments.length + 1}`,
-    };
+      utrLast4,
+    });
     payments.push(p);
+    st().notifications.push({ id: store.nextId('n'), kind: 'payment', createdAt: clock.now().toISOString(), dueId: due.id, paymentId: p.id });
     const status = statusAfterPayment(due, amount);
     dues.set(due.id, { ...due, amountPaid: due.amountPaid + amount, status, paidAt: status === 'paid' ? clock.now().toISOString() : due.paidAt });
     return p;
@@ -133,20 +136,56 @@ export function createMockRepositories(store: MockStore = mockStore): Repositori
     fees: {
       dues: async (period) => ensureDues(period),
       dueHistory: async (studentId) => [...st().dues.values()].filter((d) => d.studentId === studentId).sort((a, b) => b.period.localeCompare(a.period)),
+      outstanding: async () => {
+        const current = clock.todayIST().slice(0, 7);
+        ensureDues(current);
+        return [...st().dues.values()]
+          .filter((d) => d.period <= current && (d.status === 'due' || d.status === 'partial' || d.status === 'claimed'))
+          .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+      },
       confirmClaim: async (dueId) => {
         const d = mustDue(dueId);
-        return pay(d, d.amount - d.amountPaid, 'upi', clock.todayIST());
+        if (d.status !== 'claimed') throw new Error(`Due ${dueId} is not claimed`);
+        return pay(d, d.amount - d.amountPaid, 'upi', clock.todayIST(), d.claimUtrLast4);
       },
       rejectClaim: async (dueId) => {
-        const d: Due = { ...mustDue(dueId), status: 'due', claimedAt: undefined, claimUtrLast4: undefined };
+        const cur = mustDue(dueId);
+        if (cur.status !== 'claimed') throw new Error(`Due ${dueId} is not claimed`);
+        const d: Due = { ...cur, status: cur.amountPaid > 0 ? 'partial' : 'due', claimedAt: undefined, claimUtrLast4: undefined };
         st().dues.set(dueId, d);
         return d;
       },
-      recordPayment: async (dueId, input) => pay(mustDue(dueId), input.amount, input.method, input.receivedOn),
+      recordPayment: async (dueId, input) => {
+        const d = mustDue(dueId);
+        if (input.amount > d.amount - d.amountPaid) throw new Error('More than is due');
+        return pay(d, input.amount, input.method, input.receivedOn);
+      },
+      due: async (id) => st().dues.get(id) ?? null,
+      payment: async (id) => st().payments.find((p) => p.id === id) ?? null,
+      payments: async (period) => {
+        const ids = new Set([...st().dues.values()].filter((d) => d.period === period).map((d) => d.id));
+        return st().payments.filter((p) => ids.has(p.dueId));
+      },
+      paymentsForDue: async (dueId) => st().payments.filter((p) => p.dueId === dueId),
       waive: async (dueId) => {
         const d: Due = { ...mustDue(dueId), status: 'waived' };
         st().dues.set(dueId, d);
         return d;
+      },
+    },
+    reminders: {
+      log: async (input) => {
+        const r = ReminderLog.parse({ ...input, id: store.nextId('r'), sentAt: clock.now().toISOString() });
+        st().reminderLogs.push(r);
+        return r;
+      },
+      sentOn: async (date) => st().reminderLogs.filter((r) => istDateOf(r.sentAt) === date),
+    },
+    notifications: {
+      list: async () => [...st().notifications].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+      markAllRead: async () => {
+        const at = clock.now().toISOString();
+        st().notifications = st().notifications.map((n) => (n.readAt ? n : { ...n, readAt: at }));
       },
     },
     attendance: {

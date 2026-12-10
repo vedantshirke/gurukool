@@ -8,10 +8,12 @@ import {
   DEFAULT_REMINDER_SETTINGS,
   Student,
   Tutor,
+  type AppNotification,
   type Attendance,
   type CalendarEvent,
   type Due,
   type Payment,
+  type ReminderLog,
   type ReminderSettings,
 } from '@gurukool/shared';
 
@@ -26,6 +28,8 @@ export type MockState = {
   students: Student[];
   dues: Map<string, Due>;
   payments: Payment[];
+  reminderLogs: ReminderLog[];
+  notifications: AppNotification[];
   attendance: Attendance[];
   events: CalendarEvent[];
   reminderSettings: ReminderSettings;
@@ -82,6 +86,8 @@ export function seedState(): MockState {
     students: STUDENTS.map((s) => Student.parse(s)),
     dues: new Map(),
     payments: [],
+    reminderLogs: [],
+    notifications: [],
     attendance: [],
     events: [],
     reminderSettings: DEFAULT_REMINDER_SETTINGS,
@@ -142,3 +148,15 @@ export function createMockStore(initial: MockState = seedState()): MockStore {
 
 /** The app-wide mock backend. It starts like a fresh install (G01); tests create their own with createMockStore(). */
 export const mockStore = createMockStore(freshState());
+
+/**
+ * What a parent's "I've paid" tap on the pay page (P01, spec 102) does: the due becomes claimed and the tutor gets a
+ * `claim` notification. Used by the debug menu and tests — the app itself never claims.
+ */
+export function simulateParentClaim(store: MockStore, dueId: string, at: string, utrLast4?: string) {
+  const st = store.state;
+  const d = st.dues.get(dueId);
+  if (!d) throw new Error(`No due ${dueId}`);
+  st.dues.set(dueId, { ...d, status: 'claimed', claimedAt: at, claimUtrLast4: utrLast4 });
+  st.notifications.push({ id: store.nextId('n'), kind: 'claim', createdAt: at, dueId });
+}

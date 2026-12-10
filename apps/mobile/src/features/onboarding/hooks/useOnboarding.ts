@@ -1,5 +1,7 @@
 import type { Batch, Tutor } from '@gurukool/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import { useBatches, useTutor } from '@/features/shared/hooks/useCore';
 
 import { qk } from '@/lib/queryKeys';
 import { useRepositories } from '@/repositories/RepositoryProvider';
@@ -9,15 +11,8 @@ import { clock } from '@/services/clock';
 import { nextOnboardingStep } from '../lib/nextStep';
 import { useSession } from './useAuth';
 
-export function useTutor(enabled = true) {
-  const { tutor } = useRepositories();
-  return useQuery({ queryKey: qk.tutor, queryFn: () => tutor.me(), enabled });
-}
+export { useBatches, useTutor };
 
-export function useBatches(enabled = true) {
-  const { batches } = useRepositories();
-  return useQuery({ queryKey: qk.batches, queryFn: () => batches.list(), enabled });
-}
 
 /** G00: the route to open, or undefined while loading. Any error counts as signed out. */
 export function useLaunchRoute() {

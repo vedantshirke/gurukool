@@ -12,6 +12,7 @@ export const IsoDateTime = z.string().datetime({ offset: true });
 export const Period = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'YYYY-MM');
 export const Phone = z.string().regex(/^\+91\d{10}$/, '+91 and 10 digits');
 export const Locale = z.enum(['en', 'mr', 'hi']);
+export type Locale = z.infer<typeof Locale>;
 export const Weekday = z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
 /** UPI virtual payment address: name@handle (letters, digits, dot, dash, underscore). */
 export const VPA_PATTERN = /^[\w.\-]{2,256}@[a-zA-Z][\w.\-]{1,63}$/;
@@ -92,6 +93,8 @@ export const Payment = z.object({
   method: z.enum(['upi', 'cash', 'bank', 'gateway']),
   receivedOn: IsoDate,
   receiptNo: z.string().min(1),
+  /** Last 4 digits of the UPI reference, copied from the parent's claim when the tutor confirms it. */
+  utrLast4: z.string().regex(/^\d{4}$/).optional(),
 });
 export type Payment = z.infer<typeof Payment>;
 
@@ -135,3 +138,24 @@ export const ReminderSettings = z.object({
   sendTime: ClockTime,
 });
 export type ReminderSettings = z.infer<typeof ReminderSettings>;
+
+/** A reminder the tutor opened in WhatsApp (free) or Gurukool sent (Pro, spec 104). */
+export const ReminderLog = z.object({
+  id: Id,
+  dueId: Id,
+  kind: ReminderKind,
+  channel: z.enum(['whatsapp_manual', 'whatsapp_auto']),
+  sentAt: IsoDateTime,
+});
+export type ReminderLog = z.infer<typeof ReminderLog>;
+
+/** In-app feed item (G14). Push notifications come with spec 106. */
+export const AppNotification = z.object({
+  id: Id,
+  kind: z.enum(['claim', 'payment']),
+  createdAt: IsoDateTime,
+  readAt: IsoDateTime.optional(),
+  dueId: Id,
+  paymentId: Id.optional(),
+});
+export type AppNotification = z.infer<typeof AppNotification>;
