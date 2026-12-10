@@ -12,19 +12,21 @@ type Props = {
   name: string;
   meta: string;
   /** Integer paise; formatted here, at the edge (CLAUDE.md rule 6). */
-  amount: number;
-  status: ChipStatus;
+  /** Integer paise; omitted with no status. */
+  amount?: number;
+  /** Omitted when there's no fee to show (e.g. a student who joined after this month). */
+  status?: ChipStatus;
   onPress?: () => void;
 };
 
 /** Figma "Fee row": avatar, student name + class/batch, amount and status on the right. */
 export function FeeRow({ name, meta, amount, status, onPress }: Props) {
   const { t } = useTranslation();
-  const rupees = formatRupees(amount);
+  const rupees = amount != null ? formatRupees(amount) : undefined;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${name}, ${meta}, ${rupees}, ${t(`status.${status}`)}`}
+      accessibilityLabel={[name, meta, rupees, status ? t(`status.${status}`) : undefined].filter(Boolean).join(', ')}
       disabled={!onPress}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
@@ -37,12 +39,14 @@ export function FeeRow({ name, meta, amount, status, onPress }: Props) {
           {meta}
         </Text>
       </View>
-      <View style={styles.end}>
-        <Text variant="bodyStrong" style={styles.amount}>
-          {rupees}
-        </Text>
-        <StatusChip status={status} />
-      </View>
+      {status && rupees ? (
+        <View style={styles.end}>
+          <Text variant="bodyStrong" style={styles.amount}>
+            {rupees}
+          </Text>
+          <StatusChip status={status} />
+        </View>
+      ) : null}
     </Pressable>
   );
 }

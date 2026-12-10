@@ -1,7 +1,7 @@
 # 003 — Tasks
 
 - [x] T-1 Shared: `parsePastedList` + tests; welcome template (`packages/shared`) — AC-003.5, .2
-- [ ] T-2 Repos: `batches.update`, `reminders.forDue`, contract cases; FeeRow status optional; `lib/schedule.ts` + test — AC-003.6, .8
+- [x] T-2 Repos: `batches.update`, `reminders.forDue`, contract cases; FeeRow status optional; `lib/schedule.ts` + test — AC-003.6, .8
 - [ ] T-3 Shared BatchForm (from G06); G20 Batches; G21 new + edit; routes (`BatchForm.tsx`, `G20`, `G21`, `app/batches/[id].tsx`) — AC-003.8
 - [ ] T-4 G16 Students: list hook, search/filter, sections, left, empty/no-results (`G16-Students.tsx`, `useStudents.ts`, `lib/search.ts`) — AC-003.1
 - [ ] T-5 G17 Add/Edit student form with proration and welcome message (`StudentForm.tsx`, `G17-AddStudent.tsx`, `app/student/[id]/edit.tsx`) — AC-003.2, .3

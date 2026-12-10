@@ -35,9 +35,12 @@ export interface TutorRepository {
 export interface BatchRepository {
   list(): Promise<Batch[]>;
   create(input: Omit<Batch, 'id' | 'active'>): Promise<Batch>;
+  /** Changes the batch only — students keep their own fee and due day. */
+  update(id: string, patch: Partial<Omit<Batch, 'id'>>): Promise<Batch>;
 }
 
 export interface StudentRepository {
+  /** Everyone, including students who left (`active: false`). */
   list(filter?: { batchId?: string }): Promise<Student[]>;
   get(id: string): Promise<Student | null>;
   create(input: Omit<Student, 'id' | 'active'>): Promise<Student>;
@@ -68,6 +71,8 @@ export interface ReminderRepository {
   log(input: Omit<ReminderLog, 'id' | 'sentAt'>): Promise<ReminderLog>;
   /** Reminders logged on an IST day (YYYY-MM-DD). */
   sentOn(date: string): Promise<ReminderLog[]>;
+  /** Every reminder logged for one due, oldest first. */
+  forDue(dueId: string): Promise<ReminderLog[]>;
 }
 
 /** In-app feed (G14). */

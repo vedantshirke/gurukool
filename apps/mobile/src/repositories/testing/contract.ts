@@ -104,6 +104,15 @@ export function runRepositoryContract(name: string, make: () => Promise<Contract
         expect(await f.repos.batches.list()).toHaveLength(before.length + 1);
       });
 
+      it('updates a batch without touching its students', async () => {
+        const [b] = await f.repos.batches.list();
+        const before = await f.repos.students.list({ batchId: b!.id });
+        const u = await f.repos.batches.update(b!.id, { monthlyFee: 1500_00, name: 'Evening Maths (new)' });
+        expect(u).toMatchObject({ id: b!.id, monthlyFee: 1500_00, name: 'Evening Maths (new)' });
+        expect(await f.repos.students.list({ batchId: b!.id })).toEqual(before);
+        await expect(f.repos.batches.update(b!.id, { dueDay: 31 })).rejects.toThrow();
+      });
+
       it('rejects an invalid batch', async () => {
         await expect(f.repos.batches.create({ ...NEW_BATCH, days: [], dueDay: 31 })).rejects.toThrow();
       });
@@ -119,6 +128,13 @@ export function runRepositoryContract(name: string, make: () => Promise<Contract
         expect(inBatch.every((s) => s.batchId === batchId)).toBe(true);
         expect(await f.repos.students.get(all[0]!.id)).toEqual(all[0]);
         expect(await f.repos.students.get('nope')).toBeNull();
+      });
+
+      it('a student who left gets no new dues but stays listed', async () => {
+        const [s] = await f.repos.students.list();
+        await f.repos.students.update(s!.id, { active: false });
+        expect((await f.repos.students.list()).find((x) => x.id === s!.id)?.active).toBe(false);
+        expect((await f.repos.fees.dues('2027-03')).some((d) => d.studentId === s!.id)).toBe(false);
       });
 
       it('creates and updates a student; rejects a bad phone', async () => {
@@ -232,6 +248,8 @@ export function runRepositoryContract(name: string, make: () => Promise<Contract
         expect(ReminderLog.safeParse(r).success).toBe(true);
         expect((await f.repos.reminders.sentOn(clock.todayIST())).map((x) => x.id)).toEqual([r.id]);
         expect(await f.repos.reminders.sentOn('2000-01-01')).toEqual([]);
+        expect((await f.repos.reminders.forDue(d!.id)).map((x) => x.id)).toEqual([r.id]);
+        expect(await f.repos.reminders.forDue('nope')).toEqual([]);
       });
     });
 

@@ -116,6 +116,13 @@ export function createMockRepositories(store: MockStore = mockStore): Repositori
         st().batches.push(b);
         return b;
       },
+      update: async (id, patch) => {
+        const list = st().batches;
+        const i = list.findIndex((x) => x.id === id);
+        if (i < 0) throw new Error(`No batch ${id}`);
+        list[i] = Batch.parse({ ...list[i], ...patch, id });
+        return list[i]!;
+      },
     },
     students: {
       list: async (f) => st().students.filter((s) => !f?.batchId || s.batchId === f.batchId),
@@ -180,6 +187,7 @@ export function createMockRepositories(store: MockStore = mockStore): Repositori
         return r;
       },
       sentOn: async (date) => st().reminderLogs.filter((r) => istDateOf(r.sentAt) === date),
+      forDue: async (dueId) => st().reminderLogs.filter((r) => r.dueId === dueId),
     },
     notifications: {
       list: async () => [...st().notifications].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
