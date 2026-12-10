@@ -4,7 +4,7 @@
 - [x] T-2 Repos: `batches.update`, `reminders.forDue`, contract cases; FeeRow status optional; `lib/schedule.ts` + test — AC-003.6, .8
 - [x] T-3 Shared BatchForm (from G06); G20 Batches; G21 new + edit; routes (`BatchForm.tsx`, `G20`, `G21`, `app/batches/[id].tsx`) — AC-003.8
 - [x] T-4 G16 Students: list hook, search/filter, sections, left, empty/no-results (`G16-Students.tsx`, `useStudents.ts`, `lib/search.ts`) — AC-003.1
-- [ ] T-5 G17 Add/Edit student form with proration and welcome message (`StudentForm.tsx`, `G17-AddStudent.tsx`, `app/student/[id]/edit.tsx`) — AC-003.2, .3
+- [x] T-5 G17 Add/Edit student form with proration and welcome message (`StudentForm.tsx`, `G17-AddStudent.tsx`, `app/student/[id]/edit.tsx`) — AC-003.2, .3
 - [ ] T-6 G19 Student detail: parent, this month by state, earlier unpaid, history, remind, mark as left / rejoin (`G19-StudentDetail.tsx`) — AC-003.6, .7
 - [ ] T-7 G18 Contacts: `services/contacts.ts`, permission states, pick, names step, bulk create (dep expo-contacts) — AC-003.4
 - [ ] T-8 G18 Paste a list: paste step → names step; G07 "Paste a list" opens it — AC-003.5
