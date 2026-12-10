@@ -9,3 +9,4 @@ export * from './rules/home';
 export * from './rules/links';
 export * from './rules/messages';
 export * from './rules/report';
+export * from './rules/import';
