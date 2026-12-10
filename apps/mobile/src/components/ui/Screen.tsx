@@ -18,10 +18,6 @@ type Props = {
   refreshing?: boolean;
 };
 
-/**
- * Safe-area page on the ivory background. Body and footer sit in a KeyboardAvoidingView (padding on both
- * platforms — Android is edge-to-edge in SDK 58, so window resizing alone doesn't lift the footer).
- */
 /** True while the software keyboard is up. */
 function useKeyboardVisible() {
   const [visible, setVisible] = useState(() => Keyboard.isVisible());
@@ -36,6 +32,10 @@ function useKeyboardVisible() {
   return visible;
 }
 
+/**
+ * Safe-area page on the ivory background. Body and footer sit in a KeyboardAvoidingView (padding on both
+ * platforms — Android is edge-to-edge in SDK 58, so window resizing alone doesn't lift the footer).
+ */
 export function Screen({ children, header, footer, scroll = true, inTabs, onRefresh, refreshing = false }: Props) {
   // The keyboard covers the navigation bar, so the footer must not add the bottom inset on top of it (found on
   // device: a ~48 dp gap above the keyboard hid field errors below the fold).

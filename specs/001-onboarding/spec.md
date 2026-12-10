@@ -1,5 +1,5 @@
 # 001 — Onboarding
-Status: In progress · Screens: G00–G07 · Depends on: 000
+Status: Done (device checks deferred) · Screens: G00–G07 · Depends on: 000
 
 ## Goal
 A tutor installs Gurukool, signs in with their phone number, tells us their name, class name and UPI ID, and
