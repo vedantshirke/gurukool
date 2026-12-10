@@ -211,7 +211,7 @@ Parent and group messages live in `packages/shared/src/rules/messages.ts`.
 | `students.detail.attendance` | Attendance this month | या महिन्याची हजेरी | इस महीने की हाज़िरी |
 | `students.detail.addLeave` | Add leave | रजा जोडा | छुट्टी जोड़ें |
 | `students.detail.onLeaveTill` | On leave till {{date}} | {{date}} पर्यंत रजेवर | {{date}} तक छुट्टी पर |
-| `calendar.title` | Calendar | दिनदर्शिका | कैलेंडर |
+| `calendar.title` | Calendar | कॅलेंडर | कैलेंडर |
 | `calendar.sub` | Holidays, leaves and class changes | सुट्ट्या, रजा आणि तासातील बदल | छुट्टियाँ और क्लास में बदलाव |
 | `calendar.prevMonth` | Previous month | मागचा महिना | पिछला महीना |
 | `calendar.nextMonth` | Next month | पुढचा महिना | अगला महीना |
@@ -241,7 +241,7 @@ Parent and group messages live in `packages/shared/src/rules/messages.ts`.
 | `calendar.remove` | Remove | काढून टाका | हटाएँ |
 | `calendar.removed` | Removed | काढून टाकले | हटा दिया |
 | `calendar.undo` | Undo | पूर्ववत करा | वापस करें |
-| `calendar.new.title` | Add to calendar | दिनदर्शिकेत जोडा | कैलेंडर में जोड़ें |
+| `calendar.new.title` | Add to calendar | कॅलेंडरमध्ये जोडा | कैलेंडर में जोड़ें |
 | `calendar.new.myLeave` | My leave | माझी रजा | मेरी छुट्टी |
 | `calendar.new.studentLeave` | Student leave | विद्यार्थ्याची रजा | छात्र की छुट्टी |
 | `calendar.new.classChange` | Class change | तासात बदल | क्लास में बदलाव |

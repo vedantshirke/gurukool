@@ -117,14 +117,9 @@ function HolidayForm({ start, batches, students, tutor }: { start: string; batch
 
   return (
     <>
-      <View style={styles.row}>
-        <View style={styles.flex}>
-          <DateField label={t('calendar.new.from')} value={d.from} onChange={d.setFrom} min={addDays(today, -DAYS_BACK)} thisYear={year} />
-        </View>
-        <View style={styles.flex}>
-          <DateField label={t('calendar.new.to')} value={d.to} onChange={d.setTo} min={d.from} thisYear={year} error={d.to < d.from ? t('calendar.new.toBeforeFrom') : undefined} />
-        </View>
-      </View>
+      {/* Stacked: side by side at 360 the dates were cut to "10 Dec…" (web pass). */}
+      <DateField label={t('calendar.new.from')} value={d.from} onChange={d.setFrom} min={addDays(today, -DAYS_BACK)} thisYear={year} />
+      <DateField label={t('calendar.new.to')} value={d.to} onChange={d.setTo} min={d.from} thisYear={year} error={d.to < d.from ? t('calendar.new.toBeforeFrom') : undefined} />
       <View style={styles.gap}>
         <Text variant="label" color="ink2">
           {t('calendar.new.batches')}
@@ -225,14 +220,9 @@ function LeaveForm({ start, students, batches, lockedId }: { start: string; stud
           </>
         )}
       </View>
-      <View style={styles.row}>
-        <View style={styles.flex}>
-          <DateField label={t('calendar.new.from')} value={d.from} onChange={d.setFrom} min={addDays(today, -DAYS_BACK)} thisYear={year} />
-        </View>
-        <View style={styles.flex}>
-          <DateField label={t('calendar.new.to')} value={d.to} onChange={d.setTo} min={d.from} thisYear={year} error={d.to < d.from ? t('calendar.new.toBeforeFrom') : undefined} />
-        </View>
-      </View>
+      {/* Stacked: side by side at 360 the dates were cut to "10 Dec…" (web pass). */}
+      <DateField label={t('calendar.new.from')} value={d.from} onChange={d.setFrom} min={addDays(today, -DAYS_BACK)} thisYear={year} />
+      <DateField label={t('calendar.new.to')} value={d.to} onChange={d.setTo} min={d.from} thisYear={year} error={d.to < d.from ? t('calendar.new.toBeforeFrom') : undefined} />
       <Field label={t('calendar.new.reason')} value={reason} onChangeText={setReason} placeholder={t('calendar.new.reasonPh')} />
       <Note tone="info">{t('calendar.new.leaveNote')}</Note>
       {error ? (
@@ -248,7 +238,6 @@ function LeaveForm({ start, students, batches, lockedId }: { start: string; stud
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   gap: { gap: space.sm },
-  row: { flexDirection: 'row', gap: space.md },
   textBtn: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   chosen: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, paddingLeft: space.lg, borderRadius: radius.md, backgroundColor: colors.paper },
   change: { minHeight: 48, minWidth: 48, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md },
