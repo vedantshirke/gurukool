@@ -103,6 +103,16 @@ export function StudentDetailScreen() {
     );
   }
 
+  // "18 of 20 classes · 1 on leave": leave days are not classes missed.
+  const a = d.attendance;
+  const classes = a.present + a.absent;
+  const attendanceText =
+    classes || a.leave
+      ? [classes ? t('students.detail.attendanceLine', { present: a.present, total: classes }) : null, a.leave ? t('students.detail.attendanceLeave', { count: a.leave }) : null]
+          .filter(Boolean)
+          .join(' · ')
+      : t('students.detail.attendanceNone');
+
   return (
     <Screen header={header} scrollRef={scrollRef}>
       <View style={styles.hero}>
@@ -114,6 +124,13 @@ export function StudentDetailScreen() {
           <Text variant="body" color="muted">
             {[student.className, d.batch?.name].filter(Boolean).join(' · ')}
           </Text>
+          {d.leaveToday ? (
+            <View style={styles.leaveChip}>
+              <Text variant="label" color="accentText">
+                {t('students.detail.onLeaveTill', { date: formatDay(d.leaveToday.to, t, year) })}
+              </Text>
+            </View>
+          ) : null}
         </View>
       </View>
 
@@ -167,6 +184,27 @@ export function StudentDetailScreen() {
           {line}
         </Text>
         {actions}
+      </View>
+
+      <View style={styles.card}>
+        <View style={styles.row}>
+          <View style={styles.flex}>
+            <Text variant="overline" color="muted">
+              {t('students.detail.attendance')}
+            </Text>
+            <Text variant="body">{attendanceText}</Text>
+          </View>
+          {student.active ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push({ pathname: '/calendar/new', params: { kind: 'studentLeave', studentId: student.id } })}
+              style={styles.textBtn}>
+              <Text variant="bodyStrong" color="accentText">
+                {t('students.detail.addLeave')}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
       {d.earlierOpen.length ? (
@@ -283,4 +321,6 @@ const styles = StyleSheet.create({
   payRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 44, paddingHorizontal: space.lg, paddingBottom: space.sm },
   confirm: { backgroundColor: colors.dangerSoft, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   leave: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  textBtn: { minHeight: 48, justifyContent: 'center', paddingLeft: space.md },
+  leaveChip: { alignSelf: 'flex-start', marginTop: space.xs, backgroundColor: colors.accentSoft, borderRadius: radius.pill, paddingHorizontal: space.sm + 2, paddingVertical: 2 },
 });

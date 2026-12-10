@@ -1,5 +1,5 @@
 /** G19: one student with batch, tutor, every due (newest first), payments per due, reminders for this month. */
-import { reminderQueue, stillDue, type Due, type Payment } from '@gurukool/shared';
+import { leaveOn, reminderQueue, stillDue, studentMonthAttendance, type Due, type Payment } from '@gurukool/shared';
 import { useQueries, useQuery } from '@tanstack/react-query';
 
 import { useBatches, useStudents, useTutor } from '@/features/shared/hooks/useCore';
@@ -8,7 +8,7 @@ import { useRepositories } from '@/repositories/RepositoryProvider';
 import { clock } from '@/services/clock';
 
 export function useStudentDetail(id: string) {
-  const { fees, reminders } = useRepositories();
+  const { fees, reminders, attendance, calendar } = useRepositories();
   const today = clock.todayIST();
   const period = today.slice(0, 7);
   const students = useStudents();
@@ -21,6 +21,9 @@ export function useStudentDetail(id: string) {
   const payments = useQueries({ queries: dues.map((d) => ({ queryKey: qk.paymentsForDue(d.id), queryFn: () => fees.paymentsForDue(d.id) })) });
   const current = dues.find((d) => d.period === period);
   const remindersQ = useQuery({ queryKey: qk.remindersForDue(current?.id ?? ''), queryFn: () => reminders.forDue(current!.id), enabled: !!current });
+
+  const marks = useQuery({ queryKey: qk.attendanceStudent(id, period), queryFn: () => attendance.forStudent(id, period) });
+  const todayEvents = useQuery({ queryKey: qk.calendarRange(today, today), queryFn: () => calendar.range(today, today) });
 
   const student = students.data?.find((s) => s.id === id);
   const isPending = students.isPending || batches.isPending || tutor.isPending || month.isPending || (month.isSuccess && history.isPending);
@@ -43,6 +46,10 @@ export function useStudentDetail(id: string) {
     remindersSent: remindersQ.data?.length ?? 0,
     remind,
     oldestOpen,
+    /** This month's marks, counted (spec 004). */
+    attendance: studentMonthAttendance(marks.data ?? [], period),
+    /** The leave covering today, if any. */
+    leaveToday: leaveOn(id, today, todayEvents.data ?? []),
     today,
   };
 }

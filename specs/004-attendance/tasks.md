@@ -10,7 +10,7 @@
 - [x] T-6 G24/G25 Add to calendar: My leave (dates, batches, preview, share) and Student leave (student search, locked
       from G19) — AC-004.6, .7
 - [x] T-7 G26 Change a class: next classes, new time / cancel / extra, preview, share (`G26-ClassChange.tsx`) — AC-004.8
-- [ ] T-8 G19: attendance this month, Add leave, on-leave chip — AC-004.9
+- [x] T-8 G19: attendance this month, Add leave, on-leave chip — AC-004.9
 - [ ] T-9 Web pass at 360×800 (en/mr) and device check in Expo Go — AC-004.10
 
 ## Notes
