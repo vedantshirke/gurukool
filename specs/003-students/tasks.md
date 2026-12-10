@@ -80,3 +80,12 @@
   Known, not changed: the joining-date and time pickers are the system dialogs, so they follow the phone's language,
   not the app's; hi `brand.tagline` is the only string ending in "।" (the rest use "."); Fast Refresh of a locale
   file resets the app to English (dev only).
+- Follow-ups from the device pass (10 Dec 2026, branch `fix/003-followups`):
+  (1) G16 header gains a Pick from contacts icon button (with students; carries the filtered batch).
+  (2) The welcome names a prorated first month (`welcomeFirst`, en/mr/hi).
+  (3) If the first fee is already due, the welcome carries its pay link and is logged as its `feeDue` reminder
+  (`useSendWelcome`), so G10 shows the parent as Sent today and no second message goes out. Spec 101's automatic
+  due-day reminder must read the same log.
+  (4) G10 "n of N" is the parent's place in today's list (two skips → "3 of 7").
+  (5) "View monthly report" and the search clear button are 48 dp (their bounds, not hitSlop); pills already reach
+  48 dp through hitSlop.

@@ -67,7 +67,8 @@ function Queue({ initial, tutor }: { initial: QueueEntry[]; tutor: Tutor }) {
 
   const text = reminderMessage(current.kind, current.dues, current.student, tutor);
   const year = clock.todayIST().slice(0, 4);
-  const n = sentCount + 1;
+  // The parent's place in today's list, so Skip moves the count on ("3 of 7" after two skips), not the sends.
+  const n = initial.findIndex((i) => i.studentId === current.studentId) + 1;
 
   const onSend = () =>
     send.mutate(

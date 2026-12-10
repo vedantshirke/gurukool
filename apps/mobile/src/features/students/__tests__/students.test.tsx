@@ -49,4 +49,11 @@ describe('G16 Students (AC-003.1)', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Pick from contacts' }));
     await waitFor(() => expect(getPathname()).toBe('/import-contacts'));
   });
+
+  it('with students, the header still offers Pick from contacts (with the filtered batch)', async () => {
+    const { getPathname } = await renderApp({ store: seededStore(), initialUrl: '/(tabs)/students' });
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Morning Science' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Pick from contacts' }));
+    await waitFor(() => expect(getPathname()).toBe('/import-contacts'));
+  });
 });

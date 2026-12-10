@@ -1,5 +1,5 @@
 /** Student list (G16), detail (G19) view models and student writes (G17, G18, G19). */
-import { type Batch, type Due, type Student } from '@gurukool/shared';
+import { periodOf, type Batch, type Due, type Student, type Tutor } from '@gurukool/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { ChipStatus } from '@/components/ui';
@@ -8,7 +8,9 @@ import { useBatches, useStudents } from '@/features/shared/hooks/useCore';
 import { FEE_KEYS, qk } from '@/lib/queryKeys';
 import { useRepositories } from '@/repositories/RepositoryProvider';
 import { clock } from '@/services/clock';
+import { share } from '@/services/share';
 
+import { welcomeMessage } from '../lib/message';
 import { matchesQuery } from '../lib/search';
 
 export type StudentRow = { student: Student; batch?: Batch; due?: Due; chip?: ChipStatus; amount?: number };
@@ -69,6 +71,24 @@ export function useCreateStudent() {
   const { students } = useRepositories();
   const invalidate = useInvalidateStudents();
   return useMutation({ mutationFn: (input: NewStudent) => students.create(input), onSuccess: invalidate });
+}
+
+/**
+ * G17's welcome message: reads the student's first due (creating that month's dues if needed), opens WhatsApp, and
+ * when the message carries the first fee's pay link, logs it as that fee's due-day reminder.
+ */
+export function useSendWelcome() {
+  const { fees, reminders } = useRepositories();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ student, tutor }: { student: Student; tutor: Tutor }) => {
+      const firstDue = (await fees.dues(periodOf(student.joinedOn))).find((d) => d.studentId === student.id);
+      const { text, remindsDueId } = welcomeMessage(student, tutor, firstDue, clock.todayIST());
+      await share.openWhatsApp(student.parentPhone, text);
+      if (remindsDueId) await reminders.log({ dueId: remindsDueId, kind: 'feeDue', channel: 'whatsapp_manual' });
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['reminders'] }),
+  });
 }
 
 /** Creates several students in order (G18). Resolves with all of them; stops at the first failure. */

@@ -129,6 +129,8 @@ Later (backend phase): `supabase/` (`@gurukool/db` workspace: migrations, RLS, E
 - Due states: `due → claimed (parent tapped "I've paid") → paid`; also `partial`, `waived`. Rejecting a claim
   returns it to `due` silently.
 - Fee reminders: due day (on), +5 days (on), +10 days final (off by default); a claimed or paid due is never chased.
+  A new student's welcome message carries the first fee's pay link when it's already due and counts as its due-day
+  reminder.
 - Free plan: 15 active students; reminders sent from the tutor's own WhatsApp (one tap each). Pro: unlimited
   students, automatic sends, absence messages, unbranded receipts, monthly report.
 - Student leave days count as "On leave", never "Absent".

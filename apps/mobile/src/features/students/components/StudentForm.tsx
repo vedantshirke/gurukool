@@ -10,12 +10,10 @@ import { asDueDay, DuePills, type DueDay } from '@/features/shared/components/Ba
 import { DateField } from '@/features/shared/components/DateField';
 import { formatPeriod } from '@/lib/dates';
 import { clock } from '@/services/clock';
-import { share } from '@/services/share';
 import { showToast } from '@/stores/toast';
 import { colors, radius, space } from '@/theme/tokens';
 
-import { useCreateStudent, useUpdateStudent } from '../hooks/useStudents';
-import { welcomeMessage } from '../lib/message';
+import { useCreateStudent, useSendWelcome, useUpdateStudent } from '../hooks/useStudents';
 
 type Lang = 'same' | Locale;
 type Errors = Partial<Record<'name' | 'batch' | 'parentName' | 'phone' | 'fee' | 'joinedOn' | 'form', string>>;
@@ -45,6 +43,7 @@ export function StudentForm({ tutor, batches, student, batchId }: Props) {
   const [welcome, setWelcome] = useState(true);
   const [errors, setErrors] = useState<Errors>({});
   const create = useCreateStudent();
+  const sendWelcome = useSendWelcome();
   const update = useUpdateStudent(student?.id ?? '');
   const saving = create.isPending || update.isPending;
 
@@ -111,7 +110,7 @@ export function StudentForm({ tutor, batches, student, batchId }: Props) {
     create.mutate(input, {
       onSuccess: (s) => {
         done(t('students.form.saved', { name: s.name }));
-        if (welcome) share.openWhatsApp(s.parentPhone, welcomeMessage(s, tutor)).catch(() => showToast({ message: t('fees.reminders.whatsappMissing'), tone: 'danger' }));
+        if (welcome) sendWelcome.mutate({ student: s, tutor }, { onError: () => showToast({ message: t('fees.reminders.whatsappMissing'), tone: 'danger' }) });
       },
       onError: () => setErrors({ form: t('common.errorGeneric') }),
     });
