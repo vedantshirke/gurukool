@@ -1,6 +1,6 @@
 # 004 — Tasks
 
-- [ ] T-1 Shared: `rules/calendar.ts` + tests; holiday / class-change / absent messages (en/mr/hi) — AC-004.1–.8
+- [x] T-1 Shared: `rules/calendar.ts` + tests; holiday / class-change / absent messages (en/mr/hi) — AC-004.1–.8
 - [ ] T-2 Repos: `attendance.forStudent`, `calendar.range/remove/restore`, class-change replace, leave rewrites marks;
       contract cases; debug "Seed calendar & attendance"; `lib/calendar.ts` month grid — AC-004.2, .5, .8
 - [ ] T-3 G22 Attendance: hook, rows, P/A toggle, counts, save/update, day navigation, batch pick (`G22-Attendance.tsx`) — AC-004.1, .2
@@ -14,3 +14,9 @@
 - [ ] T-9 Web pass at 360×800 (en/mr) and device check in Expo Go — AC-004.10
 
 ## Notes
+- T-1: message helpers (`messageDates`, `messageDay`, `messageTime`, `messageTimeRange`, `messageBatches`, `joinList`)
+  live in `rules/messages.ts` so the server can render the same text in spec 104. `MessageVars` fields other than
+  `class` became optional; a `{resume}` line is dropped like a `{link}` line when its value is missing. Marathi says
+  दुपारी until 5 pm, Hindi दोपहर until 4 pm. A `newTime` change on a day the batch doesn't meet still counts as moved
+  (G26 offers Extra class for those days). The design's dates ("Tue 18 Nov", "22 Sat") are a day off from the real
+  2026 calendar; tests use real weekdays.

@@ -10,3 +10,4 @@ export * from './rules/links';
 export * from './rules/messages';
 export * from './rules/report';
 export * from './rules/import';
+export * from './rules/calendar';
