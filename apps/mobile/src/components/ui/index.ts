@@ -8,6 +8,7 @@ export { Note } from './Note';
 export { Pills, type PillOption } from './Pills';
 export { ProgressBar } from './ProgressBar';
 export { Screen } from './Screen';
+export { SearchField } from './SearchField';
 export { SelectField } from './SelectField';
 export { Sheet } from './Sheet';
 export { Skeleton } from './Skeleton';
