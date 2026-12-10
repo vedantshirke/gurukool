@@ -22,6 +22,8 @@ import { RecordPaymentScreen } from '@/features/fees/screens/G11-RecordPayment';
 import { ReceiptScreen } from '@/features/fees/screens/G12-Receipt';
 import { ReportScreen } from '@/features/fees/screens/G13-Report';
 import { NotificationsScreen } from '@/features/fees/screens/G14-Notifications';
+import { BatchesScreen } from '@/features/students/screens/G20-Batches';
+import { AddBatchScreen, EditBatchScreen } from '@/features/students/screens/G21-AddBatch';
 import { createMockRepositories, createMockStore, type MockStore } from '@/repositories/mock';
 import { RepositoryProvider } from '@/repositories/RepositoryProvider';
 import { useToast } from '@/stores/toast';
@@ -47,6 +49,9 @@ export const ROUTES: Record<string, ComponentType> = {
   'receipt/[paymentId]': ReceiptScreen,
   report: ReportScreen,
   notifications: NotificationsScreen,
+  'batches/index': BatchesScreen,
+  'batches/new': AddBatchScreen,
+  'batches/[id]': EditBatchScreen,
   'import-contacts': Stub('import-contacts'),
   'student/new': Stub('student-new'),
   'settings/profile': Stub('settings-profile'),

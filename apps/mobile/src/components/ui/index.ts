@@ -1,6 +1,7 @@
 export { AttendanceRow, type Mark } from './AttendanceRow';
 export { Avatar, initials } from './Avatar';
 export { Button } from './Button';
+export { Fab } from './Fab';
 export { FeeRow } from './FeeRow';
 export { Field } from './Field';
 export { Note } from './Note';
