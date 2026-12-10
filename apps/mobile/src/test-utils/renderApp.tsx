@@ -29,6 +29,7 @@ import { StudentDetailScreen } from '@/features/students/screens/G19-StudentDeta
 import { BatchesScreen } from '@/features/students/screens/G20-Batches';
 import { AddBatchScreen, EditBatchScreen } from '@/features/students/screens/G21-AddBatch';
 import { AttendanceScreen } from '@/features/attendance/screens/G22-Attendance';
+import { CalendarScreen } from '@/features/calendar/screens/G23-Calendar';
 import { createMockRepositories, createMockStore, type MockStore } from '@/repositories/mock';
 import { RepositoryProvider } from '@/repositories/RepositoryProvider';
 import { useToast } from '@/stores/toast';
@@ -50,6 +51,8 @@ export const ROUTES: Record<string, ComponentType> = {
   '(tabs)/home': HomeScreen,
   '(tabs)/students': StudentsScreen,
   '(tabs)/attendance': AttendanceScreen,
+  '(tabs)/calendar': CalendarScreen,
+  'calendar/new': Stub('calendar-new'),
   'confirm-payment/[dueId]': ConfirmPaymentScreen,
   reminders: SendRemindersScreen,
   'record-payment/[dueId]': RecordPaymentScreen,
