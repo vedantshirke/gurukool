@@ -73,7 +73,7 @@ export function HomeScreen() {
         right={
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={home.unread ? `${t('fees.home.notifications')}, ${t('fees.home.unread', { count: 1 })}` : t('fees.home.notifications')}
+            accessibilityLabel={home.unread ? `${t('fees.home.notifications')}, ${t('fees.home.unread', { count: home.unread })}` : t('fees.home.notifications')}
             onPress={() => router.push('/notifications')}
             style={styles.bell}>
             <Bell color={colors.ink} size={22} />

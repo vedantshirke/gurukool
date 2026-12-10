@@ -125,7 +125,8 @@ export function useHome() {
       paid: rows(buckets.paid),
     },
     toRemind: queue.filter((q) => !q.sentToday).length,
-    unread: (notifications.data ?? []).some((n) => !n.readAt),
+    /** Unread notifications (bell dot + its spoken count). */
+    unread: (notifications.data ?? []).filter((n) => !n.readAt).length,
     refetch,
     isRefetching,
   };

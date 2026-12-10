@@ -11,7 +11,7 @@
 - [x] T-9 G12 Receipt: card, share, resend (`G12-Receipt.tsx`, `ReceiptCard.tsx`) — AC-002.6
 - [x] T-10 G13 Monthly report (`G13-Report.tsx`, `StatCard`, `BatchBar`) — AC-002.7
 - [x] T-11 G14 Notifications + bell unread dot (`G14-Notifications.tsx`, `NotificationRow`) — AC-002.8
-- [ ] T-12 Web pass at 360×800 (en/mr/hi) and device check in Expo Go — AC-002.9 *(web pass done; Expo Go device pass open)*
+- [ ] T-12 Web pass at 360×800 (en/mr/hi) and device check in Expo Go — AC-002.9 *(web pass and en/mr/hi device pass done; 1.3× and TalkBack open)*
 
 ## Notes
 - T-4: `useTutor/useBatches/useStudents` moved to `features/shared/hooks/useCore.ts` (onboarding re-exports them).
@@ -29,3 +29,35 @@
   file, one line). Web-only, not fixed: the switch thumb is teal (react-native-web default; native uses ours).
   Still to do in Expo Go on a phone: form sheets (G09/G11) on Android, WhatsApp opening with the text typed in, the
   share sheet, the native date picker, Hindi, 1.3× font scale, TalkBack.
+- T-12 device pass, part 1 (10 Dec 2026): Galaxy Z Fold inner screen (~704×933 dp), Expo Go, English, 1.08× font,
+  Sunita + "Seed overdue fees" with the real date (10 Dec). Verified on device: AC-002.1 (₹1,000 of ₹8,300, 6 yet to
+  pay, 1 claim, 12 overdue most late first, 1 paid, See all/Show less); AC-002.2 (G15 checklist, Add students → G17);
+  AC-002.3 confirm (paid, GK-2026-1002, ••••4821, payment notification, row leaves Needs your OK; already-handled
+  state from an old claim notification); AC-002.4 (final-reminder preview with pay link, Skip, Send opens wa.me for
+  the parent's number, Sent ✓ and queue advances, Sent kept on reopen, Home count 12 → 11); AC-002.5 (empty and
+  too-much errors, native date picker blocks future dates, ₹500 of ₹1,200 leaves ₹700 due, toggle off = no
+  WhatsApp); AC-002.6 (receipt fields, Share opens the system sheet with text + link, Resend opens WhatsApp);
+  AC-002.7 (G13 numbers consistent); AC-002.8 (bell dot, G14 newest first under Today, dot cleared on return).
+  Fixed: G09/G11 form sheets opened full height on Android with ivory under the white body and hid Home →
+  `sheetAllowedDetents: 'fitToContents'` + white `contentStyle` (RootLayout); the bell's TalkBack label always said
+  "1 unread" → real count. Spec prose said the confirm toast action is "Send receipt"; copy and code say "View
+  receipt" → spec fixed. Seed parent numbers aren't on WhatsApp, so the prefilled text was checked in the share
+  sheet and the preview, not inside WhatsApp.
+  Not done (phone dropped off USB): Hindi/Marathi and 1.3× on G08–G14, the part-paid receipt view, G09 "Not received
+  yet", TalkBack. Notes for later: debug "Sign in as Sunita"/"Empty account" call `queryClient.clear()`, which leaves
+  mounted screens (Home under the stack) showing the old account; G10 lists one row per due, so a parent with two
+  unpaid months appears twice with no month shown and gets two messages; "See all" (~43 dp with hitSlop) and "Skip …
+  for now" (44 dp) are just under 48; the G11 receipt row exposes an unlabelled inner Switch to TalkBack; actionable
+  toasts last 4.5 s.
+- T-12 device pass, part 2 (10 Dec 2026): same phone, Hindi (Expo Go, then the dev build) and Marathi (Expo Go),
+  G08 → G09 → G10 → G11 → G12 → G13 → G14. Verified: G09 "Not received yet" (claim returns to overdue silently,
+  counts 12 → 13, toast says the parent isn't told); the part-paid receipt (Part paid chip, ₹500, Still due ₹700,
+  Cash); all fee screens in both languages. G10 previews stay English because Sunita's tutor locale is `en` and no
+  seeded parent has its own — per spec (parent's language), not a bug.
+  Fixed: content-sized Devanagari text clipped its last word — "सब देखें" → "सब", the G09 chip, the toast's "रसीद
+  देखें", G12's "शेयर करें" / "WhatsApp पर फिर भेजें". Reproduced in the dev build and with the system font, so neither
+  Expo Go nor Mukta: RN 0.88 lays complex scripts out with StaticLayout at exactly the measured width, and pixel
+  snapping can leave the box a fraction narrower, wrapping the last word onto a hidden line. `<Text>` now adds a
+  trailing thin space to Android strings with Devanagari (`lib/devanagari.ts`, tested), which widens the measure
+  but hangs when breaking lines. This also fixes the 001 deferred item (G03 "नंबर बदला" now whole; G04 pills not
+  rechecked). Still open: 1.3× font scale, TalkBack.
