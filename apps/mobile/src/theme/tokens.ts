@@ -7,6 +7,8 @@ export const colors = {
   ink: '#14172E',
   ink2: '#3B3F5C',
   muted: '#5A5F7A',
+  /** Input placeholder text only: lighter than muted so examples never read as filled-in values. */
+  placeholder: '#8A8EA3',
   line: '#DAD5C9',
   bg: '#F7F5F0',
   paper: '#EFECE4',

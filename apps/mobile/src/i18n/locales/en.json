@@ -316,8 +316,10 @@
   "students": {
     "list": {
       "title": "Students",
-      "sub": "{{students}} students · {{batches}} batches",
-      "sub_one": "{{students}} student · {{batches}} batches",
+      "studentCount": "{{count}} students",
+      "studentCount_one": "{{count}} student",
+      "batchCount": "{{count}} batches",
+      "batchCount_one": "{{count}} batch",
       "search": "Search by student or parent",
       "all": "All",
       "section": "{{batch}} · {{count}}",

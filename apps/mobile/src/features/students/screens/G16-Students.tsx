@@ -33,7 +33,7 @@ export function StudentsScreen() {
       <View style={styles.flex}>
         {list.hasAnyone ? (
           <Text variant="label" color="muted">
-            {t('students.list.sub', { students: list.activeCount, count: list.activeCount, batches: list.batches.length })}
+            {`${t('students.list.studentCount', { count: list.activeCount })} · ${t('students.list.batchCount', { count: list.batches.length })}`}
           </Text>
         ) : null}
         <Text variant="display" accessibilityRole="header">

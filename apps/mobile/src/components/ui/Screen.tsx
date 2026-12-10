@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, RefreshControl, ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, space } from '@/theme/tokens';
@@ -16,6 +16,8 @@ type Props = {
   /** Pull to refresh. */
   onRefresh?: () => void;
   refreshing?: boolean;
+  /** The body's ScrollView, e.g. to bring an inline confirmation into view. */
+  scrollRef?: React.Ref<ScrollViewInstance>;
 };
 
 /** True while the software keyboard is up. */
@@ -36,7 +38,7 @@ function useKeyboardVisible() {
  * Safe-area page on the ivory background. Body and footer sit in a KeyboardAvoidingView (padding on both
  * platforms — Android is edge-to-edge in SDK 58, so window resizing alone doesn't lift the footer).
  */
-export function Screen({ children, header, footer, scroll = true, inTabs, onRefresh, refreshing = false }: Props) {
+export function Screen({ children, header, footer, scroll = true, inTabs, onRefresh, refreshing = false, scrollRef }: Props) {
   // The keyboard covers the navigation bar, so the footer must not add the bottom inset on top of it (found on
   // device: a ~48 dp gap above the keyboard hid field errors below the fold).
   const keyboardVisible = useKeyboardVisible();
@@ -46,6 +48,7 @@ export function Screen({ children, header, footer, scroll = true, inTabs, onRefr
       <KeyboardAvoidingView style={styles.fill} behavior="padding">
         {scroll ? (
           <ScrollView
+            ref={scrollRef}
             style={styles.fill}
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"

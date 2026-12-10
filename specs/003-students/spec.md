@@ -110,6 +110,9 @@ Editing never changes existing students' fee or due day.
 - `formatDays(days)` (mobile, `lib/schedule.ts`): runs of 3+ consecutive weekdays as "Mon–Fri", else a list.
 - Welcome message: new `welcome` template (en/mr/hi) in `rules/messages.ts`.
 - First-month helper uses the existing `proratedFirstFee` (₹1,200 from 18 Nov → ₹520).
+- The first due is dated the due day, or the joining day if the student joins after it (`dueFor`): joining on 18 Nov
+  with fees due on the 5th → due 18 Nov, not 5 Nov, so it isn't overdue or chased on day one (owner's decision,
+  device check 10 Dec 2026).
 
 ## Analytics events
 Reserved for 106: `student_added { source: form | contacts | paste }`, `students_imported { count, source }`,
@@ -119,7 +122,7 @@ Reserved for 106: `student_added { source: form | contacts | paste }`, `students
 - AC-003.1 G16 lists active students grouped by batch with this month's status, filters by batch, searches name /
   parent / phone digits, shows left students separately, and opens G19 on tap.
 - AC-003.2 G17 validates name, parent name and mobile; defaults fee and due day from the batch; shows the prorated
-  first-month amount for a mid-month joiner; saves a student whose first due is prorated; with the toggle on, opens
+  first-month amount for a mid-month joiner; saves a student whose first due is prorated and dated no earlier than the joining day; with the toggle on, opens
   WhatsApp with the welcome message to the parent's number.
 - AC-003.3 Editing a student saves the change; a fee change applies to dues created after it (this month's stays).
 - AC-003.4 G18 contacts: asks permission; denied shows Settings and paste; granted lists only contacts with an Indian
@@ -149,8 +152,10 @@ Parent messages (welcome) live in `packages/shared/src/rules/messages.ts`.
 | `common.perMonth` | {{amount}}/month | {{amount}}/महिना | {{amount}}/महीना |
 | `common.notFound` | This no longer exists. | हे आता उपलब्ध नाही. | यह अब उपलब्ध नहीं है. |
 | `students.list.title` | Students | विद्यार्थी | छात्र |
-| `students.list.sub` | {{students}} students · {{batches}} batches | {{students}} विद्यार्थी · {{batches}} बॅच | {{students}} छात्र · {{batches}} बैच |
-| `students.list.sub_one` | {{students}} student · {{batches}} batches | {{students}} विद्यार्थी · {{batches}} बॅच | {{students}} छात्र · {{batches}} बैच |
+| `students.list.studentCount` | {{count}} students | {{count}} विद्यार्थी | {{count}} छात्र |
+| `students.list.studentCount_one` | {{count}} student | {{count}} विद्यार्थी | {{count}} छात्र |
+| `students.list.batchCount` | {{count}} batches | {{count}} बॅच | {{count}} बैच |
+| `students.list.batchCount_one` | {{count}} batch | {{count}} बॅच | {{count}} बैच |
 | `students.list.search` | Search by student or parent | विद्यार्थी किंवा पालकाच्या नावाने शोधा | छात्र या अभिभावक के नाम से खोजें |
 | `students.list.all` | All | सर्व | सभी |
 | `students.list.section` | {{batch}} · {{count}} | {{batch}} · {{count}} | {{batch}} · {{count}} |
@@ -184,7 +189,7 @@ Parent messages (welcome) live in `packages/shared/src/rules/messages.ts`.
 | `students.form.feeHelper` | Batch fee: {{amount}} | बॅचची फी: {{amount}} | बैच की फ़ीस: {{amount}} |
 | `students.form.dueDay` | Fee due on | फी भरण्याची तारीख | फ़ीस की तारीख |
 | `students.form.joinedOn` | Joined on | प्रवेशाची तारीख | जुड़ने की तारीख |
-| `students.form.prorated` | {{month}} fee will be {{amount}} for the {{days}} days left. | उरलेल्या {{days}} दिवसांसाठी {{month}} ची फी {{amount}} असेल. | बचे {{days}} दिनों के लिए {{month}} की फ़ीस {{amount}} होगी. |
+| `students.form.prorated` | {{month}} fee will be {{amount}} for the {{days}} days left. | उरलेल्या {{days}} दिवसांसाठी {{month}}ची फी {{amount}} असेल. | बचे {{days}} दिनों के लिए {{month}} की फ़ीस {{amount}} होगी. |
 | `students.form.feeChangeNext` | Fee changes apply from {{month}}. | फीतील बदल {{month}} पासून लागू. | फ़ीस में बदलाव {{month}} से लागू होगा. |
 | `students.form.welcome` | Send a welcome message | स्वागत मेसेज पाठवा | स्वागत मैसेज भेजें |
 | `students.form.welcomeSub` | Introduces Gurukool and your UPI pay link | Gurukool आणि तुमची UPI पेमेंट लिंक ओळखून देतो | Gurukool और आपका UPI पेमेंट लिंक बताता है |
@@ -233,15 +238,15 @@ Parent messages (welcome) live in `packages/shared/src/rules/messages.ts`.
 | `students.detail.edit` | Edit student | विद्यार्थी बदला | छात्र बदलें |
 | `students.detail.parent` | Parent | पालक | अभिभावक |
 | `students.detail.thisMonth` | {{month}} fee | {{month}} फी | {{month}} की फ़ीस |
-| `students.detail.dueOn` | Due on {{date}} | {{date}} ला देय | {{date}} को देय |
+| `students.detail.dueOn` | Due on {{date}} | {{date}}ला देय | {{date}} को देय |
 | `students.detail.late` | {{days}} days late | {{days}} दिवस उशीर | {{days}} दिन देर |
 | `students.detail.late_one` | 1 day late | 1 दिवस उशीर | 1 दिन देर |
 | `students.detail.reminders` | {{count}} reminders sent | {{count}} आठवणी पाठवल्या | {{count}} रिमाइंडर भेजे |
 | `students.detail.reminders_one` | 1 reminder sent | 1 आठवण पाठवली | 1 रिमाइंडर भेजा |
-| `students.detail.paidOn` | Paid on {{date}} | {{date}} ला भरले | {{date}} को भुगतान |
+| `students.detail.paidOn` | Paid on {{date}} | {{date}}ला भरले | {{date}} को भुगतान |
 | `students.detail.partial` | {{paid}} paid · {{left}} still due | {{paid}} भरले · {{left}} अजून देय | {{paid}} जमा · {{left}} अभी देय |
-| `students.detail.claimedOn` | Parent says paid on {{date}} | {{date}} ला भरले असे पालकांनी सांगितले | {{date}} को अभिभावक ने भुगतान बताया |
-| `students.detail.noDue` | No fee this month — joined on {{date}}. | या महिन्यात फी नाही — {{date}} ला प्रवेश. | इस महीने फ़ीस नहीं — {{date}} को जुड़े. |
+| `students.detail.claimedOn` | Parent says paid on {{date}} | {{date}}ला भरले असे पालकांनी सांगितले | {{date}} को अभिभावक ने भुगतान बताया |
+| `students.detail.noDue` | No fee this month — joined on {{date}}. | या महिन्यात फी नाही — {{date}}ला प्रवेश. | इस महीने फ़ीस नहीं — {{date}} को जुड़े. |
 | `students.detail.alsoUnpaid` | Also unpaid | हेही बाकी | यह भी बाकी |
 | `students.detail.remind` | Remind | आठवण करा | याद दिलाएँ |
 | `students.detail.record` | Record payment | पेमेंट नोंदवा | भुगतान दर्ज करें |
@@ -269,7 +274,7 @@ Parent messages (welcome) live in `packages/shared/src/rules/messages.ts`.
 | `batches.form.subject` | Subject (optional) | विषय (ऐच्छिक) | विषय (वैकल्पिक) |
 | `batches.form.subjectPh` | Maths and Science | गणित आणि विज्ञान | गणित और विज्ञान |
 | `batches.form.note` | New students in this batch start with these settings. You can change any student's fee later. | या बॅचमधील नवीन विद्यार्थ्यांना हीच माहिती लागू होईल. कोणत्याही विद्यार्थ्याची फी नंतर बदलू शकता. | इस बैच के नए छात्रों पर यही सेटिंग लागू होगी. किसी भी छात्र की फ़ीस बाद में बदल सकते हैं. |
-| `batches.form.editNote` | Existing students keep their own fee and due day — change those on each student's page. | सध्याच्या विद्यार्थ्यांची फी आणि तारीख तशीच राहते — ती प्रत्येक विद्यार्थ्याच्या पानावर बदला. | मौजूदा छात्रों की अपनी फ़ीस और तारीख वैसी ही रहती है — उसे हर छात्र के पेज पर बदलें. |
+| `batches.form.editNote` | Existing students keep their own fee and due day — change those on each student's page. | सध्याच्या विद्यार्थ्यांची फी आणि तारीख तशाच राहतात — त्या प्रत्येक विद्यार्थ्याच्या पानावर बदला. | मौजूदा छात्रों की अपनी फ़ीस और तारीख वैसी ही रहती हैं — इन्हें हर छात्र के पेज पर बदलें. |
 | `batches.form.save` | Create batch | बॅच तयार करा | बैच बनाएँ |
 | `batches.form.saveChanges` | Save changes | बदल सेव्ह करा | बदलाव सेव करें |
 | `batches.form.saved` | Batch created. | बॅच तयार झाली. | बैच बन गया. |

@@ -38,9 +38,21 @@ export function ImportContactsScreen() {
     setStep('names');
   };
 
+  // Every student needs a batch; without one the intro and names step had nothing to show (device check, 003).
+  if (batches.isSuccess && active.length === 0) return <NoBatch title={params.source === 'paste' ? 'students.import.pasteTitle' : 'students.import.contactsTitle'} />;
   if (step === 'names') return <NamesStep drafts={drafts} setDrafts={setDrafts} batches={active} fixedBatch={fixedBatch} onBack={() => setStep(from)} />;
   if (step === 'paste') return <PasteStep onNext={toNames('paste')} />;
   return <PickStep batchName={fixedBatch?.name ?? active[0]?.name ?? ''} onNext={toNames('pick')} onPaste={() => setStep('paste')} />;
+}
+
+function NoBatch({ title }: { title: 'students.import.pasteTitle' | 'students.import.contactsTitle' }) {
+  const { t } = useTranslation();
+  return (
+    <Screen header={<TopBar title={t(title)} />}>
+      <Note tone="warning">{t('students.form.noBatches')}</Note>
+      <Button kind="secondary" label={t('students.form.createBatch')} onPress={() => router.push('/batches/new')} />
+    </Screen>
+  );
 }
 
 // ── Step 1a: contacts ────────────────────────────────────────────────────────────────────────────────────────────
@@ -212,7 +224,7 @@ function PasteStep({ onNext }: { onNext: (rows: Draft[]) => void }) {
         multiline
         textAlignVertical="top"
         placeholder={t('students.import.pastePh')}
-        placeholderTextColor={colors.muted}
+        placeholderTextColor={colors.placeholder}
         accessibilityLabel={t('students.import.pasteTitle')}
         autoCorrect={false}
         maxFontSizeMultiplier={1.3}

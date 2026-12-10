@@ -218,14 +218,14 @@ Messages to **parents** are not app copy: they are the default templates in `pac
 | `fees.home.unread` | {{count}} unread | {{count}} न वाचलेल्या | {{count}} बिना पढ़ी |
 | `fees.home.needsOk` | Needs your OK · {{count}} | तुमची खात्री हवी · {{count}} | आपकी पुष्टि चाहिए · {{count}} |
 | `fees.home.overdue` | Overdue · {{count}} | थकीत · {{count}} | बकाया · {{count}} |
-| `fees.home.due` | Due on {{date}} · {{count}} | {{date}} ला देय · {{count}} | {{date}} को देय · {{count}} |
+| `fees.home.due` | Due on {{date}} · {{count}} | {{date}}ला देय · {{count}} | {{date}} को देय · {{count}} |
 | `fees.home.paid` | Paid · {{count}} | भरले · {{count}} | जमा · {{count}} |
 | `fees.home.earlier` | {{month}} fee | {{month}} फी | {{month}} की फ़ीस |
 | `fees.home.late` | {{days}} days late | {{days}} दिवस उशीर | {{days}} दिन देर |
 | `fees.home.late_one` | 1 day late | 1 दिवस उशीर | 1 दिन देर |
-| `fees.home.noDues` | No fees for {{month}} yet. They appear on the 1st for every active student. | {{month}} ची फी अजून नाही. प्रत्येक सक्रिय विद्यार्थ्याची फी 1 तारखेला दिसते. | {{month}} की फ़ीस अभी नहीं है. हर सक्रिय छात्र की फ़ीस 1 तारीख को दिखती है. |
+| `fees.home.noDues` | No fees for {{month}} yet. They appear on the 1st for every active student. | {{month}}ची फी अजून नाही. प्रत्येक सक्रिय विद्यार्थ्याची फी 1 तारखेला दिसते. | {{month}} की फ़ीस अभी नहीं है. हर सक्रिय छात्र की फ़ीस 1 तारीख को दिखती है. |
 | `fees.home.firstDay.title` | Welcome, {{name}} | स्वागत आहे, {{name}} | स्वागत है, {{name}} |
-| `fees.home.firstDay.card` | Let's get {{month}}'s fees in | {{month}} ची फी गोळा करूया | {{month}} की फ़ीस इकट्ठा करें |
+| `fees.home.firstDay.card` | Let's get {{month}}'s fees in | {{month}}ची फी गोळा करूया | {{month}} की फ़ीस इकट्ठा करें |
 | `fees.home.firstDay.cardBody` | Three steps and Gurukool will do the asking for you. | तीन पायऱ्या, आणि मग आठवण करून देण्याचे काम Gurukool करेल. | तीन कदम, और फिर याद दिलाने का काम Gurukool करेगा. |
 | `fees.home.firstDay.stepBatch` | Create a batch | बॅच तयार करा | बैच बनाएँ |
 | `fees.home.firstDay.stepStudents` | Add your students | विद्यार्थी जोडा | छात्र जोड़ें |
@@ -306,7 +306,7 @@ Messages to **parents** are not app copy: they are the default templates in `pac
 | `fees.report.delayNone` | — | — | — |
 | `fees.report.byBatch` | By batch | बॅचनुसार | बैच के हिसाब से |
 | `fees.report.howPaid` | How parents paid | पालकांनी कसे भरले | अभिभावकों ने कैसे भुगतान किया |
-| `fees.report.empty` | No fees for {{month}}. | {{month}} ची फी नाही. | {{month}} की कोई फ़ीस नहीं. |
+| `fees.report.empty` | No fees for {{month}}. | {{month}}ची फी नाही. | {{month}} की कोई फ़ीस नहीं. |
 | `fees.notifications.title` | Notifications | सूचना | सूचनाएँ |
 | `fees.notifications.empty` | Nothing new. Payments and claims will show up here. | काही नवीन नाही. पेमेंट आणि 'भरले' संदेश इथे दिसतील. | कुछ नया नहीं. भुगतान और 'भुगतान किया' संदेश यहाँ दिखेंगे. |
 | `fees.notifications.claim` | {{name}}'s parent says they've paid {{amount}} | {{name}} च्या पालकांनी {{amount}} भरले असे सांगितले | {{name}} के अभिभावक कहते हैं {{amount}} भुगतान किया |

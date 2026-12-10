@@ -12,7 +12,7 @@ export function SearchField({ value, onChangeText, placeholder, clearLabel }: { 
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={colors.muted}
+        placeholderTextColor={colors.placeholder}
         accessibilityLabel={placeholder}
         autoCorrect={false}
         returnKeyType="search"

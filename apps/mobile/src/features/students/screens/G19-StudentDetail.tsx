@@ -1,8 +1,8 @@
 import { daysLate, formatIndianMobile, formatRupees, stillDue, type Due } from '@gurukool/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { PencilSimple, Phone, WhatsappLogo } from 'phosphor-react-native';
-import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Linking, Pressable, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Avatar, Button, Note, Screen, Skeleton, StatusChip, Text, TopBar } from '@/components/ui';
@@ -25,6 +25,7 @@ export function StudentDetailScreen() {
   const send = useSendReminder();
   const update = useUpdateStudent(id);
   const [confirmLeft, setConfirmLeft] = useState(false);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const year = d.today.slice(0, 4);
   const header = (
     <TopBar
@@ -103,7 +104,7 @@ export function StudentDetailScreen() {
   }
 
   return (
-    <Screen header={header}>
+    <Screen header={header} scrollRef={scrollRef}>
       <View style={styles.hero}>
         <Avatar name={student.name} size={56} />
         <View style={styles.flex}>
@@ -230,7 +231,8 @@ export function StudentDetailScreen() {
 
       {student.active ? (
         confirmLeft ? (
-          <View style={styles.confirm}>
+          // Opens at the end of a long page: bring it into view (device check, spec 003).
+          <View style={styles.confirm} onLayout={() => scrollRef.current?.scrollToEnd({ animated: true })}>
             <Text variant="body">{t('students.detail.markLeftConfirm', { name: first })}</Text>
             <View style={styles.actions}>
               <Button

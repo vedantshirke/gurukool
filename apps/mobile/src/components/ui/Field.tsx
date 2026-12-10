@@ -35,7 +35,7 @@ export function Field({ label, helper, error, prefix, icon, editable = true, ...
           accessibilityLabel={label}
           accessibilityHint={error ?? helper}
           editable={editable}
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={colors.placeholder}
           maxFontSizeMultiplier={1.3}
           onFocus={(e) => {
             setFocused(true);

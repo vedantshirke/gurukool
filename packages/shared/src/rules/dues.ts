@@ -31,19 +31,24 @@ export function proratedFirstFee(monthlyFee: number, joinedOn: string): number {
   return Math.round(raw / 1000) * 1000;
 }
 
-/** The due a student should have for a period, or null if they hadn't joined yet. */
+/**
+ * The due a student should have for a period, or null if they hadn't joined yet. The first due falls on the due
+ * day, or on the joining day when they joined after it — never before they joined, so it isn't overdue on day one.
+ */
 export function dueFor(student: Student, period: string, makeId: () => string): Due | null {
   if (!student.active) return null;
   const joinedPeriod = periodOf(student.joinedOn);
   if (period < joinedPeriod) return null;
-  const amount = period === joinedPeriod ? proratedFirstFee(student.monthlyFee, student.joinedOn) : student.monthlyFee;
+  const first = period === joinedPeriod;
+  const amount = first ? proratedFirstFee(student.monthlyFee, student.joinedOn) : student.monthlyFee;
+  const onDueDay = dueDateFor(period, student.dueDay);
   return {
     id: makeId(),
     studentId: student.id,
     period,
     amount,
     amountPaid: 0,
-    dueDate: dueDateFor(period, student.dueDay),
+    dueDate: first && student.joinedOn > onDueDay ? student.joinedOn : onDueDay,
     status: 'due',
   };
 }

@@ -32,3 +32,51 @@
   (expected); navigate inside the app.
   Still to do in Expo Go on a phone: the contacts permission prompt and picker with a real address book, WhatsApp
   chat / call from G19, the date picker on G17, Hindi, 1.3× font scale, TalkBack.
+- T-9 device pass, part 1 (10 Dec 2026): Galaxy Z Fold inner screen, Expo Go (SDK 58.1.2), English, Node 22.
+  Verified: AC-003.1 (groups, this month's status, search by parent name and phone digits, no-results, batch filter,
+  Left section, row → G19); AC-003.2 (empty-save errors on every required field, batch fills fee 1,200, 10 Dec join →
+  "₹850 for the 22 days left", future dates disabled in the native picker, saved with ₹850 first due, welcome message
+  opened in WhatsApp with name/fee/due day — not sent); AC-003.3 (fee 1,200 → 1,500 saved, December stays ₹850);
+  AC-003.4 (permission card → system prompt → real address book, search keeps the selection, names step validation,
+  "2 students added." with ₹710 prorated dues); AC-003.5 (4 pasted lines → "3 students found · 1 line without a
+  mobile number", names prefilled); AC-003.6 (Call → tel: chooser, Chat and Remind → WhatsApp, "2 reminders sent"
+  after Remind, Record → G11); AC-003.7 (Mark as left → banner + Rejoin, Left · 1 on G16, Rejoin restores);
+  AC-003.8 (G20 schedule/count/fee/% paid, English 650 → 700 keeps Meera at 1,200, new batch created, empty state).
+  002 follow-up (PR #7) also checked: one row per parent with months, combined "₹2,400 for November and December"
+  with one link, Sent ✓, See all / Skip at 48 dp.
+  Fixed: Mark as left's confirm opened below the fold (half under the nav bar) → G19 scrolls it into view
+  (`Screen` gains `scrollRef`); G17 kept "Enter the monthly fee" after picking a batch filled the fee → cleared;
+  G18 with no active batch showed "students in ." and "batch . Fee /month" with a dead button → G17's "Create a
+  batch first" note + Create a batch; "1 batches" → `students.list.studentCount` / `batchCount` plurals (copy
+  table regenerated).
+  For the owner: (1) a student who joins after the due day gets a first due dated *before* they joined, so it is
+  Overdue (and chased) on day one — `dueFor` uses the due day of the joining month; suggest max(due date, joinedOn)
+  or the next month's due day for the first due; (2) G18 is only reachable from an empty G16 or onboarding — a tutor
+  with students can't bulk-add; (3) placeholders ("Class 7", "Mrs. Rekha Joshi", "₹1,200") read like filled values;
+  (4) the welcome message quotes the monthly fee, not the prorated first month; (5) G10's "1 of 7" counts sends, so
+  after two skips the third parent is still "1 of 7". Minor: "View monthly report" 32 dp tall, search clear 44 dp,
+  filter/day pills 36 dp (as elsewhere). Not done (phone dropped off USB): Hindi/Marathi on 003, 1.3×, TalkBack,
+  the contacts *denied* state.
+- Owner's decisions (10 Dec 2026), done and checked on the phone in English:
+  (1) **First due date**: the due day, or the joining day if the student joins after it (`dueFor` in
+  `packages/shared/src/rules/dues.ts`, Vitest case added; CLAUDE.md product rules and this spec updated). Kiran
+  joining 10 Dec with due day 5th → "Due on 10 December", chip Due, not Overdue. Note: the due-day reminder for that
+  first fee therefore falls on the joining day.
+  (2) **Placeholders**: new token `color/placeholder` #8A8EA3 (3.2:1 on surface; Figma variable added in "Gurukool
+  tokens", TEXT_FILL scope; tokens.ts `placeholder`) used by Field, SearchField and the G18 paste box instead of
+  `muted` (6.3:1, same as real secondary text). "Class 7" / "Mrs. Rekha Joshi" now read as examples.
+  Also rechecked on the phone: Mark as left's confirm scrolls fully into view; the fee error clears when a batch
+  fills the fee; G18 with no batch shows "Create a batch first"; "1 student · 1 batch".
+  Still open: 1.3×, TalkBack, contacts denied.
+- Hindi and Marathi pass on the phone (10 Dec 2026, Fold unfolded, Expo Go): G16 (list, filters, no-results),
+  G19 (this month, earlier unpaid, history, Mark as left confirm → left banner → Rejoin, toasts), G17 add (errors,
+  batch fills fee, proration line) and edit (fee-change note), G20, G21 new (errors) and edit, G18 paste → names step
+  (line without a number skipped, required parent name, "1 student added"), G18 picker header. No clipping or
+  overflow anywhere; the thin-space fix holds; ₹850 proration correct in both.
+  Fixed copy: Marathi attached postpositions after Marathi month/date placeholders (`{{month}}ची`, `{{date}}ला` —
+  was "डिसेंबर ची", "5 डिसेंबर ला"; also touches 002 keys `fees.home.due/noDues/firstDay.card`, `fees.report.empty`,
+  `students.detail.dueOn/paidOn/claimedOn/noDue`, `students.form.prorated`); `{{name}} ची` kept spaced for Latin names. `batches.form.editNote`
+  in mr and hi made plural (fee and date). Both copy tables regenerated; rechecked on the phone after a clean start.
+  Known, not changed: the joining-date and time pickers are the system dialogs, so they follow the phone's language,
+  not the app's; hi `brand.tagline` is the only string ending in "।" (the rest use "."); Fast Refresh of a locale
+  file resets the app to English (dev only).

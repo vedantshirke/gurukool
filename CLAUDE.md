@@ -124,7 +124,8 @@ Later (backend phase): `supabase/` (`@gurukool/db` workspace: migrations, RLS, E
 ## Product rules (encoded in `packages/shared/src/rules`)
 
 - Dues are created per student per month (period `YYYY-MM`), due on the student's due day (default 5th).
-- First month is prorated by days left including the joining day, rounded to ₹10 (₹1,200 from 18 Nov → ₹520).
+- First month is prorated by days left including the joining day, rounded to ₹10 (₹1,200 from 18 Nov → ₹520), and
+  is due on the due day, or on the joining day if they join after it (never overdue on day one).
 - Due states: `due → claimed (parent tapped "I've paid") → paid`; also `partial`, `waived`. Rejecting a claim
   returns it to `due` silently.
 - Fee reminders: due day (on), +5 days (on), +10 days final (off by default); a claimed or paid due is never chased.

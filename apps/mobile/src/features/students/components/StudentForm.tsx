@@ -56,7 +56,10 @@ export function StudentForm({ tutor, batches, student, batchId }: Props) {
     clear('batch');
     const b = batches.find((x) => x.id === id);
     if (!b) return;
-    if (!touched.fee) setFee(feeText(b.monthlyFee));
+    if (!touched.fee) {
+      setFee(feeText(b.monthlyFee));
+      clear('fee'); // the batch filled it in: an error from an earlier empty save no longer applies
+    }
     if (!touched.dueDay) setDueDay(asDueDay(b.dueDay));
   };
 

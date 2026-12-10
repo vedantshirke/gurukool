@@ -32,8 +32,18 @@ describe('dues', () => {
     let n = 0;
     const id = () => `d${++n}`;
     expect(dueFor(student, '2026-10', id)).toBeNull();
-    expect(dueFor(student, '2026-11', id)).toMatchObject({ amount: 520_00, dueDate: '2026-11-05', status: 'due' });
+    expect(dueFor(student, '2026-11', id)).toMatchObject({ amount: 520_00, dueDate: '2026-11-18', status: 'due' });
     expect(dueFor(student, '2026-12', id)).toMatchObject({ amount: 1200_00, dueDate: '2026-12-05' });
+  });
+  it('dates the first due on the due day, or on the joining day once the due day has passed', () => {
+    const id = () => 'd';
+    // Joined after the 5th: due the day they joined, so it isn't overdue (or chased) on day one.
+    const late = dueFor(student, '2026-11', id)!;
+    expect(late.dueDate).toBe('2026-11-18');
+    expect(isOverdue(late, '2026-11-18')).toBe(false);
+    // Joined on or before the due day: the usual due day.
+    expect(dueFor({ ...student, joinedOn: '2026-11-03' }, '2026-11', id)!.dueDate).toBe('2026-11-05');
+    expect(dueFor({ ...student, joinedOn: '2026-11-05' }, '2026-11', id)!.dueDate).toBe('2026-11-05');
   });
   it('handles part and full payments', () => {
     expect(statusAfterPayment({ amount: 1000_00, amountPaid: 0 }, 400_00)).toBe('partial');
