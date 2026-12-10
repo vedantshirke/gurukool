@@ -4,7 +4,7 @@ import { AppNotification, Batch, Due, Payment, ReminderLog, Student } from '../c
 import { istDateOf } from './dues';
 import { feeSummary, homeBuckets, stillDue } from './home';
 import { payLink, receiptLink, waLink } from './links';
-import { monthName, renderMessage, renderTemplate } from './messages';
+import { monthList, monthName, renderMessage, renderTemplate } from './messages';
 import { manualReminderKind, reminderQueue } from './reminders';
 import { monthlyReport } from './report';
 
@@ -55,23 +55,25 @@ describe('reminder queue (AC-002.4)', () => {
     expect(manualReminderKind({ dueDate: '2026-11-05' }, '2026-11-09')).toBe('feeFollowUp');
     expect(manualReminderKind({ dueDate: '2026-11-05' }, '2026-11-15')).toBe('feeFinal');
   });
-  it('never chases claimed, paid, waived or not-yet-due; most late first; flags today', () => {
+  it('one entry per student; never chases claimed, paid, waived or not-yet-due; most late first; flags today', () => {
     const q = reminderQueue(
       [
-        due({ id: 'nov', dueDate: '2026-11-05' }),
-        due({ id: 'oct', period: '2026-10', dueDate: '2026-10-05' }),
-        due({ id: 'part', status: 'partial', amountPaid: 1_00 }),
-        due({ id: 'claimed', status: 'claimed' }),
-        due({ id: 'paid', status: 'paid', amountPaid: 1200_00 }),
-        due({ id: 'waived', status: 'waived' }),
-        due({ id: 'future', dueDate: '2026-11-20' }),
+        due({ id: 'nov', studentId: 's1', dueDate: '2026-11-05' }),
+        due({ id: 'oct', studentId: 's1', period: '2026-10', dueDate: '2026-10-05' }),
+        due({ id: 'part', studentId: 's2', status: 'partial', amountPaid: 200_00 }),
+        due({ id: 'claimed', studentId: 's3', status: 'claimed' }),
+        due({ id: 'paid', studentId: 's3', status: 'paid', amountPaid: 1200_00 }),
+        due({ id: 'waived', studentId: 's4', status: 'waived' }),
+        due({ id: 'future', studentId: 's5', dueDate: '2026-11-20' }),
       ],
       TODAY,
       new Set(['nov']),
     );
-    expect(q.map((i) => i.due.id)).toEqual(['oct', 'nov', 'part']);
-    expect(q.map((i) => i.sentToday)).toEqual([false, true, false]);
-    expect(q[0]!.kind).toBe('feeFinal');
+    expect(q.map((i) => i.studentId)).toEqual(['s1', 's2']);
+    expect(q[0]!.dues.map((d) => d.id)).toEqual(['oct', 'nov']);
+    expect(q[0]).toMatchObject({ kind: 'feeFinal', total: 2400_00, sentToday: false });
+    expect(q[1]).toMatchObject({ total: 1000_00, sentToday: false });
+    expect(reminderQueue([due({ id: 'nov' })], TODAY, new Set(['nov']))[0]!.sentToday).toBe(true);
   });
 });
 
@@ -93,7 +95,15 @@ describe('messages and links', () => {
   it('wa.me link with digits only and an encoded message', () => {
     expect(waLink('+919822041410', 'Hi & bye\nok')).toBe('https://wa.me/919822041410?text=Hi%20%26%20bye%0Aok');
   });
-  it('month names', () => expect([monthName('2026-01', 'en'), monthName('2026-12', 'hi')]).toEqual(['January', 'दिसंबर']));
+  it('month names and lists', () => {
+    expect([monthName('2026-01', 'en'), monthName('2026-12', 'hi')]).toEqual(['January', 'दिसंबर']);
+    expect(monthList(['2026-10', '2026-11'], 'en')).toBe('October and November');
+    expect(monthList(['2026-08', '2026-10', '2026-11'], 'en')).toBe('August, October and November');
+    expect(monthList(['2026-10', '2026-11'], 'mr')).toBe('ऑक्टोबर आणि नोव्हेंबर');
+    expect(monthList(['2026-10', '2026-11'], 'hi')).toBe('अक्टूबर और नवंबर');
+    expect(monthList(['2026-11'], 'en')).toBe('November');
+  });
+  it('a combined pay link carries every due', () => expect(payLink(['d_1', 'd_8'])).toBe('https://pay.anveshlabs.com/f/d_1.d_8'));
 });
 
 describe('monthlyReport (AC-002.7)', () => {

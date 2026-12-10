@@ -78,21 +78,24 @@ export const debugActions = {
   /** Onboarded tutor with no batches, students or fees (G15). */
   emptyAccount(ctx: DebugContext) {
     storeOf(ctx).reset('empty');
-    ctx.queryClient.clear();
+    // Not clear(): mounted screens (Home under the stack) would keep the old account's data. Reset refetches them.
+    void ctx.queryClient.resetQueries();
     refresh(ctx);
   },
 
   /** Signed out with nothing on the phone — walk onboarding from G01 (spec 001). */
   freshInstall(ctx: DebugContext) {
     storeOf(ctx).reset('fresh');
-    ctx.queryClient.clear();
+    // Not clear(): mounted screens (Home under the stack) would keep the old account's data. Reset refetches them.
+    void ctx.queryClient.resetQueries();
     refresh(ctx);
   },
 
   /** Signed in as Sunita with the designed seed, skipping OTP. */
   resetSeed(ctx: DebugContext) {
     storeOf(ctx).reset('seed');
-    ctx.queryClient.clear();
+    // Not clear(): mounted screens (Home under the stack) would keep the old account's data. Reset refetches them.
+    void ctx.queryClient.resetQueries();
     refresh(ctx);
   },
 };

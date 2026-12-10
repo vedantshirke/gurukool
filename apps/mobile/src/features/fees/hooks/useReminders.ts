@@ -23,7 +23,7 @@ export function useReminderQueue() {
   const byId = new Map((students.data ?? []).map((s) => [s.id, s]));
   const queue = reminderQueue(outstanding.data ?? [], today, new Set((reminded.data ?? []).map((r) => r.dueId)));
   const items = queue.flatMap((q) => {
-    const student = byId.get(q.due.studentId);
+    const student = byId.get(q.studentId);
     return student ? [{ ...q, student }] : [];
   });
   return { isPending, isError, items, tutor: tutor.data, today };
@@ -31,14 +31,14 @@ export function useReminderQueue() {
 
 export type QueueEntry = ReturnType<typeof useReminderQueue>['items'][number];
 
-/** Opens WhatsApp with the message, then logs the reminder (we can't see whether Send was pressed in WhatsApp). */
+/** Opens WhatsApp with the message, then logs one reminder per due in it (we can't see whether Send was pressed). */
 export function useSendReminder() {
   const { reminders } = useRepositories();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ dueId, phone, text, kind }: { dueId: string; phone: string; text: string; kind: ReminderKind }) => {
+    mutationFn: async ({ dueIds, phone, text, kind }: { dueIds: string[]; phone: string; text: string; kind: ReminderKind }) => {
       await share.openWhatsApp(phone, text);
-      return reminders.log({ dueId, kind, channel: 'whatsapp_manual' });
+      return Promise.all(dueIds.map((dueId) => reminders.log({ dueId, kind, channel: 'whatsapp_manual' })));
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: qk.reminders(clock.todayIST()) }),
   });

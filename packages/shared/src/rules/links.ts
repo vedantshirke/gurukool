@@ -8,8 +8,12 @@ export function waLink(phoneE164: string, text: string): string {
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
-/** Parent pay page for a due (P01). Spec 102 swaps the id for an opaque token. */
-export const payLink = (dueId: string) => `${PAY_BASE_URL}/f/${encodeURIComponent(dueId)}`;
+/**
+ * Parent pay page (P01) for one due or several of one student's dues (a combined reminder) — the page shows the
+ * total and pays it in one UPI request. Spec 102 swaps the ids for an opaque token.
+ */
+export const payLink = (dueIds: string | string[]) =>
+  `${PAY_BASE_URL}/f/${(Array.isArray(dueIds) ? dueIds : [dueIds]).map(encodeURIComponent).join('.')}`;
 
 /** Parent receipt page for a payment (P03). */
 export const receiptLink = (paymentId: string) => `${PAY_BASE_URL}/r/${encodeURIComponent(paymentId)}`;

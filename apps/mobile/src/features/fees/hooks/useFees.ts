@@ -124,6 +124,7 @@ export function useHome() {
       upcoming: rows(buckets.upcoming),
       paid: rows(buckets.paid),
     },
+    /** Parents (not dues) left to remind today — one combined message each. */
     toRemind: queue.filter((q) => !q.sentToday).length,
     /** Unread notifications (bell dot + its spoken count). */
     unread: (notifications.data ?? []).filter((n) => !n.readAt).length,

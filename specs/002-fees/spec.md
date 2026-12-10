@@ -64,11 +64,11 @@ students** → `/student/new?batchId=<first batch>` (spec 003) · empty illustra
 
 ### G10 — Send reminders (`/reminders`)
 Top bar · intro ("7 parents haven't paid…") · **message preview** card: the WhatsApp bubble for the *current*
-parent, in that parent's language (`student.parentLocale ?? tutor.locale`), with the pay link · **queue**: every
-due in `reminderQueue()` with name, "parent · amount" and state Sent ✓ / Next (accent border) / Waiting ·
+parent, in that parent's language (`student.parentLocale ?? tutor.locale`), with the pay link · **queue**: one row per
+parent from `reminderQueue()` with name, "parent · total" (plus the months when more than one) and state Sent ✓ / Next (accent border) / Waiting ·
 footer: **Send to {{name}}'s parent · n of N** (WhatsApp button) and "Skip {{name}} for now".
 - Send → `services/share.openWhatsApp(phone, text)` (a `https://wa.me/91…?text=` link; works without the app on a
-  web browser) → `reminders.log({ dueId, kind, channel: 'whatsapp_manual' })` → advance to the next unsent.
+  web browser) → `reminders.log({ dueId, kind, channel: 'whatsapp_manual' })` for each due in the message → advance to the next unsent.
   The log is written when WhatsApp opens — we can't know if the tutor pressed Send there (noted in tasks).
 - Skip → moves that parent to the end of the queue for this visit only.
 - Dues already reminded **today** start as Sent. Done state when all are sent: "All N reminders sent" + Back to Home.
@@ -134,13 +134,16 @@ Query keys (`lib/queryKeys.ts`): `['dues', period]`, `['outstanding']`, `['payme
 - `homeBuckets(dues, today)` → `{ needsOk, overdue, upcoming, paid }` as in G08 (sorting included).
 - `feeSummary(currentMonthDues)` → `{ expected, collected, unpaidCount }`; waived dues are left out of expected;
   collected counts `amountPaid` (so part payments count). ₹18,500 of ₹26,000 → 71%.
-- `reminderQueue(outstanding, today, remindedToday)` → dues that are `due`/`partial`, due date ≤ today, not
-  `claimed`, most late first, then name; flags those in `remindedToday` as sent.
+- `reminderQueue(outstanding, today, remindedToday)` → **one entry per student** with all their dues that are
+  `due`/`partial` with due date ≤ today (never `claimed`/`paid`/`waived`), oldest first, the total still due and the
+  template of the oldest; most late first; flagged sent when every one of its dues was reminded today. A parent with
+  two unpaid months gets **one message**: "₹2,400 for October and November" (`monthList`) with one pay link for both
+  (`payLink([ids])`; spec 102 pays the total).
 - `manualReminderKind(due, today)` → `feeDue` on the due day, `feeFinal` from 10 days late, else `feeFollowUp`.
 - `renderMessage(kind, locale, vars)` with default templates (en/mr/hi) for `feeDue`, `feeFollowUp`, `feeFinal`,
   `receipt`; `{class} {student} {amount} {month} {link}` placeholders; the link line is dropped when there's no link.
 - `waLink('+919822041410', text)` → `https://wa.me/919822041410?text=<encoded>`.
-- `payLink(dueId)` → `https://pay.anveshlabs.com/f/<dueId>`; `receiptLink(paymentId)` → `…/r/<paymentId>`
+- `payLink(dueIds)` → `https://pay.anveshlabs.com/f/<id>[.<id>…]`; `receiptLink(paymentId)` → `…/r/<paymentId>`
   (opaque tokens replace ids in spec 102).
 - `monthlyReport({ dues, payments, students, batches })` → collected, expected, pending, pendingCount, paidOnTime
   (paid in full on or before the due date), avgDelayDays (paid-late dues, rounded), byBatch, byMethod.

@@ -24,7 +24,7 @@ export function FeeSection({ title, rows, onRow, limit, thisYear }: Props) {
           {title}
         </Text>
         {canCollapse ? (
-          <Pressable accessibilityRole="button" onPress={() => setOpen((o) => !o)} hitSlop={12}>
+          <Pressable accessibilityRole="button" onPress={() => setOpen((o) => !o)} style={styles.toggle}>
             <Text variant="label" color="accentText">
               {open ? t('common.showLess') : t('common.seeAll')}
             </Text>
@@ -43,4 +43,6 @@ const styles = StyleSheet.create({
   section: { gap: space.sm },
   head: { flexDirection: 'row', alignItems: 'center', paddingTop: space.xs },
   title: { flex: 1 },
+  // 48-pt touch target (hitSlop alone measured ~43 dp on device).
+  toggle: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'flex-end' },
 });

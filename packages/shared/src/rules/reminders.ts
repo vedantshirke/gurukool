@@ -35,15 +35,40 @@ export function manualReminderKind(due: Pick<Due, 'dueDate'>, today: string): Fe
   return late >= 10 ? 'feeFinal' : 'feeFollowUp';
 }
 
-export type QueueItem = { due: Due; kind: FeeReminderKind; sentToday: boolean };
+/** One parent in the G10 queue: all of their child's unpaid months go in one message. */
+export type QueueItem = {
+  studentId: string;
+  /** Oldest first. */
+  dues: Due[];
+  /** Template for the oldest (most late) due. */
+  kind: FeeReminderKind;
+  /** Still due across those months, in paise. */
+  total: number;
+  /** Every one of these dues was already reminded today. */
+  sentToday: boolean;
+};
 
 /**
- * G10 queue: every due or part-paid due whose due date has come (any month), never a claimed, paid or waived one.
- * Most late first, then by due id for a stable order. Dues reminded today are flagged, not removed.
+ * G10 queue, one entry per student: every due or part-paid due whose due date has come (any month) — never a
+ * claimed, paid or waived one — grouped by student so a parent with two unpaid months gets one message. Most late
+ * first (by the oldest due), then by student id. Entries whose dues were all reminded today are flagged, not removed.
  */
 export function reminderQueue(outstanding: Due[], today: string, remindedToday: ReadonlySet<string>): QueueItem[] {
-  return outstanding
-    .filter((d) => (d.status === 'due' || d.status === 'partial') && d.dueDate <= today)
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.id.localeCompare(b.id))
-    .map((due) => ({ due, kind: manualReminderKind(due, today), sentToday: remindedToday.has(due.id) }));
+  const byStudent = new Map<string, Due[]>();
+  for (const d of outstanding) {
+    if ((d.status !== 'due' && d.status !== 'partial') || d.dueDate > today) continue;
+    byStudent.set(d.studentId, [...(byStudent.get(d.studentId) ?? []), d]);
+  }
+  return [...byStudent.entries()]
+    .map(([studentId, ds]) => {
+      const dues = [...ds].sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.id.localeCompare(b.id));
+      return {
+        studentId,
+        dues,
+        kind: manualReminderKind(dues[0]!, today),
+        total: dues.reduce((s, d) => s + Math.max(0, d.amount - d.amountPaid), 0),
+        sentToday: dues.every((d) => remindedToday.has(d.id)),
+      };
+    })
+    .sort((a, b) => a.dues[0]!.dueDate.localeCompare(b.dues[0]!.dueDate) || a.studentId.localeCompare(b.studentId));
 }

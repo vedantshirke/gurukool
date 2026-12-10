@@ -7,7 +7,9 @@ import { colors, radius, space } from '@/theme/tokens';
 
 import { Text } from './Text';
 
+/** Plain messages go quickly; one with an action ("View receipt") stays long enough to reach it. */
 const SHOW_MS = 4500;
+const SHOW_WITH_ACTION_MS = 8000;
 
 /** Renders the current toast above everything (mounted once in RootLayout). Announced to screen readers. */
 export function ToastHost() {
@@ -17,7 +19,7 @@ export function ToastHost() {
 
   useEffect(() => {
     if (!toast) return;
-    const id = setTimeout(hide, SHOW_MS);
+    const id = setTimeout(hide, toast.action ? SHOW_WITH_ACTION_MS : SHOW_MS);
     return () => clearTimeout(id);
   }, [toast, hide]);
 
