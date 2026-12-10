@@ -1,12 +1,14 @@
 export { AttendanceRow, type Mark } from './AttendanceRow';
 export { Avatar, initials } from './Avatar';
 export { Button } from './Button';
+export { Fab } from './Fab';
 export { FeeRow } from './FeeRow';
 export { Field } from './Field';
 export { Note } from './Note';
 export { Pills, type PillOption } from './Pills';
 export { ProgressBar } from './ProgressBar';
 export { Screen } from './Screen';
+export { SearchField } from './SearchField';
 export { SelectField } from './SelectField';
 export { Sheet } from './Sheet';
 export { Skeleton } from './Skeleton';

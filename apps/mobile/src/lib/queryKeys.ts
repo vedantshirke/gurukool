@@ -13,6 +13,8 @@ export const qk = {
   allPayments: ['payments'] as const,
   paymentsForDue: (dueId: string) => ['payment', 'due', dueId] as const,
   reminders: (date: string) => ['reminders', date] as const,
+  remindersForDue: (dueId: string) => ['reminders', 'due', dueId] as const,
+  dueHistory: (studentId: string) => ['dues', 'student', studentId] as const,
   notifications: ['notifications'] as const,
 };
 

@@ -110,6 +110,10 @@ account, signs in as Sunita without OTP, resets to a fresh install, and jumps to
 
 **Native modules.** `@react-native-community/datetimepicker` (spec 001, class times) is a native module with a config
 plugin in `app.json`. It's included in Expo Go; a development build made before spec 001 must be rebuilt.
+`expo-contacts` (spec 003, G18 "Pick from contacts") is the same: in Expo Go, config plugin in `app.json` (Android asks for
+`READ_CONTACTS` only — `WRITE_CONTACTS` is in `android.blockedPermissions`). Rebuild a development build made before
+spec 003. To test the permission prompt again, clear the app's permissions in Android Settings → Apps → Gurukool
+(Expo Go: the Expo Go app). On web the picker shows "Contacts access is off" — use Paste a list.
 
 ### Troubleshooting
 

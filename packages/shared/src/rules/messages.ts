@@ -5,8 +5,8 @@
  */
 import type { Locale, ReminderKind } from '../contracts';
 
-export type MessageKind = Extract<ReminderKind, 'feeDue' | 'feeFollowUp' | 'feeFinal' | 'receipt'>;
-export type MessageVars = { class: string; student: string; amount: string; month: string; link?: string };
+export type MessageKind = Extract<ReminderKind, 'feeDue' | 'feeFollowUp' | 'feeFinal' | 'receipt'> | 'welcome';
+export type MessageVars = { class: string; student: string; amount: string; month: string; link?: string; dueDay?: string };
 
 export const MONTHS: Record<Locale, string[]> = {
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -33,18 +33,24 @@ export const DEFAULT_TEMPLATES: Record<Locale, Record<MessageKind, string>> = {
     feeFinal:
       "Namaste, this is a final reminder: {student}'s fee of {amount} for {month} is pending. Please pay at the earliest.\nPay here: {link}\n— {class}",
     receipt: 'Received {amount} for {student}, {month}. Thank you!\nReceipt: {link}\n— {class}',
+    welcome:
+      'Namaste! {student} has joined {class}. The fee is {amount} a month, due on the {dueDay}. Gurukool will remind you on WhatsApp with a link to pay by UPI — no app needed.\n— {class}',
   },
   mr: {
     feeDue: 'नमस्कार! {class} कडून आठवण: {student} ची {month} महिन्याची {amount} फी आज भरायची आहे.\nइथे भरा: {link}',
     feeFollowUp: 'नमस्कार, {student} ची {month} महिन्याची {amount} फी अजून बाकी आहे.\nइथे भरा: {link}\nधन्यवाद! — {class}',
     feeFinal: 'नमस्कार, ही शेवटची आठवण: {student} ची {month} महिन्याची {amount} फी बाकी आहे. कृपया लवकरात लवकर भरा.\nइथे भरा: {link}\n— {class}',
     receipt: '{student} ची {month} महिन्याची {amount} फी मिळाली. धन्यवाद!\nपावती: {link}\n— {class}',
+    welcome:
+      'नमस्कार! {student} यांनी {class} मध्ये प्रवेश घेतला आहे. फी दरमहा {amount}, दर महिन्याच्या {dueDay} तारखेला. Gurukool तुम्हाला WhatsApp वर UPI ने भरण्याच्या लिंकसह आठवण करून देईल — कोणतेही ॲप लागत नाही.\n— {class}',
   },
   hi: {
     feeDue: 'नमस्ते! {class} की ओर से याद दिलाना: {student} की {month} की {amount} फ़ीस आज देय है.\nयहाँ भुगतान करें: {link}',
     feeFollowUp: 'नमस्ते, {student} की {month} की {amount} फ़ीस अभी बाकी है.\nयहाँ भुगतान करें: {link}\nधन्यवाद! — {class}',
     feeFinal: 'नमस्ते, यह आख़िरी याद दिलाना है: {student} की {month} की {amount} फ़ीस बाकी है. कृपया जल्द से जल्द भुगतान करें.\nयहाँ भुगतान करें: {link}\n— {class}',
     receipt: '{student} की {month} की {amount} फ़ीस मिल गई. धन्यवाद!\nरसीद: {link}\n— {class}',
+    welcome:
+      'नमस्ते! {student} ने {class} में दाख़िला लिया है. फ़ीस हर महीने {amount}, हर महीने की {dueDay} तारीख़ को. Gurukool आपको WhatsApp पर UPI से भुगतान के लिंक के साथ याद दिलाएगा — कोई ऐप नहीं चाहिए.\n— {class}',
   },
 };
 
@@ -53,8 +59,15 @@ export function renderTemplate(template: string, vars: MessageVars): string {
   const lines = vars.link ? template.split('\n') : template.split('\n').filter((l) => !l.includes('{link}'));
   return lines
     .join('\n')
-    .replace(/\{(class|student|amount|month|link)\}/g, (_, k: keyof MessageVars) => vars[k] ?? '')
+    .replace(/\{(class|student|amount|month|link|dueDay)\}/g, (_, k: keyof MessageVars) => vars[k] ?? '')
     .trim();
 }
 
 export const renderMessage = (kind: MessageKind, locale: Locale, vars: MessageVars) => renderTemplate(DEFAULT_TEMPLATES[locale][kind], vars);
+
+/** How the due day reads inside a message: "5th" in English, "5" in Marathi/Hindi (the template adds तारखेला/तारीख़). */
+export function dueDayLabel(day: number, locale: Locale): string {
+  if (locale !== 'en') return String(day);
+  const suffix = day % 10 === 1 && day !== 11 ? 'st' : day % 10 === 2 && day !== 12 ? 'nd' : day % 10 === 3 && day !== 13 ? 'rd' : 'th';
+  return `${day}${suffix}`;
+}
