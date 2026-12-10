@@ -29,7 +29,10 @@ export function SetupStudentsScreen() {
       },
     });
 
-  const withBatch = (pathname: '/import-contacts' | '/student/new'): Href => (batch ? { pathname, params: { batchId: batch.id } } : pathname);
+  const withBatch = (pathname: '/import-contacts' | '/student/new', extra: Record<string, string> = {}): Href => ({
+    pathname,
+    params: { ...(batch ? { batchId: batch.id } : {}), ...extra },
+  });
 
   return (
     <Screen
@@ -57,7 +60,7 @@ export function SetupStudentsScreen() {
           title={t('onboarding.students.paste')}
           sub={t('onboarding.students.pasteSub')}
           disabled={complete.isPending}
-          onPress={() => finish(withBatch('/student/new'))}
+          onPress={() => finish(withBatch('/import-contacts', { source: 'paste' }))}
         />
         <OptionCard
           icon={UserPlus}

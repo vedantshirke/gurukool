@@ -24,6 +24,7 @@ import { ReportScreen } from '@/features/fees/screens/G13-Report';
 import { NotificationsScreen } from '@/features/fees/screens/G14-Notifications';
 import { StudentsScreen } from '@/features/students/screens/G16-Students';
 import { AddStudentScreen, EditStudentScreen } from '@/features/students/screens/G17-AddStudent';
+import { ImportContactsScreen } from '@/features/students/screens/G18-ImportContacts';
 import { StudentDetailScreen } from '@/features/students/screens/G19-StudentDetail';
 import { BatchesScreen } from '@/features/students/screens/G20-Batches';
 import { AddBatchScreen, EditBatchScreen } from '@/features/students/screens/G21-AddBatch';
@@ -56,7 +57,7 @@ export const ROUTES: Record<string, ComponentType> = {
   'batches/index': BatchesScreen,
   'batches/new': AddBatchScreen,
   'batches/[id]': EditBatchScreen,
-  'import-contacts': Stub('import-contacts'),
+  'import-contacts': ImportContactsScreen,
   'student/new': AddStudentScreen,
   'student/[id]/edit': EditStudentScreen,
   'student/[id]/index': StudentDetailScreen,
