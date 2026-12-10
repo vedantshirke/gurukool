@@ -95,15 +95,9 @@ export function StudentDetailScreen() {
     actions = (
       <View style={styles.actions}>
         {d.remind ? (
-          <View style={styles.flex}>
-            <Button kind="whatsapp" icon={<WhatsappLogo color={colors.onInk} size={20} />} label={t('students.detail.remind')} onPress={onRemind} loading={send.isPending} />
-          </View>
+          <Button kind="whatsapp" icon={<WhatsappLogo color={colors.onInk} size={20} />} label={t('students.detail.remind')} onPress={onRemind} loading={send.isPending} />
         ) : null}
-        {d.oldestOpen ? (
-          <View style={styles.flex}>
-            <Button kind="secondary" label={t('students.detail.record')} onPress={() => openDue(d.oldestOpen!)} />
-          </View>
-        ) : null}
+        {d.oldestOpen ? <Button kind="secondary" label={t('students.detail.record')} onPress={() => openDue(d.oldestOpen!)} /> : null}
       </View>
     );
   }
@@ -239,26 +233,22 @@ export function StudentDetailScreen() {
           <View style={styles.confirm}>
             <Text variant="body">{t('students.detail.markLeftConfirm', { name: first })}</Text>
             <View style={styles.actions}>
-              <View style={styles.flex}>
-                <Button kind="secondary" label={t('common.cancel')} onPress={() => setConfirmLeft(false)} />
-              </View>
-              <View style={styles.flex}>
-                <Button
-                  label={t('students.detail.markLeftYes')}
-                  loading={update.isPending}
-                  onPress={() =>
-                    update.mutate(
-                      { active: false },
-                      {
-                        onSuccess: () => {
-                          setConfirmLeft(false);
-                          showToast({ message: t('students.detail.markedLeft', { name: first }) });
-                        },
+              <Button
+                label={t('students.detail.markLeftYes')}
+                loading={update.isPending}
+                onPress={() =>
+                  update.mutate(
+                    { active: false },
+                    {
+                      onSuccess: () => {
+                        setConfirmLeft(false);
+                        showToast({ message: t('students.detail.markedLeft', { name: first }) });
                       },
-                    )
-                  }
-                />
-              </View>
+                    },
+                  )
+                }
+              />
+              <Button kind="secondary" label={t('common.cancel')} onPress={() => setConfirmLeft(false)} />
             </View>
           </View>
         ) : (
@@ -282,7 +272,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   round: { width: 48, height: 48, borderRadius: radius.pill, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' },
   amount: { fontSize: 28, lineHeight: 34, fontVariant: ['tabular-nums'] },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  // Stacked: side by side, "Record payment" wrapped onto two lines at 360 pt (web pass).
+  actions: { gap: space.sm },
   list: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' },
   listHead: { paddingHorizontal: space.lg, paddingTop: 14, paddingBottom: space.xs },
   histBlock: { borderTopWidth: 1, borderTopColor: colors.line },

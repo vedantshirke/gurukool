@@ -8,7 +8,7 @@
 - [x] T-6 G19 Student detail: parent, this month by state, earlier unpaid, history, remind, mark as left / rejoin (`G19-StudentDetail.tsx`) — AC-003.6, .7
 - [x] T-7 G18 Contacts: `services/contacts.ts`, permission states, pick, names step, bulk create (dep expo-contacts) — AC-003.4
 - [x] T-8 G18 Paste a list: paste step → names step; G07 "Paste a list" opens it — AC-003.5
-- [ ] T-9 Web pass at 360×800 (en/mr) and device check in Expo Go — AC-003.9
+- [ ] T-9 Web pass at 360×800 (en/mr) and device check in Expo Go — AC-003.9 *(web pass done; device check open)*
 
 ## Notes
 - T-3: `TimeField` moved to `features/shared/components` and the G06 form became `BatchForm` (`useBatchForm` +
@@ -24,3 +24,11 @@
 - T-7: going back from the names step to the contacts list clears the selection (the list re-reads contacts).
   Acceptable for v1; noted for the device pass.
 - T-8: G07 "Paste a list" now opens `/import-contacts?source=paste` (with the batch id).
+- T-9 web pass (10 Dec 2026, 360×800, en + mr): G16 → G19 (due/overdue, Also unpaid, history, Mark as left confirm)
+  → G20 → G21 → G17 → G18 (contacts permission card, paste, names step), walked with "Sign in as Sunita" + "Seed
+  overdue fees". Fixed: G19 Remind / Record payment sat side by side and "Record payment" wrapped onto two lines —
+  now stacked (same for the Mark as left confirm). Debug menu: the G07/G16 jumps used the ambiguous `/students` and
+  both opened G07 — now `/(onboarding)/students` and `/(tabs)/students`. Web reload empties the in-memory mock store
+  (expected); navigate inside the app.
+  Still to do in Expo Go on a phone: the contacts permission prompt and picker with a real address book, WhatsApp
+  chat / call from G19, the date picker on G17, Hindi, 1.3× font scale, TalkBack.
