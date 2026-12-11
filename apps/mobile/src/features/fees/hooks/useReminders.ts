@@ -2,7 +2,7 @@
 import { reminderQueue, type ReminderKind } from '@gurukool/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { useStudents, useTutor } from '@/features/shared/hooks/useCore';
+import { useStudents, useReminderSettings, useTutor } from '@/features/shared/hooks/useCore';
 import { qk } from '@/lib/queryKeys';
 import { useRepositories } from '@/repositories/RepositoryProvider';
 import { clock } from '@/services/clock';
@@ -13,6 +13,7 @@ import { useOutstanding, useRemindedToday } from './useFees';
 export function useReminderQueue() {
   const today = clock.todayIST();
   const tutor = useTutor();
+  const settings = useReminderSettings();
   const students = useStudents();
   const outstanding = useOutstanding();
   const reminded = useRemindedToday(today);
@@ -21,7 +22,7 @@ export function useReminderQueue() {
   if (isPending || isError || !tutor.data) return { isPending, isError, items: [], tutor: null, today };
 
   const byId = new Map((students.data ?? []).map((s) => [s.id, s]));
-  const queue = reminderQueue(outstanding.data ?? [], today, new Set((reminded.data ?? []).map((r) => r.dueId)));
+  const queue = reminderQueue(outstanding.data ?? [], today, new Set((reminded.data ?? []).map((r) => r.dueId)), settings.data);
   const items = queue.flatMap((q) => {
     const student = byId.get(q.studentId);
     return student ? [{ ...q, student }] : [];

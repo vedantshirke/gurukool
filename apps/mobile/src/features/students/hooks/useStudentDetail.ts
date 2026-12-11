@@ -2,7 +2,7 @@
 import { leaveOn, reminderQueue, stillDue, studentMonthAttendance, type Due, type Payment } from '@gurukool/shared';
 import { useQueries, useQuery } from '@tanstack/react-query';
 
-import { useBatches, useStudents, useTutor } from '@/features/shared/hooks/useCore';
+import { useBatches, useStudents, useReminderSettings, useTutor } from '@/features/shared/hooks/useCore';
 import { qk } from '@/lib/queryKeys';
 import { useRepositories } from '@/repositories/RepositoryProvider';
 import { clock } from '@/services/clock';
@@ -14,6 +14,7 @@ export function useStudentDetail(id: string) {
   const students = useStudents();
   const batches = useBatches();
   const tutor = useTutor();
+  const settings = useReminderSettings();
   // Make sure this month's dues exist before reading the history (they're created on demand).
   const month = useQuery({ queryKey: qk.dues(period), queryFn: () => fees.dues(period) });
   const history = useQuery({ queryKey: qk.dueHistory(id), queryFn: () => fees.dueHistory(id), enabled: month.isSuccess });
@@ -30,7 +31,7 @@ export function useStudentDetail(id: string) {
   const paymentsByDue = new Map<string, Payment[]>(dues.map((d, i) => [d.id, payments[i]?.data ?? []]));
   const earlierOpen = dues.filter((d) => d.period < period && (d.status === 'due' || d.status === 'partial' || d.status === 'claimed'));
   // Remind only when something is actually due by today (one combined message, like G10).
-  const remind = reminderQueue(dues, today, new Set())[0];
+  const remind = reminderQueue(dues, today, new Set(), settings.data)[0];
   // "Record payment" settles the oldest open due first.
   const oldestOpen: Due | undefined = [...dues].reverse().find((d) => (d.status === 'due' || d.status === 'partial') && stillDue(d) > 0);
 
