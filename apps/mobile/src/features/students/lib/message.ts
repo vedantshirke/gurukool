@@ -1,4 +1,4 @@
-import { dueDayLabel, formatRupees, monthName, payLink, renderMessage, welcomeFirstFee, type Due, type Student, type Tutor } from '@gurukool/shared';
+import { dueDayLabel, formatRupees, messageLocaleOf, monthName, payLink, renderMessage, welcomeFirstFee, type Due, type Student, type Tutor } from '@gurukool/shared';
 
 /**
  * The welcome WhatsApp for a new student's parent, in the parent's language. With the first due it names a prorated
@@ -11,7 +11,7 @@ export function welcomeMessage(
   firstDue?: Due,
   today = '',
 ): { text: string; remindsDueId?: string } {
-  const locale = student.parentLocale ?? tutor.locale;
+  const locale = student.parentLocale ?? messageLocaleOf(tutor);
   const { mention, withLink } = welcomeFirstFee(firstDue, student.monthlyFee, today);
   const text = renderMessage(mention ? 'welcomeFirst' : 'welcome', locale, {
     class: tutor.className,

@@ -1,6 +1,6 @@
 # 005 — Tasks
 
-- [ ] T-1 Shared: Tutor fields, renderMessage overrides, messageLocaleOf, template rules, manualReminderKind with
+- [x] T-1 Shared: Tutor fields, renderMessage overrides, messageLocaleOf, template rules, manualReminderKind with
       settings (+tests); message builders and G10 use them — AC-005.3–.6
 - [ ] T-2 G27 Profile: identity, plan line, rows with values, log out with confirm, version; LocaleSync — AC-005.1, .2, .6
 - [ ] T-3 G28 Edit profile (+ receipt address on G12) — AC-005.3
@@ -11,3 +11,6 @@
 - [ ] T-8 Web pass at 360×800 (en/mr) and device check in Expo Go — AC-005.8
 
 ## Notes
+- T-1: templates, message language and receipt address live on `Tutor` (every message builder already receives the
+  tutor). `reminderQueue` and `manualReminderKind` take the reminder settings: with the final reminder off (the
+  default), 10+ days late now uses the follow-up wording — spec 002 updated, G10 tests adjusted.

@@ -23,6 +23,14 @@ export const Teaching = z.enum(['school', 'competitive', 'arts', 'languages', 'o
 export type Teaching = z.infer<typeof Teaching>;
 
 /** The tutor's account and class ("org"). One per tutor in v1; helpers come later. */
+/** Messages a tutor can reword on G30 (spec 005). */
+export const EditableTemplate = z.enum(['feeDue', 'feeFollowUp', 'feeFinal', 'receipt', 'holiday', 'absent']);
+export type EditableTemplate = z.infer<typeof EditableTemplate>;
+const TemplateSet = z.object(Object.fromEntries(EditableTemplate.options.map((k) => [k, z.string().min(1).max(600)])) as Record<EditableTemplate, z.ZodString>).partial();
+/** The tutor's own wording, per message language; anything missing uses the default. */
+export const TutorTemplates = z.object({ en: TemplateSet, mr: TemplateSet, hi: TemplateSet }).partial();
+export type TutorTemplates = z.infer<typeof TutorTemplates>;
+
 export const Tutor = z.object({
   id: Id,
   name: z.string().min(1),
@@ -30,7 +38,13 @@ export const Tutor = z.object({
   town: z.string().optional(),
   phone: Phone,
   upiVpa: z.string().regex(VPA_PATTERN, 'name@bank').optional(),
+  /** The app language (G31), applied at launch. */
   locale: Locale,
+  /** Default language for messages: group messages and parents without their own. Falls back to `locale`. */
+  messageLocale: Locale.optional(),
+  /** Printed on receipts under the class name (G28). */
+  receiptAddress: z.string().max(120).optional(),
+  templates: TutorTemplates.optional(),
   plan: z.enum(['free', 'pro']),
   planRenewsAt: IsoDateTime.optional(),
   teaches: z.array(Teaching).optional(),

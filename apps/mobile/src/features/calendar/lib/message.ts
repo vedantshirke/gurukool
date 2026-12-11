@@ -4,6 +4,7 @@ import {
   messageDate,
   messageDates,
   messageDay,
+  messageLocaleOf,
   messageTime,
   messageTimeRange,
   messageWeekday,
@@ -16,7 +17,7 @@ import {
 
 /** "No tuition on Saturday, 22 November (all batches). Classes continue as usual from Monday, 24 November." */
 export function holidayMessage(input: { from: string; to: string; batchIds: string[] }, batches: Batch[], events: CalendarEvent[], tutor: Tutor): string {
-  const locale = tutor.locale;
+  const locale = messageLocaleOf(tutor);
   const active = batches.filter((b) => b.active);
   const chosen = active.filter((b) => input.batchIds.includes(b.id));
   const all = chosen.length === active.length;
@@ -28,12 +29,12 @@ export function holidayMessage(input: { from: string; to: string; batchIds: stri
     dates: messageDates(input.from, input.to, locale),
     batches: messageBatches(chosen.map((b) => b.name), all, locale),
     resume: resume ? messageDay(resume, locale) : undefined,
-  });
+  }, tutor.templates);
 }
 
 /** Moved / cancelled / extra class for one date. */
 export function classChangeMessage(input: { batch: Batch; date: string; change: 'newTime' | 'cancel' | 'extra'; startsAt: string; endsAt: string; usualStart: string }, tutor: Tutor): string {
-  const locale = tutor.locale;
+  const locale = messageLocaleOf(tutor);
   const vars = {
     class: tutor.className,
     batch: input.batch.name,
