@@ -31,6 +31,7 @@ import { AddBatchScreen, EditBatchScreen } from '@/features/students/screens/G21
 import { AttendanceScreen } from '@/features/attendance/screens/G22-Attendance';
 import { ProfileScreen } from '@/features/profile/screens/G27-Profile';
 import { EditProfileScreen } from '@/features/profile/screens/G28-EditProfile';
+import { ReminderSettingsScreen } from '@/features/profile/screens/G29-ReminderSettings';
 import { CalendarScreen } from '@/features/calendar/screens/G23-Calendar';
 import { AddCalendarItemScreen } from '@/features/calendar/screens/G24-AddCalendarItem';
 import { ClassChangeScreen } from '@/features/calendar/screens/G26-ClassChange';
@@ -59,7 +60,7 @@ export const ROUTES: Record<string, ComponentType> = {
   '(tabs)/calendar': CalendarScreen,
   '(tabs)/profile': ProfileScreen,
   'settings/profile': EditProfileScreen,
-  'settings/reminders': Stub('settings-reminders'),
+  'settings/reminders': ReminderSettingsScreen,
   'settings/templates/index': Stub('settings-templates'),
   'settings/templates/[kind]': Stub('settings-template'),
   'settings/language': Stub('settings-language'),
