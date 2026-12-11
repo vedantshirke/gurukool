@@ -7,7 +7,7 @@
 - [x] T-4 G29 Reminder settings: switches, send time, optimistic save — AC-005.4
 - [x] T-5 G30 Templates: list by language, editor with chips, live check, preview, save, reset — AC-005.5
 - [x] T-6 G31 Language: app language + default message language — AC-005.6
-- [ ] T-7 G32 Help: search, accordion, support chat / email fallback; `.env.example` + README — AC-005.7
+- [x] T-7 G32 Help: search, accordion, support chat / email fallback; `.env.example` + README — AC-005.7
 - [ ] T-8 Web pass at 360×800 (en/mr) and device check in Expo Go — AC-005.8
 
 ## Notes
@@ -23,3 +23,6 @@
   text, or Reset, stores no override for that message.
 - T-6: changing the app language also saves the current message language explicitly, so messages don't switch
   language as a side effect (an unset `messageLocale` used to follow the app language).
+- T-7: support number from `EXPO_PUBLIC_SUPPORT_WHATSAPP` (root `.env.example` and README updated); unset or
+  invalid → the email card (support@anveshlabs.com). Seven questions (two more than the design: "a parent says they
+  paid" and "reminders don't open WhatsApp").

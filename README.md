@@ -54,6 +54,7 @@ Check with `adb --version`. Android Studio ships the JDK that Gradle needs; no s
 |---|---|---|
 | `EXPO_PUBLIC_DATA_SOURCE` | `mock` | adapter set; only `mock` exists until spec 100 |
 | `EXPO_PUBLIC_DEBUG_MENU` | `true` | shows the G99 debug menu in non-production builds |
+| `EXPO_PUBLIC_SUPPORT_WHATSAPP` | _(empty)_ | G32 "Chat with support" number; when empty, Help offers email (support@anveshlabs.com) instead |
 
 After changing `.env`, restart Metro with a clear cache: `npm run mobile -- --clear`.
 

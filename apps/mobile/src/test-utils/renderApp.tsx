@@ -35,6 +35,7 @@ import { ReminderSettingsScreen } from '@/features/profile/screens/G29-ReminderS
 import { TemplateEditorScreen } from '@/features/profile/screens/G30-TemplateEditor';
 import { TemplatesScreen } from '@/features/profile/screens/G30-Templates';
 import { LanguageScreen } from '@/features/profile/screens/G31-Language';
+import { HelpScreen } from '@/features/profile/screens/G32-Help';
 import { CalendarScreen } from '@/features/calendar/screens/G23-Calendar';
 import { AddCalendarItemScreen } from '@/features/calendar/screens/G24-AddCalendarItem';
 import { ClassChangeScreen } from '@/features/calendar/screens/G26-ClassChange';
@@ -67,7 +68,7 @@ export const ROUTES: Record<string, ComponentType> = {
   'settings/templates/index': TemplatesScreen,
   'settings/templates/[kind]': TemplateEditorScreen,
   'settings/language': LanguageScreen,
-  'settings/help': Stub('settings-help'),
+  'settings/help': HelpScreen,
   paywall: Stub('paywall'),
   'calendar/new': AddCalendarItemScreen,
   'class-change': ClassChangeScreen,
