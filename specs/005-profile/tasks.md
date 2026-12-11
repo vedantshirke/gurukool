@@ -2,7 +2,7 @@
 
 - [x] T-1 Shared: Tutor fields, renderMessage overrides, messageLocaleOf, template rules, manualReminderKind with
       settings (+tests); message builders and G10 use them — AC-005.3–.6
-- [ ] T-2 G27 Profile: identity, plan line, rows with values, log out with confirm, version; LocaleSync — AC-005.1, .2, .6
+- [x] T-2 G27 Profile: identity, plan line, rows with values, log out with confirm, version; LocaleSync — AC-005.1, .2, .6
 - [ ] T-3 G28 Edit profile (+ receipt address on G12) — AC-005.3
 - [ ] T-4 G29 Reminder settings: switches, send time, optimistic save — AC-005.4
 - [ ] T-5 G30 Templates: list by language, editor with chips, live check, preview, save, reset — AC-005.5
@@ -14,3 +14,5 @@
 - T-1: templates, message language and receipt address live on `Tutor` (every message builder already receives the
   tutor). `reminderQueue` and `manualReminderKind` take the reminder settings: with the final reminder off (the
   default), 10+ days late now uses the follow-up wording — spec 002 updated, G10 tests adjusted.
+- T-2: `LocaleSync` (in `providers/`, also in the test wrapper) applies `tutor.locale` to i18n. The version line
+  shows only when the app config has a version (not in Jest). The paywall route is still the 006 stub.

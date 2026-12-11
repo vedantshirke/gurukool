@@ -29,9 +29,11 @@ import { StudentDetailScreen } from '@/features/students/screens/G19-StudentDeta
 import { BatchesScreen } from '@/features/students/screens/G20-Batches';
 import { AddBatchScreen, EditBatchScreen } from '@/features/students/screens/G21-AddBatch';
 import { AttendanceScreen } from '@/features/attendance/screens/G22-Attendance';
+import { ProfileScreen } from '@/features/profile/screens/G27-Profile';
 import { CalendarScreen } from '@/features/calendar/screens/G23-Calendar';
 import { AddCalendarItemScreen } from '@/features/calendar/screens/G24-AddCalendarItem';
 import { ClassChangeScreen } from '@/features/calendar/screens/G26-ClassChange';
+import { LocaleSync } from '@/providers/LocaleSync';
 import { createMockRepositories, createMockStore, type MockStore } from '@/repositories/mock';
 import { RepositoryProvider } from '@/repositories/RepositoryProvider';
 import { useToast } from '@/stores/toast';
@@ -54,6 +56,14 @@ export const ROUTES: Record<string, ComponentType> = {
   '(tabs)/students': StudentsScreen,
   '(tabs)/attendance': AttendanceScreen,
   '(tabs)/calendar': CalendarScreen,
+  '(tabs)/profile': ProfileScreen,
+  'settings/profile': Stub('settings-profile'),
+  'settings/reminders': Stub('settings-reminders'),
+  'settings/templates/index': Stub('settings-templates'),
+  'settings/templates/[kind]': Stub('settings-template'),
+  'settings/language': Stub('settings-language'),
+  'settings/help': Stub('settings-help'),
+  paywall: Stub('paywall'),
   'calendar/new': AddCalendarItemScreen,
   'class-change': ClassChangeScreen,
   'confirm-payment/[dueId]': ConfirmPaymentScreen,
@@ -69,7 +79,6 @@ export const ROUTES: Record<string, ComponentType> = {
   'student/new': AddStudentScreen,
   'student/[id]/edit': EditStudentScreen,
   'student/[id]/index': StudentDetailScreen,
-  'settings/profile': Stub('settings-profile'),
   'debug/index': Stub('debug'),
 };
 
@@ -85,6 +94,7 @@ export async function renderApp(opts: { store?: MockStore; initialUrl?: string; 
       wrapper: ({ children }) => (
         <QueryClientProvider client={queryClient}>
           <RepositoryProvider repos={repos}>
+            <LocaleSync />
             <View style={{ flex: 1 }}>
               {children}
               <ToastHost />

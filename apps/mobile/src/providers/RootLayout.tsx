@@ -10,6 +10,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ToastHost } from '@/components/ui';
 import { RepositoryProvider } from '@/repositories/RepositoryProvider';
+
+import { LocaleSync } from './LocaleSync';
 import { useAppFonts } from '@/theme/fonts';
 import { colors } from '@/theme/tokens';
 
@@ -33,6 +35,7 @@ export function RootLayout() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <RepositoryProvider>
+            <LocaleSync />
             <StatusBar style="dark" />
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
               {SHEETS.map((name) => (
