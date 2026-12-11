@@ -8,7 +8,7 @@
 - [x] T-5 G30 Templates: list by language, editor with chips, live check, preview, save, reset — AC-005.5
 - [x] T-6 G31 Language: app language + default message language — AC-005.6
 - [x] T-7 G32 Help: search, accordion, support chat / email fallback; `.env.example` + README — AC-005.7
-- [ ] T-8 Web pass at 360×800 (en/mr) and device check in Expo Go — AC-005.8
+- [ ] T-8 Web pass at 360×800 (en/mr) and device check in Expo Go — AC-005.8 *(web pass done; device check open)*
 
 ## Notes
 - T-1: templates, message language and receipt address live on `Tutor` (every message builder already receives the
@@ -26,3 +26,11 @@
 - T-7: support number from `EXPO_PUBLIC_SUPPORT_WHATSAPP` (root `.env.example` and README updated); unset or
   invalid → the email card (support@anveshlabs.com). Seven questions (two more than the design: "a parent says they
   paid" and "reminders don't open WhatsApp").
+- T-8 web pass (11 Dec 2026, 360×800, en + mr): G27 → G28 → G29 → G30 (list, Fee due editor) → G31 → G32, after
+  switching the app to Marathi on G31. Found and fixed: **`app/settings/help.tsx` was missing** (G32 opened
+  "Unmatched Route"; the tests passed because the test router has its own map), and the debug jump for G32 pointed
+  at `/help`. New guard test `test-utils/__tests__/routes.test.ts`: every test route and every debug-menu jump must
+  resolve to a real route file. After switching the app to Marathi, messages stay in English (as designed) and the
+  Language row reads "मराठी · मेसेज इंग्रजी मध्ये".
+  Still to do in Expo Go on a phone: the time picker on G29, typing Devanagari in the template editor, the language
+  surviving an app restart, Hindi, 1.3× font, TalkBack.
