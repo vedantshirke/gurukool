@@ -5,7 +5,7 @@
 - [x] T-2 G27 Profile: identity, plan line, rows with values, log out with confirm, version; LocaleSync — AC-005.1, .2, .6
 - [x] T-3 G28 Edit profile (+ receipt address on G12) — AC-005.3
 - [x] T-4 G29 Reminder settings: switches, send time, optimistic save — AC-005.4
-- [ ] T-5 G30 Templates: list by language, editor with chips, live check, preview, save, reset — AC-005.5
+- [x] T-5 G30 Templates: list by language, editor with chips, live check, preview, save, reset — AC-005.5
 - [ ] T-6 G31 Language: app language + default message language — AC-005.6
 - [ ] T-7 G32 Help: search, accordion, support chat / email fallback; `.env.example` + README — AC-005.7
 - [ ] T-8 Web pass at 360×800 (en/mr) and device check in Expo Go — AC-005.8
@@ -18,3 +18,6 @@
   shows only when the app config has a version (not in Jest). The paywall route is still the 006 stub.
 - T-4: the due-day line names the due day most batches use. The send time has no 7 am–9 pm limit in the picker
   (TimeField has no min/max); the server clamps it in spec 104.
+- T-5: `app/settings/templates.tsx` moved to `templates/index.tsx`, with the editor at `templates/[kind].tsx`
+  (`?locale=`). Chips append the word at the end (cursor insertion is unreliable on Android). Saving the default
+  text, or Reset, stores no override for that message.
