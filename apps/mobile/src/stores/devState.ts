@@ -13,6 +13,7 @@ type DevState = {
   today: string;
   dayOffset: number;
   plan: Plan;
+  nextPurchase: 'succeed' | 'cancel' | 'fail';
   account: AccountKind;
   set: (patch: Partial<Omit<DevState, 'set'>>) => void;
 };
@@ -21,6 +22,7 @@ export const useDevState = create<DevState>((set) => ({
   today: clock.todayIST(),
   dayOffset: 0,
   plan: 'free',
+  nextPurchase: 'succeed',
   account: 'signedOut',
   set: (patch) => set(patch),
 }));

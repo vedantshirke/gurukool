@@ -2,7 +2,7 @@
  * In-memory mock adapter. State lives in ./store (seeded to match the designs); business rules come from
  * @gurukool/shared. Every method reads store.state at call time, so a debug reset takes effect immediately.
  */
-import { Attendance, Batch, CalendarEvent, dueFor, eventFrom, eventTo, istDateOf, Payment, Phone, ReminderLog, Student, Tutor, statusAfterPayment, type Due } from '@gurukool/shared';
+import { Attendance, Batch, BillingProduct, CalendarEvent, PRICES, renewalDate, dueFor, eventFrom, eventTo, istDateOf, Payment, Phone, ReminderLog, Student, Tutor, statusAfterPayment, type Due } from '@gurukool/shared';
 
 import { clock } from '@/services/clock';
 
@@ -23,6 +23,9 @@ export {
   type MockStore,
   type ResetKind,
 } from './store';
+
+/** How long the mock Play sheet takes before answering. */
+const PURCHASE_DELAY_MS = 300;
 
 export function createMockRepositories(store: MockStore = mockStore): Repositories {
   const st = () => store.state;
@@ -61,6 +64,24 @@ export function createMockRepositories(store: MockStore = mockStore): Repositori
     const status = statusAfterPayment(due, amount);
     dues.set(due.id, { ...due, amountPaid: due.amountPaid + amount, status, paidAt: status === 'paid' ? clock.now().toISOString() : due.paidAt });
     return p;
+  }
+
+  /** Pro from now, renewing a month or a year later; a cancel or a pending switch is cleared. */
+  function startPro(period: 'monthly' | 'yearly'): Tutor {
+    const now = clock.now().toISOString();
+    return (st().tutor = Tutor.parse({
+      ...signedInTutor(),
+      plan: 'pro',
+      planPeriod: period,
+      planRenewsAt: renewalDate(now, period),
+      planCancelled: undefined,
+      planSwitchTo: undefined,
+    }));
+  }
+  function signedInPro(): Tutor {
+    const t = signedInTutor();
+    if (t.plan !== 'pro') throw new Error('not_pro');
+    return t;
   }
 
   function signedInTutor(): Tutor {
@@ -234,6 +255,36 @@ export function createMockRepositories(store: MockStore = mockStore): Repositori
     settings: {
       reminders: async () => st().reminderSettings,
       setReminders: async (s) => (st().reminderSettings = s),
+    },    billing: {
+      products: async () =>
+        [
+          { id: 'pro_monthly', period: 'monthly', price: PRICES.proMonthly },
+          { id: 'pro_yearly', period: 'yearly', price: PRICES.proYearly },
+        ].map((p) => BillingProduct.parse(p)),
+      purchase: async (productId) => {
+        const s = st();
+        signedInTutor();
+        await new Promise((r) => setTimeout(r, PURCHASE_DELAY_MS));
+        if (s.billing.next === 'cancel') return { status: 'cancelled' };
+        if (s.billing.next === 'fail') throw new Error('billing_unavailable');
+        const period = productId === 'pro_yearly' ? 'yearly' : 'monthly';
+        s.billing.owned = period;
+        return { status: 'purchased', tutor: startPro(period) };
+      },
+      restore: async () => {
+        const owned = st().billing.owned;
+        signedInTutor();
+        return owned ? { status: 'restored', tutor: startPro(owned) } : { status: 'none' };
+      },
+      cancel: async () => (st().tutor = Tutor.parse({ ...signedInPro(), planCancelled: true, planSwitchTo: undefined })),
+      resume: async () => (st().tutor = Tutor.parse({ ...signedInPro(), planCancelled: undefined })),
+      switchToYearly: async () => {
+        const t = signedInPro();
+        if (t.planPeriod === 'yearly') return t;
+        st().billing.owned = 'yearly';
+        return (st().tutor = Tutor.parse({ ...t, planSwitchTo: 'yearly', planCancelled: undefined }));
+      },
     },
+
   };
 }

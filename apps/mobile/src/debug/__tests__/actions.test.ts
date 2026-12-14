@@ -1,4 +1,4 @@
-import { addDays, isOverdue } from '@gurukool/shared';
+import { addDays, effectivePlan, isOverdue } from '@gurukool/shared';
 import { QueryClient } from '@tanstack/react-query';
 
 import { createMockRepositories, createMockStore } from '@/repositories/mock';
@@ -28,6 +28,18 @@ describe('debug actions (AC-000.8)', () => {
     expect(useDevState.getState().plan).toBe('pro');
     debugActions.setPlan(ctx, 'free');
     expect((await repos.tutor.me())?.plan).toBe('free');
+  });
+
+  it('Pro yearly, expiring a cancelled Pro, and the next purchase outcome', async () => {
+    const { ctx, repos, store } = setup();
+    debugActions.setPlan(ctx, 'pro', 'yearly');
+    expect(await repos.tutor.me()).toMatchObject({ plan: 'pro', planPeriod: 'yearly' });
+    expect(store.state.billing.owned).toBe('yearly');
+    debugActions.expirePro(ctx);
+    const t = (await repos.tutor.me())!;
+    expect(effectivePlan(t, clock.now().toISOString())).toBe('free');
+    debugActions.setNextPurchase(ctx, 'fail');
+    await expect(repos.billing.purchase('pro_monthly')).rejects.toThrow();
   });
 
   it('advances the IST day and resets it', () => {

@@ -33,6 +33,8 @@ export type MockState = {
   attendance: Attendance[];
   events: CalendarEvent[];
   reminderSettings: ReminderSettings;
+  /** Mock Google Play (spec 006): the Pro purchase on this "Google account", and how the next purchase ends. */
+  billing: { owned: 'monthly' | 'yearly' | null; next: 'succeed' | 'cancel' | 'fail' };
   seq: number;
 };
 
@@ -91,6 +93,7 @@ export function seedState(): MockState {
     attendance: [],
     events: [],
     reminderSettings: DEFAULT_REMINDER_SETTINGS,
+    billing: { owned: null, next: 'succeed' },
     seq: 0,
   };
 }
