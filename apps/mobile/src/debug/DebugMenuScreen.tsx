@@ -51,6 +51,8 @@ export function DebugMenuScreen() {
           onChange={([p]) => p && (p === 'proYearly' ? debugActions.setPlan(ctx, 'pro', 'yearly') : debugActions.setPlan(ctx, p as Plan))}
         />
         <Button kind="secondary" label="Expire Pro now (cancelled, end date passed)" onPress={() => debugActions.expirePro(ctx)} />
+        <Button kind="secondary" label="Fill to 15 students" onPress={() => debugActions.fillStudents(ctx, 15)} />
+        <Button kind="secondary" label="Fill to 26 students" onPress={() => debugActions.fillStudents(ctx, 26)} />
         <Text variant="label" color="ink2">
           Next purchase
         </Text>

@@ -55,6 +55,28 @@ export const debugActions = {
     refresh(ctx);
   },
 
+  /** Adds made-up students to the first batch until there are `n` active (G34 at 15, G16's over-limit note above). */
+  fillStudents(ctx: DebugContext, n: number) {
+    const store = storeOf(ctx);
+    const st = store.state;
+    const batch = st.batches.find((b) => b.active);
+    if (!batch) return;
+    for (let i = st.students.filter((x) => x.active).length; i < n; i++) {
+      st.students.push({
+        id: store.nextId('s'),
+        batchId: batch.id,
+        name: `Test Student ${i + 1}`,
+        parentName: `Test Parent ${i + 1}`,
+        parentPhone: `+9198700${String(10000 + i).slice(-5)}`,
+        monthlyFee: batch.monthlyFee,
+        dueDay: batch.dueDay,
+        joinedOn: clock.todayIST(),
+        active: true,
+      });
+    }
+    refresh(ctx);
+  },
+
   /** How the next mock Play purchase ends. */
   setNextPurchase(ctx: DebugContext, next: 'succeed' | 'cancel' | 'fail') {
     storeOf(ctx).state.billing.next = next;

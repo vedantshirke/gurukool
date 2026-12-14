@@ -42,6 +42,14 @@ describe('debug actions (AC-000.8)', () => {
     await expect(repos.billing.purchase('pro_monthly')).rejects.toThrow();
   });
 
+  it('fills the first batch up to n active students', async () => {
+    const { ctx, repos } = setup();
+    debugActions.fillStudents(ctx, 15);
+    expect((await repos.students.list()).filter((s) => s.active)).toHaveLength(15);
+    debugActions.fillStudents(ctx, 15);
+    expect((await repos.students.list()).filter((s) => s.active)).toHaveLength(15);
+  });
+
   it('advances the IST day and resets it', () => {
     const { ctx } = setup();
     const before = clock.todayIST();

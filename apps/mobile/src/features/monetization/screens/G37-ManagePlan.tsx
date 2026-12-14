@@ -81,9 +81,22 @@ export function ManagePlanScreen() {
             onPress={() => setConfirm(confirm === 'switch' ? null : 'switch')}
           />
         ) : null}
-        <Row icon={<CreditCard color={colors.ink} size={20} />} title={t('plan.manage.billing')} sub={t('plan.manage.billingSub')} onPress={() => void Linking.openURL(playSubscriptions(sku))} />
+        <Row
+          last={plan.cancelled}
+          icon={<CreditCard color={colors.ink} size={20} />}
+          title={t('plan.manage.billing')}
+          sub={t('plan.manage.billingSub')}
+          onPress={() => void Linking.openURL(playSubscriptions(sku))}
+        />
         {plan.cancelled ? null : (
-          <Row icon={<XCircle color={colors.danger} size={20} />} title={t('plan.manage.cancel')} sub={t('plan.manage.cancelSub', { date })} danger onPress={() => setConfirm(confirm === 'cancel' ? null : 'cancel')} />
+          <Row
+            last
+            icon={<XCircle color={colors.danger} size={20} />}
+            title={t('plan.manage.cancel')}
+            sub={t('plan.manage.cancelSub', { date })}
+            danger
+            onPress={() => setConfirm(confirm === 'cancel' ? null : 'cancel')}
+          />
         )}
       </View>
 
@@ -152,9 +165,9 @@ function Stat({ label, value, sub }: { label: string; value: string; sub: string
   );
 }
 
-function Row({ icon, title, sub, onPress, danger }: { icon: React.ReactNode; title: string; sub: string; onPress: () => void; danger?: boolean }) {
+function Row({ icon, title, sub, onPress, danger, last }: { icon: React.ReactNode; title: string; sub: string; onPress: () => void; danger?: boolean; last?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${sub}`} onPress={onPress} style={styles.item}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${sub}`} onPress={onPress} style={[styles.item, !last && styles.divider]}>
       {icon}
       <View style={styles.flex}>
         <Text variant="bodyStrong" color={danger ? 'danger' : 'ink'}>
@@ -180,7 +193,8 @@ const styles = StyleSheet.create({
   stat: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, gap: 2 },
   num: { fontVariant: ['tabular-nums'] },
   list: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' },
-  item: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 60, paddingHorizontal: space.lg, paddingVertical: space.sm, borderTopWidth: 1, borderTopColor: colors.line },
+  item: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 60, paddingHorizontal: space.lg, paddingVertical: space.sm },
+  divider: { borderBottomWidth: 1, borderBottomColor: colors.line },
   confirm: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, gap: space.sm },
   confirmDanger: { backgroundColor: colors.dangerSoft },
 });
