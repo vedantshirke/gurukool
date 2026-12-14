@@ -29,6 +29,9 @@ import { StudentDetailScreen } from '@/features/students/screens/G19-StudentDeta
 import { BatchesScreen } from '@/features/students/screens/G20-Batches';
 import { AddBatchScreen, EditBatchScreen } from '@/features/students/screens/G21-AddBatch';
 import { AttendanceScreen } from '@/features/attendance/screens/G22-Attendance';
+import { PaywallScreen } from '@/features/monetization/screens/G33-Paywall';
+import { PlanLimitScreen } from '@/features/monetization/screens/G34-PlanLimit';
+import { ProWelcomeScreen } from '@/features/monetization/screens/G36-ProWelcome';
 import { ProfileScreen } from '@/features/profile/screens/G27-Profile';
 import { EditProfileScreen } from '@/features/profile/screens/G28-EditProfile';
 import { ReminderSettingsScreen } from '@/features/profile/screens/G29-ReminderSettings';
@@ -69,7 +72,10 @@ export const ROUTES: Record<string, ComponentType> = {
   'settings/templates/[kind]': TemplateEditorScreen,
   'settings/language': LanguageScreen,
   'settings/help': HelpScreen,
-  paywall: Stub('paywall'),
+  paywall: PaywallScreen,
+  'pro-welcome': ProWelcomeScreen,
+  'manage-plan': Stub('manage-plan'),
+  'plan-limit': PlanLimitScreen,
   'calendar/new': AddCalendarItemScreen,
   'class-change': ClassChangeScreen,
   'confirm-payment/[dueId]': ConfirmPaymentScreen,

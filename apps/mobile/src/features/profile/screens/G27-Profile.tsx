@@ -1,4 +1,4 @@
-import { FREE_STUDENT_LIMIT, formatIndianMobile, messageLocaleOf } from '@gurukool/shared';
+import { formatIndianMobile, istDateOf, messageLocaleOf } from '@gurukool/shared';
 import Constants from 'expo-constants';
 import { Redirect, router } from 'expo-router';
 import { BellRinging, ChatCenteredText, CreditCard, PencilSimple, Question, Stack, Translate } from 'phosphor-react-native';
@@ -7,8 +7,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Avatar, Button, Screen, Skeleton, Text } from '@/components/ui';
+import { usePlan } from '@/features/monetization/hooks/usePlan';
 import { useBatches, useStudents, useTutor } from '@/features/shared/hooks/useCore';
 import { formatDay } from '@/lib/dates';
+import { clock } from '@/services/clock';
 import { colors, radius, space } from '@/theme/tokens';
 
 import { SettingsRow } from '../components/SettingsRow';
@@ -21,6 +23,7 @@ export function ProfileScreen() {
   const batches = useBatches();
   const students = useStudents();
   const signOut = useSignOut();
+  const p = usePlan();
   const [confirm, setConfirm] = useState(false);
   const header = (
     <Text variant="display" accessibilityRole="header">
@@ -40,17 +43,18 @@ export function ProfileScreen() {
   const me = tutor.data;
   if (!me) return <Redirect href="/" />;
 
-  const active = (students.data ?? []).filter((s) => s.active).length;
   const batchCount = (batches.data ?? []).filter((b) => b.active).length;
   const appLang = t(`settings.language.name.${me.locale}`);
   const msgLocale = messageLocaleOf(me);
   const language = msgLocale === me.locale ? appLang : t('profile.languageSub', { app: appLang, messages: t(`settings.language.sub.${msgLocale}`) });
-  const plan =
-    me.plan === 'pro'
-      ? me.planRenewsAt
-        ? t('profile.planPro', { date: formatDay(me.planRenewsAt.slice(0, 10), t) })
-        : t('profile.planProNoDate')
-      : t('profile.planFree', { count: active, limit: FREE_STUDENT_LIMIT });
+  const proDate = p.renewsAt ? formatDay(istDateOf(p.renewsAt), t, clock.todayIST().slice(0, 4)) : '';
+  const plan = p.isPro
+    ? !proDate
+      ? t('profile.planProNoDate')
+      : p.cancelled
+        ? t('profile.planEnds', { date: proDate })
+        : t('profile.planPro', { date: proDate })
+    : t('profile.planFree', { count: p.activeStudents, limit: p.limit });
   const icon = (I: typeof Stack) => <I color={colors.ink} size={20} />;
 
   return (
@@ -76,13 +80,14 @@ export function ProfileScreen() {
           <Text variant="bodyStrong" style={styles.flex}>
             {plan}
           </Text>
-          {me.plan === 'free' ? (
-            <Pressable accessibilityRole="button" onPress={() => router.push('/paywall')} style={styles.planLink}>
-              <Text variant="label" color="accentText">
-                {t('profile.seePro')}
-              </Text>
-            </Pressable>
-          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => (p.isPro ? router.push('/manage-plan') : router.push({ pathname: '/paywall', params: { reason: 'profile' } }))}
+            style={styles.planLink}>
+            <Text variant="label" color="accentText">
+              {p.isPro ? t('plan.manage.title') : t('profile.seePro')}
+            </Text>
+          </Pressable>
         </View>
       </View>
 
