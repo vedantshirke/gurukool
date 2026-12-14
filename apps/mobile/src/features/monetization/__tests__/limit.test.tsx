@@ -103,3 +103,33 @@ describe('over the limit after Pro ends (AC-006.4)', () => {
     expect(store.state.students.filter((s) => s.active)).toHaveLength(26);
   });
 });
+
+describe('Pro elsewhere (AC-006.5)', () => {
+  const pro = (store: MockStore) => {
+    store.state.tutor = { ...store.state.tutor!, plan: 'pro', planPeriod: 'monthly', planRenewsAt: '2026-12-18T04:30:00.000Z' };
+    return store;
+  };
+
+  it('G29: free tutors see the Pro card (→ paywall, or hide it); Pro tutors a note', async () => {
+    const { getPathname } = await renderApp({ store: seededStore(), initialUrl: '/settings/reminders' });
+    expect(await screen.findByText('Automatic reminders are part of Pro')).toBeTruthy();
+    await press('Keep sending them myself');
+    expect(screen.queryByText('Automatic reminders are part of Pro')).toBeNull();
+    router.replace('/settings/reminders');
+    await press('Try Pro · ₹149/month');
+    await waitFor(() => expect(getPathname()).toBe('/paywall'));
+  });
+
+  it('G29 on Pro', async () => {
+    await renderApp({ store: pro(seededStore()), initialUrl: '/settings/reminders' });
+    expect(await screen.findByText('Pro sends these for you at the time below.')).toBeTruthy();
+    expect(screen.queryByText('Automatic reminders are part of Pro')).toBeNull();
+  });
+
+  it('receipts drop "Made with Gurukool" on Pro', async () => {
+    const store = pro(seededStore());
+    await renderApp({ store, initialUrl: `/receipt/${store.state.payments[0]!.id}` });
+    expect(await screen.findByText("Sunita's Classes")).toBeTruthy();
+    expect(screen.queryByText('Made with Gurukool · anveshlabs.com')).toBeNull();
+  });
+});

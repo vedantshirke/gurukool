@@ -4,7 +4,7 @@
 - [x] T-2 Billing repository (types, mock, contract), debug actions, `usePlan` / `useAddGuard` — AC-006.1
 - [x] T-3 G33 Paywall + G36 Pro welcome — AC-006.2
 - [x] T-4 G34 Student limit sheet; guards in G16, G17, G18, G19, G07; G16 over-limit note — AC-006.3, .4
-- [ ] T-5 G35 card on G29; unbranded receipts on Pro; G27 plan line → G37 — AC-006.5
+- [x] T-5 G35 card on G29; unbranded receipts on Pro; G27 plan line → G37 — AC-006.5
 - [ ] T-6 G13 Excel (CSV) download — AC-006.6
 - [ ] T-7 G37 Your plan: stats, switch to yearly, Play link, cancel / resume — AC-006.7
 - [ ] T-8 Web pass at 360×800 (en/mr) and device check in Expo Go — AC-006.8
@@ -21,3 +21,5 @@
   options open G17 / G18, which are. The test router has no stack layout, so "Not now keeps the form" is a device
   check (the native stack keeps G17 mounted under the sheet). The client check can be stale if another device adds
   students; spec 100 adds the server check.
+- T-5: the G35 card replaces 005's free-plan note on G29 (`settings.reminders.freeNote` removed; 005's copy table
+  regenerated). `ReceiptCard` takes `branded`; G12 passes `!has('unbrandedReceipts')`. The G27 line moved in T-3.

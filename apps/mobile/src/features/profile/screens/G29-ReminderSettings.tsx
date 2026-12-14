@@ -3,6 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Note, Screen, Skeleton, Text, ToggleRow, TopBar } from '@/components/ui';
+import { ProRemindersCard } from '@/features/monetization/components/ProCard';
+import { usePlan } from '@/features/monetization/hooks/usePlan';
 import { TimeField } from '@/features/shared/components/TimeField';
 import { useBatches, useReminderSettings } from '@/features/shared/hooks/useCore';
 import { showToast } from '@/stores/toast';
@@ -16,6 +18,7 @@ export function ReminderSettingsScreen() {
   const settings = useReminderSettings();
   const batches = useBatches();
   const save = useSetReminderSettings();
+  const plan = usePlan();
   const header = <TopBar title={t('settings.reminders.title')} />;
 
   if (settings.isPending || batches.isPending) {
@@ -34,7 +37,7 @@ export function ReminderSettingsScreen() {
   return (
     <Screen header={header}>
       <Text color="ink2">{t('settings.reminders.intro')}</Text>
-      <Note tone="info">{t('settings.reminders.freeNote')}</Note>
+      {plan.isPro ? <Note tone="success">{t('plan.feature.proNote')}</Note> : <ProRemindersCard />}
       <Section title={t('settings.reminders.fees')}>
         <ToggleRow title={t('settings.reminders.dueDay')} sub={t('settings.reminders.dueDaySub', { day: dueDayLabel(commonDay, i18n.language as Locale) })} value={s.feeOnDueDay} onChange={(v) => set({ feeOnDueDay: v })} />
         <ToggleRow title={t('settings.reminders.after5')} sub={t('settings.reminders.after5Sub')} value={s.feeAfter5Days} onChange={(v) => set({ feeAfter5Days: v })} />
