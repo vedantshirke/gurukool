@@ -1,5 +1,5 @@
 /** G13: the month's report from shared rules. */
-import { monthlyReport } from '@gurukool/shared';
+import { monthlyReport, reportRows } from '@gurukool/shared';
 
 import { useBatches, useStudents } from '@/features/shared/hooks/useCore';
 
@@ -16,5 +16,6 @@ export function useReport(period: string) {
     isPending || isError
       ? null
       : monthlyReport({ dues: dues.data ?? [], payments: payments.data ?? [], students: students.data ?? [], batches: batches.data ?? [] });
-  return { isPending, isError, report, hasDues: (dues.data?.length ?? 0) > 0 };
+  const rows = isPending || isError ? [] : reportRows({ dues: dues.data ?? [], payments: payments.data ?? [], students: students.data ?? [], batches: batches.data ?? [] });
+  return { isPending, isError, report, rows, hasDues: (dues.data?.length ?? 0) > 0 };
 }

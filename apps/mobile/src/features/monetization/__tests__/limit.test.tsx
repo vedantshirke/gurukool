@@ -5,6 +5,7 @@ import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
 import type { MockStore } from '@/repositories/mock';
 import { clock } from '@/services/clock';
 import { DESIGN_NOW, seededStore } from '@/test-utils/feeFixtures';
+import { reportFile } from '@/services/reportFile';
 import { renderApp } from '@/test-utils/renderApp';
 
 beforeEach(() => clock.setNow(DESIGN_NOW));
@@ -131,5 +132,29 @@ describe('Pro elsewhere (AC-006.5)', () => {
     await renderApp({ store, initialUrl: `/receipt/${store.state.payments[0]!.id}` });
     expect(await screen.findByText("Sunita's Classes")).toBeTruthy();
     expect(screen.queryByText('Made with Gurukool · anveshlabs.com')).toBeNull();
+  });
+});
+
+describe('G13 Excel download (AC-006.6)', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('free → the paywall', async () => {
+    const { getPathname } = await renderApp({ store: seededStore(), initialUrl: '/report' });
+    await press(/^Download report \(Excel\)/);
+    await waitFor(() => expect(getPathname()).toBe('/paywall'));
+  });
+
+  it('Pro → a CSV of the month, shared', async () => {
+    const shared: { name: string; csv: string }[] = [];
+    jest.spyOn(reportFile, 'share').mockImplementation(async (name, csv) => void shared.push({ name, csv }));
+    const store = seededStore();
+    store.state.tutor = { ...store.state.tutor!, plan: 'pro', planPeriod: 'monthly', planRenewsAt: '2026-12-18T04:30:00.000Z' };
+    await renderApp({ store, initialUrl: '/report?period=2026-11' });
+    await press('Download report (Excel)');
+    await waitFor(() => expect(shared).toHaveLength(1));
+    expect(shared[0]!.name).toBe("Gurukool-Sunita-s-Classes-2026-11.csv");
+    const lines = shared[0]!.csv.split('\r\n');
+    expect(lines[0]).toBe('﻿"Student","Parent","Phone","Batch","Month","Fee (₹)","Paid (₹)","Status","Paid on","Method"');
+    expect(lines.some((l) => l.startsWith('"Tanvi Shinde","Mrs. Deepa Shinde","+919011048291","Evening Maths","November","1200","0","Due"'))).toBe(true);
   });
 });

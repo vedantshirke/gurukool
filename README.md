@@ -115,6 +115,8 @@ plugin in `app.json`. It's included in Expo Go; a development build made before 
 `READ_CONTACTS` only — `WRITE_CONTACTS` is in `android.blockedPermissions`). Rebuild a development build made before
 spec 003. To test the permission prompt again, clear the app's permissions in Android Settings → Apps → Gurukool
 (Expo Go: the Expo Go app). On web the picker shows "Contacts access is off" — use Paste a list.
+`expo-file-system` and `expo-sharing` (spec 006, G13 "Download report (Excel)") are in Expo Go too; `expo-sharing`
+adds a config plugin in `app.json`, so rebuild a development build made before spec 006.
 
 ### Troubleshooting
 

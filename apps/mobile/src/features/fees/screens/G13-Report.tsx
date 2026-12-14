@@ -1,23 +1,58 @@
-import { formatRupees } from '@gurukool/shared';
-import { useLocalSearchParams } from 'expo-router';
+import { formatRupees, toCsv } from '@gurukool/shared';
+import { router, useLocalSearchParams } from 'expo-router';
+import { FileXls } from 'phosphor-react-native';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { ProgressBar, Screen, Skeleton, Text, TopBar } from '@/components/ui';
+import { Button, ProgressBar, Screen, Skeleton, Text, TopBar } from '@/components/ui';
+import { ProChip } from '@/features/monetization/components/ProCard';
+import { usePlan } from '@/features/monetization/hooks/usePlan';
+import { useTutor } from '@/features/shared/hooks/useCore';
 import { formatPeriod } from '@/lib/dates';
 import { clock } from '@/services/clock';
+import { reportFile } from '@/services/reportFile';
+import { showToast } from '@/stores/toast';
 import { colors, radius, space } from '@/theme/tokens';
 
 import { StatCard } from '../components/StatCard';
 import { useReport } from '../hooks/useReport';
 
-/** G13 — Monthly report (in-app, free). The Excel export is Pro and arrives with spec 006. */
+/** G13 — Monthly report (in-app, free). The Excel (CSV) download is Pro (spec 006). */
 export function ReportScreen() {
   const { t } = useTranslation();
   const today = clock.todayIST();
   const { period = today.slice(0, 7) } = useLocalSearchParams<{ period?: string }>();
   const month = formatPeriod(period, t, today.slice(0, 4));
-  const { isPending, isError, report, hasDues } = useReport(period);
+  const { isPending, isError, report, rows, hasDues } = useReport(period);
+  const plan = usePlan();
+  const tutor = useTutor().data;
+  const [downloading, setDownloading] = useState(false);
+  const download = async () => {
+    if (!plan.has('monthlyReport')) return router.push({ pathname: '/paywall', params: { reason: 'report' } });
+    setDownloading(true);
+    try {
+      const header = ['student', 'parent', 'phone', 'batch', 'month', 'fee', 'paid', 'status', 'paidOn', 'method'].map((c) => t(`plan.report.col.${c}`));
+      const body = rows.map((r) => [
+        r.student,
+        r.parent,
+        r.phone,
+        r.batch,
+        formatPeriod(r.period, t, ''),
+        r.fee / 100,
+        r.paid / 100,
+        t(`status.${r.status}`),
+        r.paidOn ?? '',
+        r.method ? t(`common.method.${r.method}`) : '',
+      ]);
+      const safe = (tutor?.className ?? 'Gurukool').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+      await reportFile.share(`Gurukool-${safe}-${period}.csv`, toCsv(header, body), t('plan.report.download'));
+    } catch {
+      showToast({ message: t('plan.report.failed'), tone: 'danger' });
+    } finally {
+      setDownloading(false);
+    }
+  };
   const header = <TopBar title={t('fees.report.title', { month })} />;
 
   if (isPending || isError || !report) {
@@ -89,6 +124,13 @@ export function ReportScreen() {
           ))}
         </View>
       ) : null}
+      <Button
+        kind="secondary"
+        icon={plan.isPro ? <FileXls color={colors.ink} size={20} /> : <ProChip />}
+        label={t('plan.report.download')}
+        loading={downloading}
+        onPress={() => void download()}
+      />
     </Screen>
   );
 }
