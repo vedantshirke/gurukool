@@ -93,6 +93,12 @@ export function runRepositoryContract(name: string, make: () => Promise<Contract
         expect((await f.repos.tutor.me())?.className).toBe('Sunita Tuition');
         await expect(f.repos.tutor.update({ upiVpa: 'not a vpa' })).rejects.toThrow();
       });
+
+      it('keeps the message language, receipt address and templates (spec 005)', async () => {
+        await f.repos.tutor.update({ messageLocale: 'mr', receiptAddress: 'Shivaji Nagar, Baramati', templates: { mr: { feeDue: '{student} {link}' } } });
+        expect(await f.repos.tutor.me()).toMatchObject({ messageLocale: 'mr', receiptAddress: 'Shivaji Nagar, Baramati', templates: { mr: { feeDue: '{student} {link}' } } });
+        await expect(f.repos.tutor.update({ receiptAddress: 'x'.repeat(121) })).rejects.toThrow();
+      });
     });
 
     describe('batches', () => {

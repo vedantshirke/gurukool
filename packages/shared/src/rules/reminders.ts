@@ -26,13 +26,16 @@ export function feeReminderFor(due: Pick<Due, 'status' | 'dueDate'>, today: stri
   return null;
 }
 
-/** Which template a reminder the tutor sends by hand uses: due day → feeDue, 10+ days late → feeFinal, else follow-up. */
+/**
+ * Which template a reminder the tutor sends by hand uses: due day → feeDue; 10+ days late → feeFinal when the final
+ * reminder is switched on (G29), else follow-up; otherwise follow-up.
+ */
 export type FeeReminderKind = Extract<ReminderKind, 'feeDue' | 'feeFollowUp' | 'feeFinal'>;
 
-export function manualReminderKind(due: Pick<Due, 'dueDate'>, today: string): FeeReminderKind {
+export function manualReminderKind(due: Pick<Due, 'dueDate'>, today: string, s: Pick<ReminderSettings, 'feeAfter10Days'> = DEFAULT_REMINDER_SETTINGS): FeeReminderKind {
   const late = daysLate(due, today);
   if (late === 0) return 'feeDue';
-  return late >= 10 ? 'feeFinal' : 'feeFollowUp';
+  return late >= 10 && s.feeAfter10Days ? 'feeFinal' : 'feeFollowUp';
 }
 
 /** One parent in the G10 queue: all of their child's unpaid months go in one message. */
@@ -53,7 +56,12 @@ export type QueueItem = {
  * claimed, paid or waived one — grouped by student so a parent with two unpaid months gets one message. Most late
  * first (by the oldest due), then by student id. Entries whose dues were all reminded today are flagged, not removed.
  */
-export function reminderQueue(outstanding: Due[], today: string, remindedToday: ReadonlySet<string>): QueueItem[] {
+export function reminderQueue(
+  outstanding: Due[],
+  today: string,
+  remindedToday: ReadonlySet<string>,
+  settings: Pick<ReminderSettings, 'feeAfter10Days'> = DEFAULT_REMINDER_SETTINGS,
+): QueueItem[] {
   const byStudent = new Map<string, Due[]>();
   for (const d of outstanding) {
     if ((d.status !== 'due' && d.status !== 'partial') || d.dueDate > today) continue;
@@ -65,7 +73,7 @@ export function reminderQueue(outstanding: Due[], today: string, remindedToday: 
       return {
         studentId,
         dues,
-        kind: manualReminderKind(dues[0]!, today),
+        kind: manualReminderKind(dues[0]!, today, settings),
         total: dues.reduce((s, d) => s + Math.max(0, d.amount - d.amountPaid), 0),
         sentToday: dues.every((d) => remindedToday.has(d.id)),
       };

@@ -41,6 +41,13 @@ describe('G12 Receipt (AC-002.6)', () => {
   });
 });
 
+it('shows the receipt address from G28 (AC-005.3)', async () => {
+  const store = seededStore();
+  store.state.tutor = { ...store.state.tutor!, receiptAddress: 'Shivaji Nagar, Baramati' };
+  await renderApp({ store, initialUrl: `/receipt/${store.state.payments[0]!.id}` });
+  expect(await screen.findByText('Shivaji Nagar, Baramati')).toBeTruthy();
+});
+
 it('unknown receipt', async () => {
   await renderApp({ store: seededStore(), initialUrl: '/receipt/nope' });
   expect(await screen.findByText("This receipt doesn't exist any more.")).toBeTruthy();

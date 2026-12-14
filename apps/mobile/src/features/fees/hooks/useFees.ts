@@ -3,7 +3,7 @@ import { feeSummary, homeBuckets, isOverdue, reminderQueue, stillDue, type Batch
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { ChipStatus } from '@/components/ui';
-import { useBatches, useStudents, useTutor } from '@/features/shared/hooks/useCore';
+import { useBatches, useStudents, useReminderSettings, useTutor } from '@/features/shared/hooks/useCore';
 import { FEE_KEYS, qk } from '@/lib/queryKeys';
 import { useRepositories } from '@/repositories/RepositoryProvider';
 import { clock } from '@/services/clock';
@@ -84,6 +84,7 @@ export function useHome() {
   const today = clock.todayIST();
   const period = today.slice(0, 7);
   const tutor = useTutor();
+  const settings = useReminderSettings();
   const students = useStudents();
   const batches = useBatches();
   const month = useMonthDues(period);
@@ -109,7 +110,7 @@ export function useHome() {
   const buckets = homeBuckets([...monthDues, ...(outstanding.data ?? [])], today);
   const rows = (ds: Due[]) => toRows(ds, ss, bs, payments.data ?? [], today);
   const remindedIds = new Set((reminded.data ?? []).map((r) => r.dueId));
-  const queue = reminderQueue(outstanding.data ?? [], today, remindedIds);
+  const queue = reminderQueue(outstanding.data ?? [], today, remindedIds, settings.data);
 
   return {
     state: 'ready' as const,

@@ -53,7 +53,9 @@ describe('reminder queue (AC-002.4)', () => {
   it('kinds: due day, follow-up, final from 10 days', () => {
     expect(manualReminderKind({ dueDate: '2026-11-05' }, '2026-11-05')).toBe('feeDue');
     expect(manualReminderKind({ dueDate: '2026-11-05' }, '2026-11-09')).toBe('feeFollowUp');
-    expect(manualReminderKind({ dueDate: '2026-11-05' }, '2026-11-15')).toBe('feeFinal');
+    // 10+ days late: the final wording only when the final reminder is switched on (G29; off by default).
+    expect(manualReminderKind({ dueDate: '2026-11-05' }, '2026-11-15')).toBe('feeFollowUp');
+    expect(manualReminderKind({ dueDate: '2026-11-05' }, '2026-11-15', { feeAfter10Days: true })).toBe('feeFinal');
   });
   it('one entry per student; never chases claimed, paid, waived or not-yet-due; most late first; flags today', () => {
     const q = reminderQueue(
@@ -71,7 +73,9 @@ describe('reminder queue (AC-002.4)', () => {
     );
     expect(q.map((i) => i.studentId)).toEqual(['s1', 's2']);
     expect(q[0]!.dues.map((d) => d.id)).toEqual(['oct', 'nov']);
-    expect(q[0]).toMatchObject({ kind: 'feeFinal', total: 2400_00, sentToday: false });
+    // Oct is 10+ days late: follow-up wording by default, final when the final reminder is on (G29).
+    expect(q[0]).toMatchObject({ kind: 'feeFollowUp', total: 2400_00, sentToday: false });
+    expect(reminderQueue([due({ id: 'oct', period: '2026-10', dueDate: '2026-10-05' })], TODAY, new Set(), { feeAfter10Days: true })[0]!.kind).toBe('feeFinal');
     expect(q[1]).toMatchObject({ total: 1000_00, sentToday: false });
     expect(reminderQueue([due({ id: 'nov' })], TODAY, new Set(['nov']))[0]!.sentToday).toBe(true);
   });

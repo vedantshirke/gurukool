@@ -13,6 +13,7 @@ export const qk = {
   allPayments: ['payments'] as const,
   paymentsForDue: (dueId: string) => ['payment', 'due', dueId] as const,
   reminders: (date: string) => ['reminders', date] as const,
+  reminderSettings: ['settings', 'reminders'] as const,
   attendanceDay: (batchId: string, date: string) => ['attendance', batchId, date] as const,
   attendanceStudent: (studentId: string, period: string) => ['attendance', 'student', studentId, period] as const,
   calendarRange: (from: string, to: string) => ['calendar', 'range', from, to] as const,

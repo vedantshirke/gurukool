@@ -36,7 +36,8 @@ describe('G10 Send reminders (AC-002.4)', () => {
     expect(opened[0]!.text).toContain('https://pay.anveshlabs.com/f/');
     expect(opened[0]!.text).toContain("Sunita's Classes");
     expect(store.state.reminderLogs).toHaveLength(1);
-    expect(store.state.reminderLogs[0]).toMatchObject({ kind: 'feeFinal', channel: 'whatsapp_manual' });
+    // 10+ days late, final reminder off (default) → the follow-up wording.
+    expect(store.state.reminderLogs[0]).toMatchObject({ kind: 'feeFollowUp', channel: 'whatsapp_manual' });
     // Riya owes only October (November is claimed); Tanvi owes October and November → one combined message.
     expect(screen.getByLabelText(/^Tanvi Shinde, Mrs. Deepa Shinde, ₹2,400/)).toBeTruthy();
     expect(screen.getByText('Mrs. Deepa Shinde · ₹2,400 · October, November')).toBeTruthy();
@@ -50,9 +51,17 @@ describe('G10 Send reminders (AC-002.4)', () => {
     await fireEvent.press(await screen.findByRole('button', { name: /^Skip Om/ }));
     await fireEvent.press(await screen.findByRole('button', { name: /^Send to Tanvi's parent · 3 of 7/ }));
     await waitFor(() => expect(opened).toHaveLength(1));
-    expect(opened[0]!.text).toContain("Tanvi Shinde's fee of ₹2,400 for October and November is pending.");
+    expect(opened[0]!.text).toContain("Tanvi Shinde's fee of ₹2,400 for October and November is still pending.");
     expect(opened[0]!.text).toMatch(/pay\.anveshlabs\.com\/f\/[^.\s]+\.[^.\s]+/);
     expect(store.state.reminderLogs.map((r) => r.dueId)).toHaveLength(2);
+  });
+
+  it('with the final reminder switched on (G29), 10+ days late uses the final wording', async () => {
+    const store = seededStore();
+    store.state.reminderSettings = { ...store.state.reminderSettings, feeAfter10Days: true };
+    await renderApp({ store, initialUrl: '/reminders' });
+    await fireEvent.press(await screen.findByRole('button', { name: /^Send to Riya's parent/ }));
+    await waitFor(() => expect(store.state.reminderLogs[0]).toMatchObject({ kind: 'feeFinal' }));
   });
 
   it('skip moves a parent to the end; reopening the same day keeps them sent', async () => {

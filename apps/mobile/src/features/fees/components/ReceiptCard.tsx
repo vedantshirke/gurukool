@@ -29,6 +29,11 @@ export function ReceiptCard({ payment, due, student, batch, tutor, thisYear }: P
           <Text variant="caption" color="muted">
             {[tutor.town, formatIndianMobile(tutor.phone)].filter(Boolean).join(' · ')}
           </Text>
+          {tutor.receiptAddress ? (
+            <Text variant="caption" color="muted">
+              {tutor.receiptAddress}
+            </Text>
+          ) : null}
         </View>
         <StatusChip status={balance > 0 ? 'partial' : 'paid'} />
       </View>

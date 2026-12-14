@@ -583,5 +583,153 @@
       "toastCancelled": "Class cancelled",
       "toastExtra": "Extra class added"
     }
+  },
+  "profile": {
+    "title": "Profile",
+    "edit": "Edit profile",
+    "planFree": "Free plan · {{count}} of {{limit}} students",
+    "planPro": "Pro · renews {{date}}",
+    "planProNoDate": "Pro",
+    "seePro": "See what Pro adds",
+    "upi": "Payments and UPI",
+    "upiMissing": "Add your UPI ID to get paid",
+    "batches": "Batches",
+    "batchCount": "{{count}} batches",
+    "batchCount_one": "1 batch",
+    "reminders": "Reminders",
+    "remindersSub": "Fees, classes, holidays",
+    "templates": "Message templates",
+    "templatesSub": "What parents receive",
+    "language": "Language",
+    "languageSub": "{{app}} · messages in {{messages}}",
+    "help": "Help and support",
+    "logout": "Log out",
+    "logoutConfirm": "Log out of Gurukool on this phone? Your data stays safe.",
+    "version": "Gurukool {{version}}"
+  },
+  "settings": {
+    "profile": {
+      "title": "Edit profile",
+      "name": "Your name",
+      "className": "Class name",
+      "classHelp": "Shown on every message and receipt.",
+      "town": "Town (optional)",
+      "phone": "Mobile number",
+      "phoneHelp": "This is how you sign in. To change it, contact support.",
+      "upi": "UPI ID for fees",
+      "upiHelp": "Changing this updates all future pay links.",
+      "upiInvalid": "Enter a UPI ID like name@bank",
+      "address": "Address on receipts (optional)",
+      "save": "Save changes",
+      "saved": "Profile saved"
+    },
+    "reminders": {
+      "title": "Reminders",
+      "intro": "Choose what parents are told. Messages always carry your class name.",
+      "freeNote": "On the free plan, Home shows who to remind and you send each message from WhatsApp. With Pro, Gurukool sends these for you at the time below.",
+      "fees": "Fee reminders",
+      "dueDay": "On the due day",
+      "dueDaySub": "{{day}} of every month",
+      "after5": "5 days after the due date",
+      "after5Sub": "Only to parents who haven't paid",
+      "after10": "Final reminder after 10 days",
+      "after10Sub": "A firmer note, still polite",
+      "classes": "Classes",
+      "beforeClass": "Before each class",
+      "beforeClassSub": "1 hour before, to that batch's parents",
+      "onChange": "When you change a class",
+      "onChangeSub": "Sent as soon as you save",
+      "holidays": "Holidays and leaves",
+      "onHoliday": "When you add a holiday",
+      "onHolidaySub": "To parents in the batches affected",
+      "eve": "The evening before",
+      "eveSub": "A short reminder at 7:00 pm",
+      "sendTime": "Send time",
+      "sendTimeLabel": "Reminders go out at",
+      "saveFailed": "Couldn't save. Try again."
+    },
+    "templates": {
+      "title": "Message templates",
+      "intro": "Words in {curly brackets} are filled in for each parent. Keep messages about the fee or class only.",
+      "languageFor": "Messages in",
+      "edited": "Edited",
+      "kind": {
+        "feeDue": "Fee due",
+        "feeFollowUp": "Fee reminder",
+        "feeFinal": "Final reminder",
+        "receipt": "Receipt",
+        "holiday": "Holiday",
+        "absent": "Absent"
+      },
+      "when": {
+        "feeDue": "Sent on the due day",
+        "feeFollowUp": "After the due date",
+        "feeFinal": "10 days after the due date, if switched on",
+        "receipt": "After a payment is confirmed",
+        "holiday": "When you add a holiday",
+        "absent": "After attendance, for absent students"
+      },
+      "field": "Message",
+      "count": "{{n}} / {{max}}",
+      "insert": "Tap to add",
+      "insertA11y": "Add {{word}}",
+      "preview": "Preview",
+      "save": "Save",
+      "reset": "Reset to default",
+      "saved": "Template saved",
+      "resetDone": "Back to the default",
+      "empty": "Write the message.",
+      "unknown": "{{word}} isn't one of the words Gurukool fills in.",
+      "needsLink": "Keep {link} so parents can pay.",
+      "tooLong": "Keep it under {{max}} characters."
+    },
+    "language": {
+      "title": "Language",
+      "app": "App language",
+      "messages": "Messages to parents",
+      "messagesLabel": "Default language for messages",
+      "messagesNote": "Group messages (holidays, class changes) and parents without their own language use this. You can set a language per parent on the student's page.",
+      "saved": "Saved",
+      "name": {
+        "en": "English",
+        "mr": "मराठी",
+        "hi": "हिंदी"
+      },
+      "sub": {
+        "en": "English",
+        "mr": "Marathi",
+        "hi": "Hindi"
+      }
+    }
+  },
+  "help": {
+    "title": "Help",
+    "search": "Search help",
+    "common": "Common questions",
+    "noMatch": "No answers match. Message us instead.",
+    "stuck": "Still stuck?",
+    "stuckBody": "Message us on WhatsApp. We reply within a day.",
+    "chat": "Chat with support",
+    "chatText": "Hi, I need help with Gurukool.",
+    "emailBody": "Email us at {{email}}. We reply within a day.",
+    "email": "Email support",
+    "q": {
+      "pay": "How do parents pay?",
+      "confirm": "Why do I need to confirm payments?",
+      "fee": "Can I change a student's fee?",
+      "cash": "What if a parent pays in cash?",
+      "claim": "A parent says they paid, but it doesn't show",
+      "whatsapp": "Reminders don't open WhatsApp",
+      "data": "Is my students' data safe?"
+    },
+    "a": {
+      "pay": "They tap the link in your WhatsApp reminder and pay from any UPI app. The money goes straight to your UPI ID — Gurukool never holds it.",
+      "confirm": "Gurukool can't see your bank account. When a parent taps \"I've paid\", check your UPI app and confirm — then the receipt goes out and the reminders stop.",
+      "fee": "Yes. Open the student, tap the pencil, and change the fee. It applies from next month; this month's fee stays as it is.",
+      "cash": "On Home or the student's page, tap \"Record payment\", choose Cash and the amount. The parent gets a receipt on WhatsApp.",
+      "claim": "Ask them to tap \"I've paid\" on the pay page after paying. If they paid another way, record it yourself from the student's page.",
+      "whatsapp": "Make sure WhatsApp (or WhatsApp Business) is installed and signed in on this phone, then try again.",
+      "data": "Only you can see your students and payments. We never sell data or message parents about anything but your fees and classes."
+    }
   }
 }

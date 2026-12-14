@@ -140,7 +140,8 @@ Query keys (`lib/queryKeys.ts`): `['dues', period]`, `['outstanding']`, `['payme
   template of the oldest; most late first; flagged sent when every one of its dues was reminded today. A parent with
   two unpaid months gets **one message**: "₹2,400 for October and November" (`monthList`) with one pay link for both
   (`payLink([ids])`; spec 102 pays the total).
-- `manualReminderKind(due, today)` → `feeDue` on the due day, `feeFinal` from 10 days late, else `feeFollowUp`.
+- `manualReminderKind(due, today, settings)` → `feeDue` on the due day, `feeFinal` from 10 days late when the final
+  reminder is switched on in G29 (spec 005; off by default), else `feeFollowUp`.
 - `renderMessage(kind, locale, vars)` with default templates (en/mr/hi) for `feeDue`, `feeFollowUp`, `feeFinal`,
   `receipt`; `{class} {student} {amount} {month} {link}` placeholders; the link line is dropped when there's no link.
 - `waLink('+919822041410', text)` → `https://wa.me/919822041410?text=<encoded>`.

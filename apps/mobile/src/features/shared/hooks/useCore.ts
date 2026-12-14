@@ -14,6 +14,12 @@ export function useBatches(enabled = true) {
   return useQuery({ queryKey: qk.batches, queryFn: () => batches.list(), enabled });
 }
 
+/** G29's switches; the reminder queues read the final-reminder switch for 10+ day wording. */
+export function useReminderSettings() {
+  const { settings } = useRepositories();
+  return useQuery({ queryKey: qk.reminderSettings, queryFn: () => settings.reminders() });
+}
+
 export function useStudents(enabled = true) {
   const { students } = useRepositories();
   return useQuery({ queryKey: qk.students, queryFn: () => students.list(), enabled });

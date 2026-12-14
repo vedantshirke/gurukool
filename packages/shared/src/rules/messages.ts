@@ -3,7 +3,7 @@
  * same text in spec 104, and tutors edit them in spec 005 (G30). Placeholders: {class} {student} {amount} {month}
  * {link} {dueDay} {first}. A line containing {link} is dropped when there is no link (tutor without a UPI ID).
  */
-import type { Locale, ReminderKind } from '../contracts';
+import type { EditableTemplate, Locale, ReminderKind, Tutor, TutorTemplates } from '../contracts';
 
 export type MessageKind =
   | Extract<ReminderKind, 'feeDue' | 'feeFollowUp' | 'feeFinal' | 'receipt' | 'holiday' | 'absent'>
@@ -177,7 +177,53 @@ export function renderTemplate(template: string, vars: MessageVars): string {
     .trim();
 }
 
-export const renderMessage = (kind: MessageKind, locale: Locale, vars: MessageVars) => renderTemplate(DEFAULT_TEMPLATES[locale][kind], vars);
+/** Renders a message in a language, with the tutor's own wording for that language when they saved one (G30). */
+export function renderMessage(kind: MessageKind, locale: Locale, vars: MessageVars, overrides?: TutorTemplates): string {
+  const own = isEditable(kind) ? overrides?.[locale]?.[kind] : undefined;
+  return renderTemplate(own ?? DEFAULT_TEMPLATES[locale][kind], vars);
+}
+
+/** The language for messages that aren't to one parent with their own language (spec 005). */
+export const messageLocaleOf = (tutor: Pick<Tutor, 'locale' | 'messageLocale'>): Locale => tutor.messageLocale ?? tutor.locale;
+
+/** G30: the messages a tutor can reword, in the order shown. */
+export const EDITABLE_TEMPLATES: readonly EditableTemplate[] = ['feeDue', 'feeFollowUp', 'feeFinal', 'receipt', 'holiday', 'absent'];
+const isEditable = (k: MessageKind): k is EditableTemplate => (EDITABLE_TEMPLATES as readonly string[]).includes(k);
+
+/** The words Gurukool fills in for a message: the placeholders of its default (English) text, in order. */
+export function templatePlaceholders(kind: EditableTemplate): string[] {
+  return [...new Set([...DEFAULT_TEMPLATES.en[kind].matchAll(/\{(\w+)\}/g)].map((m) => m[1]!))];
+}
+
+export const TEMPLATE_MAX = 600;
+const NEEDS_LINK: readonly EditableTemplate[] = ['feeDue', 'feeFollowUp', 'feeFinal'];
+
+/** G30's live check: empty, unknown placeholders, a fee message without {link}, too long. */
+export function checkTemplate(kind: EditableTemplate, text: string): { empty: boolean; unknown: string[]; missingLink: boolean; tooLong: boolean; ok: boolean } {
+  const allowed = new Set(templatePlaceholders(kind));
+  const unknown = [...new Set([...text.matchAll(/\{([^{}\s]*)\}/g)].map((m) => m[1]!).filter((w) => !allowed.has(w)))].map((w) => `{${w}}`);
+  const empty = !text.trim();
+  const missingLink = NEEDS_LINK.includes(kind) && !text.includes('{link}');
+  const tooLong = text.length > TEMPLATE_MAX;
+  return { empty, unknown, missingLink, tooLong, ok: !empty && !unknown.length && !missingLink && !tooLong };
+}
+
+/** Sample values for G30's preview (in the template's language). */
+export function sampleVars(locale: Locale, className: string): MessageVars {
+  return {
+    class: className,
+    student: 'Aarav Deshmukh',
+    amount: '₹1,200',
+    month: monthName('2026-11', locale),
+    link: 'https://pay.anveshlabs.com/f/sample',
+    dates: messageDates('2026-11-21', '2026-11-21', locale),
+    batches: messageBatches([], true, locale),
+    resume: messageDay('2026-11-23', locale),
+    batch: 'Evening Maths',
+    day: messageWeekday('2026-11-18', locale),
+    date: messageDate('2026-11-18', locale),
+  };
+}
 
 /** How the due day reads inside a message: "5th" in English, "5" in Marathi/Hindi (the template adds तारखेला/तारीख़). */
 export function dueDayLabel(day: number, locale: Locale): string {

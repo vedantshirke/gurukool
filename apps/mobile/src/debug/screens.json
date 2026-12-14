@@ -206,7 +206,7 @@
   "id": "G32",
   "name": "Help",
   "feature": "profile",
-  "route": "/help",
+  "route": "/settings/help",
   "title": "Help and support"
  },
  {
