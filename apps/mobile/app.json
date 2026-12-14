@@ -44,7 +44,8 @@
         {
           "contactsPermission": "Allow Gurukool to read your contacts so you can add parents quickly."
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

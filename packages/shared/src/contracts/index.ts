@@ -46,7 +46,13 @@ export const Tutor = z.object({
   receiptAddress: z.string().max(120).optional(),
   templates: TutorTemplates.optional(),
   plan: z.enum(['free', 'pro']),
+  /** When Pro renews, or ends if cancelled (spec 006). */
   planRenewsAt: IsoDateTime.optional(),
+  planPeriod: z.enum(['monthly', 'yearly']).optional(),
+  /** Cancelled: Pro stays until `planRenewsAt`, then the tutor is on the free plan. */
+  planCancelled: z.boolean().optional(),
+  /** A monthly tutor who chose yearly moves at the next renewal. */
+  planSwitchTo: z.literal('yearly').optional(),
   teaches: z.array(Teaching).optional(),
   /** Set when G07 is passed (option chosen or skipped). Unset = onboarding still in progress. */
   onboardedAt: IsoDateTime.optional(),
@@ -173,3 +179,7 @@ export const AppNotification = z.object({
   paymentId: Id.optional(),
 });
 export type AppNotification = z.infer<typeof AppNotification>;
+
+/** A Pro subscription the paywall sells (spec 006; Play Billing products in spec 105). */
+export const BillingProduct = z.object({ id: z.enum(['pro_monthly', 'pro_yearly']), period: z.enum(['monthly', 'yearly']), price: Paise });
+export type BillingProduct = z.infer<typeof BillingProduct>;

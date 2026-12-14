@@ -1,6 +1,6 @@
 /* Debug-menu actions (G99, AC-000.8). They edit the mock "backend" directly, then invalidate every query so the
    UI shows the new state. Never imported by feature code. */
-import { addDays, classOn, defaultMarks, dueFor, hasClass, nextClasses, type Plan } from '@gurukool/shared';
+import { addDays, classOn, defaultMarks, dueFor, hasClass, nextClasses, renewalDate, type Plan } from '@gurukool/shared';
 import type { QueryClient } from '@tanstack/react-query';
 
 import { mockStore, simulateParentClaim, type MockStore } from '@/repositories/mock';
@@ -17,6 +17,7 @@ function refresh(ctx: DebugContext) {
   useDevState.getState().set({
     today: clock.todayIST(),
     plan: s.tutor?.plan ?? 'free',
+    nextPurchase: s.billing.next,
     account: !s.session ? 'signedOut' : !s.tutor ? 'onboarding' : s.students.length ? 'seeded' : 'empty',
   });
 }
@@ -28,10 +29,57 @@ export function previousPeriod(isoDate: string): string {
 }
 
 export const debugActions = {
-  setPlan(ctx: DebugContext, plan: Plan) {
+  /** Pro (monthly or yearly, renewing from today) or back to free; the mock Google account owns what's set. */
+  setPlan(ctx: DebugContext, plan: Plan, period: 'monthly' | 'yearly' = 'monthly') {
     const st = storeOf(ctx).state;
     if (!st.tutor) return;
-    st.tutor = { ...st.tutor, plan, planRenewsAt: plan === 'pro' ? new Date(clock.now().getTime() + 30 * 86_400_000).toISOString() : undefined };
+    const pro = plan === 'pro';
+    st.tutor = {
+      ...st.tutor,
+      plan,
+      planPeriod: pro ? period : undefined,
+      planRenewsAt: pro ? renewalDate(clock.now().toISOString(), period) : undefined,
+      planCancelled: undefined,
+      planSwitchTo: undefined,
+    };
+    st.billing.owned = pro ? period : null;
+    refresh(ctx);
+  },
+
+  /** A cancelled Pro whose end date has just passed: the tutor is on the free plan again (G16 over-limit note). */
+  expirePro(ctx: DebugContext) {
+    const st = storeOf(ctx).state;
+    if (!st.tutor || st.tutor.plan !== 'pro') return;
+    st.tutor = { ...st.tutor, planCancelled: true, planRenewsAt: new Date(clock.now().getTime() - 60_000).toISOString() };
+    st.billing.owned = null;
+    refresh(ctx);
+  },
+
+  /** Adds made-up students to the first batch until there are `n` active (G34 at 15, G16's over-limit note above). */
+  fillStudents(ctx: DebugContext, n: number) {
+    const store = storeOf(ctx);
+    const st = store.state;
+    const batch = st.batches.find((b) => b.active);
+    if (!batch) return;
+    for (let i = st.students.filter((x) => x.active).length; i < n; i++) {
+      st.students.push({
+        id: store.nextId('s'),
+        batchId: batch.id,
+        name: `Test Student ${i + 1}`,
+        parentName: `Test Parent ${i + 1}`,
+        parentPhone: `+9198700${String(10000 + i).slice(-5)}`,
+        monthlyFee: batch.monthlyFee,
+        dueDay: batch.dueDay,
+        joinedOn: clock.todayIST(),
+        active: true,
+      });
+    }
+    refresh(ctx);
+  },
+
+  /** How the next mock Play purchase ends. */
+  setNextPurchase(ctx: DebugContext, next: 'succeed' | 'cancel' | 'fail') {
+    storeOf(ctx).state.billing.next = next;
     refresh(ctx);
   },
 

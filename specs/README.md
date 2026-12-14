@@ -29,7 +29,7 @@ Screen IDs match the design canvas ("Gurukool — Complete App Design") and Figm
 | 003 | [Students and batches](003-students/spec.md) — list, add/edit, import from contacts, paste a list, student page, left/rejoin, batches | G16–G21 | 001 |
 | 004 | [Attendance, leaves and class changes](004-attendance/spec.md) — attendance with leave-aware defaults, calendar, holidays, student leaves, one-off class changes, WhatsApp share | G22–G26 | 003 |
 | 005 | [Profile and settings](005-profile/spec.md) — profile, edit details and UPI, reminder switches, editable message templates, app and message language, help, log out | G27–G32 | 001 |
-| 006 | Monetization (Play Billing mocked) | G33–G37, `usePlan()` | 002, 003 |
+| 006 | [Plans and Pro](006-plans/spec.md) — `usePlan()`, paywall, student limit, Pro card, unbranded receipts, Excel report, manage plan (billing mocked) | G33–G37, `usePlan()` | 002, 003 |
 
 ## Index (backend phase)
 

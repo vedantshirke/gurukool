@@ -9,7 +9,7 @@ import { colors, radius, space } from '@/theme/tokens';
 type Props = { payment: Payment; due: Due; student: Student; batch?: Batch; tutor: Tutor; thisYear: string };
 
 /** The receipt as the parent sees it (G12, and later P03). "Made with Gurukool" goes away on Pro (spec 006). */
-export function ReceiptCard({ payment, due, student, batch, tutor, thisYear }: Props) {
+export function ReceiptCard({ payment, due, student, batch, tutor, thisYear, branded = true }: Props & { branded?: boolean }) {
   const { t } = useTranslation();
   const balance = stillDue(due);
   const rows: [string, string][] = [
@@ -68,9 +68,11 @@ export function ReceiptCard({ payment, due, student, batch, tutor, thisYear }: P
           </Text>
         </View>
       ) : null}
-      <Text variant="caption" color="muted" style={styles.center}>
-        {t('fees.receipt.madeWith')}
-      </Text>
+      {branded ? (
+        <Text variant="caption" color="muted" style={styles.center}>
+          {t('fees.receipt.madeWith')}
+        </Text>
+      ) : null}
     </View>
   );
 }

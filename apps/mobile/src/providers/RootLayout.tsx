@@ -18,7 +18,7 @@ import { colors } from '@/theme/tokens';
 void SplashScreen.preventAutoHideAsync();
 
 /** Sheets in the design (G09, G11, G24) open as form sheets over the screen that triggered them. */
-const SHEETS = ['confirm-payment/[dueId]', 'record-payment/[dueId]', 'calendar/new'] as const;
+const SHEETS = ['confirm-payment/[dueId]', 'record-payment/[dueId]', 'calendar/new', 'plan-limit'] as const;
 
 export function RootLayout() {
   const { loaded, error } = useAppFonts();

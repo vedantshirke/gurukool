@@ -49,3 +49,48 @@ export function monthlyReport(input: { dues: Due[]; payments: Payment[]; student
     byMethod: [...methods.entries()].map(([method, count]) => ({ method, count })).sort((a, b) => b.count - a.count),
   };
 }
+
+/** One row of G13's Excel download: one student's fee for the month (spec 006). Amounts in paise. */
+export type ReportRow = {
+  student: string;
+  parent: string;
+  phone: string;
+  batch: string;
+  period: string;
+  fee: number;
+  paid: number;
+  status: Due['status'];
+  paidOn?: string;
+  method?: Payment['method'];
+};
+
+/** Rows for the month, by batch then student name; waived fees included (status says so). */
+export function reportRows(input: { dues: Due[]; payments: Payment[]; students: Student[]; batches: Batch[] }): ReportRow[] {
+  const rows: (ReportRow & { order: string })[] = [];
+  for (const d of input.dues) {
+    const s = input.students.find((x) => x.id === d.studentId);
+    if (!s) continue;
+    const b = input.batches.find((x) => x.id === s.batchId);
+    const last = input.payments.filter((p) => p.dueId === d.id).sort((a, c) => a.receivedOn.localeCompare(c.receivedOn)).at(-1);
+    rows.push({
+      student: s.name,
+      parent: s.parentName,
+      phone: s.parentPhone,
+      batch: b?.name ?? '',
+      period: d.period,
+      fee: d.amount,
+      paid: Math.min(d.amountPaid, d.amount),
+      status: d.status,
+      paidOn: last?.receivedOn,
+      method: last?.method,
+      order: `${b?.name ?? ''}\u0000${s.name}`,
+    });
+  }
+  return rows.sort((a, c) => a.order.localeCompare(c.order)).map(({ order: _order, ...r }) => r);
+}
+
+/** CSV that Excel opens correctly in Marathi and Hindi: UTF-8 BOM, CRLF lines, every field quoted. */
+export function toCsv(header: string[], rows: (string | number)[][]): string {
+  const cell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+  return `\uFEFF${[header, ...rows].map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`;
+}

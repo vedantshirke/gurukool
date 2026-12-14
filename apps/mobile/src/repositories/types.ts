@@ -2,7 +2,8 @@
  * Repository interfaces (CLAUDE.md rule 1). Screens reach these only through useRepositories(); the mock adapter
  * implements them now, a Supabase adapter later — with no screen changes.
  */
-import type { AppNotification, Attendance, Batch, CalendarEvent, Due, Payment, ReminderLog, ReminderSettings, Student, Tutor } from '@gurukool/shared';
+import type {
+  BillingProduct, AppNotification, Attendance, Batch, CalendarEvent, Due, Payment, ReminderLog, ReminderSettings, Student, Tutor } from '@gurukool/shared';
 
 /** Omit that keeps a discriminated union a union (plain Omit collapses it to the shared keys). */
 export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
@@ -111,6 +112,21 @@ export interface SettingsRepository {
   setReminders(s: ReminderSettings): Promise<ReminderSettings>;
 }
 
+/** Pro subscriptions (spec 006 mock; Play Billing via RevenueCat in spec 105). */
+export type PurchaseResult = { status: 'purchased'; tutor: Tutor } | { status: 'cancelled' };
+export interface BillingRepository {
+  products(): Promise<BillingProduct[]>;
+  /** Throws when the purchase fails; `cancelled` when the tutor closed the Play sheet. */
+  purchase(productId: BillingProduct['id']): Promise<PurchaseResult>;
+  restore(): Promise<{ status: 'restored'; tutor: Tutor } | { status: 'none' }>;
+  /** Pro stays until the renewal date, then ends (spec 105: opens Play's subscription page instead). */
+  cancel(): Promise<Tutor>;
+  /** Undoes a cancel before the end date. */
+  resume(): Promise<Tutor>;
+  /** Monthly → yearly from the next renewal. */
+  switchToYearly(): Promise<Tutor>;
+}
+
 export interface Repositories {
   auth: AuthRepository;
   tutor: TutorRepository;
@@ -122,4 +138,5 @@ export interface Repositories {
   attendance: AttendanceRepository;
   calendar: CalendarRepository;
   settings: SettingsRepository;
+  billing: BillingRepository;
 }

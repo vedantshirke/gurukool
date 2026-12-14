@@ -605,7 +605,8 @@
     "help": "Help and support",
     "logout": "Log out",
     "logoutConfirm": "Log out of Gurukool on this phone? Your data stays safe.",
-    "version": "Gurukool {{version}}"
+    "version": "Gurukool {{version}}",
+    "planEnds": "Pro · ends {{date}}"
   },
   "settings": {
     "profile": {
@@ -626,7 +627,6 @@
     "reminders": {
       "title": "Reminders",
       "intro": "Choose what parents are told. Messages always carry your class name.",
-      "freeNote": "On the free plan, Home shows who to remind and you send each message from WhatsApp. With Pro, Gurukool sends these for you at the time below.",
       "fees": "Fee reminders",
       "dueDay": "On the due day",
       "dueDaySub": "{{day}} of every month",
@@ -730,6 +730,119 @@
       "claim": "Ask them to tap \"I've paid\" on the pay page after paying. If they paid another way, record it yourself from the student's page.",
       "whatsapp": "Make sure WhatsApp (or WhatsApp Business) is installed and signed in on this phone, then try again.",
       "data": "Only you can see your students and payments. We never sell data or message parents about anything but your fees and classes."
+    }
+  },
+  "plan": {
+    "paywall": {
+      "overline": "GURUKOOL PRO",
+      "title": "Get paid on time, without lifting a finger",
+      "close": "Close",
+      "choose": "Choose a plan",
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "perMonth": "per month",
+      "yearlyMonthly": "{{amount}} a month",
+      "free2": "2 months free",
+      "note": "Cancel anytime from Google Play. Your data stays if you go back to the free plan.",
+      "startMonthly": "Start Pro · {{price}}/month",
+      "startYearly": "Start Pro · {{price}}/year",
+      "restore": "Restore purchase",
+      "failed": "The purchase didn't go through. You haven't been charged.",
+      "noRestore": "No Pro purchase found on this Google account.",
+      "restored": "Pro restored"
+    },
+    "benefit": {
+      "students": "Unlimited students",
+      "studentsSub": "The free plan stops at {{limit}}",
+      "auto": "Reminders go out on their own",
+      "autoSub": "On the due day and after, on your schedule",
+      "absent": "Absent and holiday messages",
+      "absentSub": "Parents are told without you typing",
+      "brand": "Your class name on receipts",
+      "brandSub": "No Gurukool branding",
+      "report": "Monthly Excel report",
+      "reportSub": "For your accounts or your CA"
+    },
+    "limit": {
+      "title": "You've reached {{limit}} students",
+      "bodyName": "The free plan covers {{limit}} students. {{name}} would be your {{next}}. Upgrade to keep adding students and let reminders go out on their own.",
+      "body": "The free plan covers {{limit}} students. A new student would be your {{next}}. Upgrade to keep adding students and let reminders go out on their own.",
+      "bodyBulk": "You can add {{left}} more on the free plan; you picked {{count}}. Upgrade to add them all and let reminders go out on their own.",
+      "ordinal": "{{n}}th",
+      "from": "From {{price}} a month",
+      "see": "See Pro plans",
+      "notNow": "Not now",
+      "over": "You have {{count}} students on the free plan. They all stay; to add more, go Pro or mark some as left."
+    },
+    "feature": {
+      "title": "Automatic reminders are part of Pro",
+      "body": "On the free plan, Gurukool gets each reminder ready and you send it from your WhatsApp with one tap. With Pro, they go out on schedule while you teach.",
+      "try": "Try Pro · {{price}}/month",
+      "keep": "Keep sending them myself",
+      "proNote": "Pro sends these for you at the time below."
+    },
+    "chip": "PRO",
+    "welcome": {
+      "title": "You're on Pro",
+      "thanks": "Thank you, {{name}}. Here's what changed just now.",
+      "auto": "Automatic reminders are on",
+      "autoSub": "{{which}}, at {{time}}",
+      "dueDay": "Due day",
+      "after5": "5 days after",
+      "after10": "10 days after",
+      "none": "All switched off — turn them on in Reminders",
+      "students": "Unlimited students",
+      "studentsName": "Add {{name}} and anyone else",
+      "studentsSub": "Add as many as you teach",
+      "receipts": "Receipts show {{class}} only",
+      "receiptsSub": "Starting with the next receipt",
+      "review": "Review the reminder schedule",
+      "done": "Done"
+    },
+    "manage": {
+      "title": "Your plan",
+      "monthly": "GURUKOOL PRO · MONTHLY",
+      "yearly": "GURUKOOL PRO · YEARLY",
+      "active": "Active",
+      "ends": "Ends {{date}}",
+      "priceMonthly": "{{price}} a month",
+      "priceYearly": "{{price}} a year",
+      "renews": "Renews on {{date}} through Google Play",
+      "switchPending": "Moves to yearly on {{date}}",
+      "endsLong": "Pro ends on {{date}}. You won't be charged again.",
+      "students": "Students",
+      "noLimit": "No limit",
+      "sent": "Sent for you",
+      "sentSub": "messages this month",
+      "switch": "Switch to yearly",
+      "switchSub": "{{price}} a year · save {{saving}}",
+      "switchConfirm": "Switch to yearly? From {{date}} you'll pay {{price}} a year.",
+      "switchYes": "Switch to yearly",
+      "switched": "You'll move to yearly on {{date}}",
+      "billing": "Payment and invoices",
+      "billingSub": "Managed in Google Play",
+      "cancel": "Cancel Pro",
+      "cancelSub": "You keep Pro until {{date}}",
+      "cancelConfirm": "If you cancel, nothing is deleted. You go back to sending reminders yourself, and you keep all students.",
+      "keep": "Keep Pro",
+      "cancelled": "Pro will end on {{date}}",
+      "resumed": "Pro will renew on {{date}}"
+    },
+    "report": {
+      "download": "Download report (Excel)",
+      "col": {
+        "student": "Student",
+        "parent": "Parent",
+        "phone": "Phone",
+        "batch": "Batch",
+        "month": "Month",
+        "fee": "Fee (₹)",
+        "paid": "Paid (₹)",
+        "status": "Status",
+        "paidOn": "Paid on",
+        "method": "Method"
+      },
+      "failed": "Couldn't create the report. Try again."
     }
   }
 }

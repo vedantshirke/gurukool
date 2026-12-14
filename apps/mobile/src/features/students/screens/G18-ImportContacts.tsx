@@ -12,6 +12,8 @@ import { contacts, type ContactsPermission, type PhoneContact } from '@/services
 import { showToast } from '@/stores/toast';
 import { colors, radius, space, type as typeTokens } from '@/theme/tokens';
 
+import { useAddGuard } from '@/features/monetization/hooks/usePlan';
+
 import { useCreateStudents } from '../hooks/useStudents';
 
 /** One student to create in the names step. */
@@ -258,6 +260,7 @@ function NamesStep({
   const [batchId, setBatchId] = useState(fixedBatch?.id ?? batches[0]?.id ?? '');
   const [errors, setErrors] = useState<Record<string, { child?: string; parent?: string }>>({});
   const create = useCreateStudents();
+  const guard = useAddGuard();
   const batch = batches.find((b) => b.id === batchId);
   const set = (key: string, patch: Partial<Draft>) => setDrafts(drafts.map((d) => (d.key === key ? { ...d, ...patch } : d)));
   const remove = (key: string) => {
@@ -275,7 +278,7 @@ function NamesStep({
     setErrors(next);
     if (Object.keys(next).length || !batch) return;
     const today = clock.todayIST();
-    create.mutate(
+    guard({ count: drafts.length }, () => create.mutate(
       drafts.map((d) => ({
         batchId: batch.id,
         name: d.childName.trim(),
@@ -293,7 +296,7 @@ function NamesStep({
         },
         onError: () => showToast({ message: t('common.errorGeneric'), tone: 'danger' }),
       },
-    );
+    ));
   };
 
   return (

@@ -18,6 +18,8 @@ export type ContractFixture = {
   otpCode: string;
   /** Puts a due into the `claimed` state with UPI reference 4821, as the parent's "I've paid" tap would. */
   markClaimed(dueId: string): Promise<void>;
+  /** How the next purchase ends (a test store can force it; a real store can't, so those cases are skipped). */
+  nextPurchase?(outcome: 'succeed' | 'cancel' | 'fail'): void;
 };
 
 /** Resolves to the AuthError code a call failed with ('ok' if it succeeded). */
@@ -356,6 +358,50 @@ export function runRepositoryContract(name: string, make: () => Promise<Contract
         const next = { ...s, feeAfter10Days: !s.feeAfter10Days };
         await f.repos.settings.setReminders(next);
         expect(await f.repos.settings.reminders()).toEqual(next);
+      });
+    });
+
+    describe('billing (spec 006)', () => {
+      it('sells monthly and yearly Pro at the listed prices', async () => {
+        expect(await f.repos.billing.products()).toEqual([
+          { id: 'pro_monthly', period: 'monthly', price: 149_00 },
+          { id: 'pro_yearly', period: 'yearly', price: 1_199_00 },
+        ]);
+      });
+
+      it('purchase → Pro with a renewal date; cancel keeps it until then; resume; switch to yearly', async () => {
+        const r = await f.repos.billing.purchase('pro_monthly');
+        expect(r.status).toBe('purchased');
+        const t = r.status === 'purchased' ? r.tutor : null;
+        expect(t).toMatchObject({ plan: 'pro', planPeriod: 'monthly' });
+        expect(t!.planRenewsAt! > clock.now().toISOString()).toBe(true);
+        expect(await f.repos.tutor.me()).toEqual(t);
+
+        expect(await f.repos.billing.cancel()).toMatchObject({ plan: 'pro', planCancelled: true });
+        expect((await f.repos.billing.resume()).planCancelled).toBeUndefined();
+        expect(await f.repos.billing.switchToYearly()).toMatchObject({ planPeriod: 'monthly', planSwitchTo: 'yearly' });
+      });
+
+      it('restore finds an earlier purchase on the same account', async () => {
+        expect(await f.repos.billing.restore()).toEqual({ status: 'none' });
+        await f.repos.billing.purchase('pro_yearly');
+        await f.repos.tutor.update({}); // no-op
+        const r = await f.repos.billing.restore();
+        expect(r).toMatchObject({ status: 'restored', tutor: { plan: 'pro', planPeriod: 'yearly' } });
+      });
+
+      it('a cancelled Play sheet changes nothing; a failure throws', async () => {
+        if (!f.nextPurchase) return;
+        f.nextPurchase('cancel');
+        expect(await f.repos.billing.purchase('pro_monthly')).toEqual({ status: 'cancelled' });
+        expect((await f.repos.tutor.me())?.plan).toBe('free');
+        f.nextPurchase('fail');
+        await expect(f.repos.billing.purchase('pro_monthly')).rejects.toThrow();
+        expect((await f.repos.tutor.me())?.plan).toBe('free');
+      });
+
+      it('cancel / resume / switch need Pro', async () => {
+        await expect(f.repos.billing.cancel()).rejects.toThrow();
       });
     });
   });

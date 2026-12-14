@@ -163,6 +163,7 @@ Message templates live in `packages/shared/src/rules/messages.ts`.
 | `profile.logout` | Log out | लॉग आउट | लॉग आउट |
 | `profile.logoutConfirm` | Log out of Gurukool on this phone? Your data stays safe. | या फोनवर Gurukool मधून लॉग आउट करायचे? तुमचा डेटा सुरक्षित राहील. | इस फ़ोन पर Gurukool से लॉग आउट करें? आपका डेटा सुरक्षित रहेगा. |
 | `profile.version` | Gurukool {{version}} | Gurukool {{version}} | Gurukool {{version}} |
+| `profile.planEnds` | Pro · ends {{date}} | Pro · {{date}} ला संपेल | Pro · {{date}} को ख़त्म |
 | `settings.profile.title` | Edit profile | प्रोफाइल बदला | प्रोफ़ाइल बदलें |
 | `settings.profile.name` | Your name | तुमचे नाव | आपका नाम |
 | `settings.profile.className` | Class name | क्लासचे नाव | क्लास का नाम |
@@ -178,7 +179,6 @@ Message templates live in `packages/shared/src/rules/messages.ts`.
 | `settings.profile.saved` | Profile saved | प्रोफाइल सेव्ह झाले | प्रोफ़ाइल सेव हो गई |
 | `settings.reminders.title` | Reminders | आठवणी | रिमाइंडर |
 | `settings.reminders.intro` | Choose what parents are told. Messages always carry your class name. | पालकांना काय कळवायचे ते निवडा. प्रत्येक मेसेजमध्ये तुमच्या क्लासचे नाव असते. | चुनें कि अभिभावकों को क्या बताया जाए. हर मैसेज में आपकी क्लास का नाम होता है. |
-| `settings.reminders.freeNote` | On the free plan, Home shows who to remind and you send each message from WhatsApp. With Pro, Gurukool sends these for you at the time below. | मोफत प्लॅनवर होम स्क्रीनवर कोणाला आठवण करायची ते दिसते आणि तुम्ही प्रत्येक मेसेज WhatsApp वरून पाठवता. Pro मध्ये Gurukool हे खालील वेळी तुमच्यासाठी पाठवते. | फ़्री प्लान पर होम पर दिखता है कि किसे याद दिलाना है और आप हर मैसेज WhatsApp से भेजते हैं. Pro में Gurukool ये नीचे दिए समय पर आपके लिए भेजता है. |
 | `settings.reminders.fees` | Fee reminders | फीच्या आठवणी | फ़ीस रिमाइंडर |
 | `settings.reminders.dueDay` | On the due day | फी भरण्याच्या दिवशी | फ़ीस की तारीख़ पर |
 | `settings.reminders.dueDaySub` | {{day}} of every month | दर महिन्याच्या {{day}} तारखेला | हर महीने की {{day}} तारीख़ |

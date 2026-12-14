@@ -1,3 +1,4 @@
+import type { Plan } from '@gurukool/shared';
 /* G99 — debug menu (dev/QA builds only, AC-000.8). State controls for the mock backend, then a jump list to every
    screen. Copy is hard-coded on purpose: users never see this screen. */
 import { useQueryClient } from '@tanstack/react-query';
@@ -28,7 +29,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function DebugMenuScreen() {
   const queryClient = useQueryClient();
   const ctx = { queryClient };
-  const { today, dayOffset, plan, account } = useDevState();
+  const { today, dayOffset, plan, nextPurchase, account } = useDevState();
 
   return (
     <Screen>
@@ -43,10 +44,26 @@ export function DebugMenuScreen() {
         <Pills
           options={[
             { value: 'free', label: 'Free (15 students)' },
-            { value: 'pro', label: 'Pro' },
+            { value: 'pro', label: 'Pro monthly' },
+            { value: 'proYearly', label: 'Pro yearly' },
           ]}
           selected={[plan]}
-          onChange={([p]) => p && debugActions.setPlan(ctx, p)}
+          onChange={([p]) => p && (p === 'proYearly' ? debugActions.setPlan(ctx, 'pro', 'yearly') : debugActions.setPlan(ctx, p as Plan))}
+        />
+        <Button kind="secondary" label="Expire Pro now (cancelled, end date passed)" onPress={() => debugActions.expirePro(ctx)} />
+        <Button kind="secondary" label="Fill to 15 students" onPress={() => debugActions.fillStudents(ctx, 15)} />
+        <Button kind="secondary" label="Fill to 26 students" onPress={() => debugActions.fillStudents(ctx, 26)} />
+        <Text variant="label" color="ink2">
+          Next purchase
+        </Text>
+        <Pills
+          options={[
+            { value: 'succeed', label: 'Succeeds' },
+            { value: 'cancel', label: 'Tutor cancels' },
+            { value: 'fail', label: 'Fails' },
+          ]}
+          selected={[nextPurchase]}
+          onChange={([v]) => v && debugActions.setNextPurchase(ctx, v as 'succeed' | 'cancel' | 'fail')}
         />
       </Section>
 
