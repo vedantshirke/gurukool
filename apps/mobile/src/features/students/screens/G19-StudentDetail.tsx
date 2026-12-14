@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Avatar, Button, Note, Screen, Skeleton, StatusChip, Text, TopBar } from '@/components/ui';
 import { chipFor } from '@/features/fees/hooks/useFees';
+import { useAddGuard } from '@/features/monetization/hooks/usePlan';
 import { useSendReminder } from '@/features/fees/hooks/useReminders';
 import { reminderMessage } from '@/features/fees/lib/message';
 import { formatDateTime, formatDay, formatPeriod } from '@/lib/dates';
@@ -24,6 +25,7 @@ export function StudentDetailScreen() {
   const d = useStudentDetail(id);
   const send = useSendReminder();
   const update = useUpdateStudent(id);
+  const guard = useAddGuard();
   const [confirmLeft, setConfirmLeft] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const year = d.today.slice(0, 4);
@@ -141,7 +143,7 @@ export function StudentDetailScreen() {
             kind="secondary"
             label={t('students.detail.rejoin')}
             loading={update.isPending}
-            onPress={() => update.mutate({ active: true }, { onSuccess: () => showToast({ message: t('students.detail.rejoined', { name: first }) }) })}
+            onPress={() => guard({ name: student.name }, () => update.mutate({ active: true }, { onSuccess: () => showToast({ message: t('students.detail.rejoined', { name: first }) }) }))}
           />
         </View>
       ) : null}

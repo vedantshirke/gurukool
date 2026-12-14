@@ -5,7 +5,8 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Button, Fab, FeeRow, Pills, Screen, SearchField, Skeleton, Text } from '@/components/ui';
+import { Button, Fab, FeeRow, Note, Pills, Screen, SearchField, Skeleton, Text } from '@/components/ui';
+import { useAddGuard, usePlan } from '@/features/monetization/hooks/usePlan';
 import { colors, radius, space } from '@/theme/tokens';
 
 import { useStudentList, type StudentRow } from '../hooks/useStudents';
@@ -20,8 +21,11 @@ export function StudentsScreen() {
   const [showLeft, setShowLeft] = useState(false);
   const list = useStudentList(query, filter === ALL ? null : filter);
   const batchParam = filter !== ALL ? filter : list.batches.length === 1 ? list.batches[0]!.id : undefined;
-  const add = () => router.push(batchParam ? { pathname: '/student/new', params: { batchId: batchParam } } : '/student/new');
-  const importContacts = () => router.push(batchParam ? { pathname: '/import-contacts', params: { batchId: batchParam } } : '/import-contacts');
+  const plan = usePlan();
+  const guard = useAddGuard();
+  // A full free plan opens G34 here; G17 / G18 check again on save (the count may change in between).
+  const add = () => guard({}, () => router.push(batchParam ? { pathname: '/student/new', params: { batchId: batchParam } } : '/student/new'));
+  const importContacts = () => guard({}, () => router.push(batchParam ? { pathname: '/import-contacts', params: { batchId: batchParam } } : '/import-contacts'));
   const open = (r: StudentRow) => router.push({ pathname: '/student/[id]', params: { id: r.student.id } });
 
   const row = (r: StudentRow) => {
@@ -104,6 +108,7 @@ export function StudentsScreen() {
             onChange={([v]) => v && setFilter(v)}
           />
         ) : null}
+        {plan.overLimit ? <Note tone="warning">{t('plan.limit.over', { count: plan.activeStudents })}</Note> : null}
         {list.isError ? <Text>{t('common.errorGeneric')}</Text> : null}
         {nothing ? (
           <Text variant="body" color="muted">

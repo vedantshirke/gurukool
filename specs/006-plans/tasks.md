@@ -3,7 +3,7 @@
 - [x] T-1 Shared: Tutor plan fields, effectivePlan, canAddStudents, slotsLeft, renewalDate, reportCsv (+tests) — AC-006.1, .6
 - [x] T-2 Billing repository (types, mock, contract), debug actions, `usePlan` / `useAddGuard` — AC-006.1
 - [x] T-3 G33 Paywall + G36 Pro welcome — AC-006.2
-- [ ] T-4 G34 Student limit sheet; guards in G16, G17, G18, G19, G07; G16 over-limit note — AC-006.3, .4
+- [x] T-4 G34 Student limit sheet; guards in G16, G17, G18, G19, G07; G16 over-limit note — AC-006.3, .4
 - [ ] T-5 G35 card on G29; unbranded receipts on Pro; G27 plan line → G37 — AC-006.5
 - [ ] T-6 G13 Excel (CSV) download — AC-006.6
 - [ ] T-7 G37 Your plan: stats, switch to yearly, Play link, cancel / resume — AC-006.7
@@ -17,3 +17,7 @@
   succeeds / tutor cancels / fails. `useAddGuard` passes `left` to G34 for the bulk message.
 - T-3: G27's plan line moved to `usePlan()` here (planned for T-5) because the paywall test lands back on it. G33
   passes `name` through to G36. The `plan-limit` route file exists (sheet) with a placeholder screen until T-4.
+- T-4: guards on G16 (Add, Pick from contacts), G17 save, G18 save all and G19 Rejoin. G07 isn't guarded itself: its
+  options open G17 / G18, which are. The test router has no stack layout, so "Not now keeps the form" is a device
+  check (the native stack keeps G17 mounted under the sheet). The client check can be stale if another device adds
+  students; spec 100 adds the server check.

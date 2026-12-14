@@ -13,6 +13,8 @@ import { clock } from '@/services/clock';
 import { showToast } from '@/stores/toast';
 import { colors, radius, space } from '@/theme/tokens';
 
+import { useAddGuard } from '@/features/monetization/hooks/usePlan';
+
 import { useCreateStudent, useSendWelcome, useUpdateStudent } from '../hooks/useStudents';
 
 type Lang = 'same' | Locale;
@@ -43,6 +45,7 @@ export function StudentForm({ tutor, batches, student, batchId }: Props) {
   const [welcome, setWelcome] = useState(true);
   const [errors, setErrors] = useState<Errors>({});
   const create = useCreateStudent();
+  const guard = useAddGuard();
   const sendWelcome = useSendWelcome();
   const update = useUpdateStudent(student?.id ?? '');
   const saving = create.isPending || update.isPending;
@@ -107,13 +110,13 @@ export function StudentForm({ tutor, batches, student, batchId }: Props) {
       update.mutate(input, { onSuccess: () => done(t('students.form.updated')), onError: () => setErrors({ form: t('common.errorGeneric') }) });
       return;
     }
-    create.mutate(input, {
+    guard({ name: input.name }, () => create.mutate(input, {
       onSuccess: (s) => {
         done(t('students.form.saved', { name: s.name }));
         if (welcome) sendWelcome.mutate({ student: s, tutor }, { onError: () => showToast({ message: t('fees.reminders.whatsappMissing'), tone: 'danger' }) });
       },
       onError: () => setErrors({ form: t('common.errorGeneric') }),
-    });
+    }));
   };
 
   return (
