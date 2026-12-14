@@ -6,7 +6,7 @@
 - [x] T-4 G34 Student limit sheet; guards in G16, G17, G18, G19, G07; G16 over-limit note — AC-006.3, .4
 - [x] T-5 G35 card on G29; unbranded receipts on Pro; G27 plan line → G37 — AC-006.5
 - [x] T-6 G13 Excel (CSV) download — AC-006.6
-- [ ] T-7 G37 Your plan: stats, switch to yearly, Play link, cancel / resume — AC-006.7
+- [x] T-7 G37 Your plan: stats, switch to yearly, Play link, cancel / resume — AC-006.7
 - [ ] T-8 Web pass at 360×800 (en/mr) and device check in Expo Go — AC-006.8
 
 ## Notes
@@ -26,3 +26,6 @@
 - T-6: `services/reportFile.ts` (expo-file-system `File` + expo-sharing, imported lazily; both in Expo Go; README
   notes the `expo-sharing` config plugin). The status column uses the due's state words ("Due", not "Overdue").
   File name: `Gurukool-<class name>-<YYYY-MM>.csv`.
+- T-7: "Sent for you" shows 0 until spec 104 sends messages. The mock cancels directly; spec 105 must open Play's
+  subscription page instead (apps can't cancel a Play subscription). "Payment and invoices" opens Play's
+  subscriptions page for `app.gurukool.com`.

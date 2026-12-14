@@ -32,6 +32,7 @@ import { AttendanceScreen } from '@/features/attendance/screens/G22-Attendance';
 import { PaywallScreen } from '@/features/monetization/screens/G33-Paywall';
 import { PlanLimitScreen } from '@/features/monetization/screens/G34-PlanLimit';
 import { ProWelcomeScreen } from '@/features/monetization/screens/G36-ProWelcome';
+import { ManagePlanScreen } from '@/features/monetization/screens/G37-ManagePlan';
 import { ProfileScreen } from '@/features/profile/screens/G27-Profile';
 import { EditProfileScreen } from '@/features/profile/screens/G28-EditProfile';
 import { ReminderSettingsScreen } from '@/features/profile/screens/G29-ReminderSettings';
@@ -74,7 +75,7 @@ export const ROUTES: Record<string, ComponentType> = {
   'settings/help': HelpScreen,
   paywall: PaywallScreen,
   'pro-welcome': ProWelcomeScreen,
-  'manage-plan': Stub('manage-plan'),
+  'manage-plan': ManagePlanScreen,
   'plan-limit': PlanLimitScreen,
   'calendar/new': AddCalendarItemScreen,
   'class-change': ClassChangeScreen,
