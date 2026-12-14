@@ -35,7 +35,7 @@ Screen IDs match the design canvas ("Gurukool — Complete App Design") and Figm
 
 | # | Spec | Replaces mock | Depends on |
 |---|---|---|---|
-| 100 | Supabase foundation — schema + RLS (one org per tutor), phone OTP auth, seed | auth, tutor, batches, students | 006 |
+| 100 | [Supabase foundation](100-supabase/spec.md) — schema + RLS (one tutor per class), phone sign-in (test numbers; MSG91 later), seed, hybrid adapters, CI | auth, tutor, settings, batches, students | 006 |
 | 101 | Fees backend — monthly dues job (pg_cron), claims, payments, receipts PDF | fees | 100 |
 | 102 | Parent web pages (`apps/pay`, P01–P03) on pay.anveshlabs.com | — | 101 |
 | 103 | Attendance and calendar backend | attendance, calendar | 100 |
