@@ -4,6 +4,7 @@ import { addDays, classOn, defaultMarks, dueFor, hasClass, nextClasses, renewalD
 import type { QueryClient } from '@tanstack/react-query';
 
 import { mockStore, simulateParentClaim, type MockStore } from '@/repositories/mock';
+import type { Repositories } from '@/repositories/types';
 import { clock } from '@/services/clock';
 import { useDevState } from '@/stores/devState';
 
@@ -52,6 +53,35 @@ export const debugActions = {
     if (!st.tutor || st.tutor.plan !== 'pro') return;
     st.tutor = { ...st.tutor, planCancelled: true, planRenewsAt: new Date(clock.now().getTime() - 60_000).toISOString() };
     st.billing.owned = null;
+    refresh(ctx);
+  },
+
+  /**
+   * Supabase mode (spec 100): the same made-up students, created on the server through the repository (the hybrid
+   * mirror then puts them in the mock store for fees).
+   */
+  async fillStudentsOnServer(ctx: DebugContext, repos: Repositories, n: number) {
+    const [batch] = await repos.batches.list();
+    if (!batch) return;
+    const all = await repos.students.list();
+    for (let i = all.filter((x) => x.active).length; i < n; i++) {
+      await repos.students.create({
+        batchId: batch.id,
+        name: `Test Student ${i + 1}`,
+        parentName: `Test Parent ${i + 1}`,
+        parentPhone: `+9198700${String(10000 + i).slice(-5)}`,
+        monthlyFee: batch.monthlyFee,
+        dueDay: batch.dueDay,
+        joinedOn: clock.todayIST(),
+      });
+    }
+    refresh(ctx);
+  },
+
+  /** Supabase mode: signs out and clears this phone (the account stays on the server). */
+  async signOutAndClear(ctx: DebugContext, repos: Repositories) {
+    await repos.auth.signOut();
+    void ctx.queryClient.resetQueries();
     refresh(ctx);
   },
 
