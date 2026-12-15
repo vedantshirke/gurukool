@@ -33,3 +33,16 @@ describe('AC-100.5 delete_my_account()', () => {
     });
   });
 });
+
+describe('trigger functions are not callable', () => {
+  it('anon and signed-in users cannot execute them', async () => {
+    const r = await db.query<{ fn: string; anon: boolean; authed: boolean }>(`
+      select p.proname as fn, has_function_privilege('anon', p.oid, 'execute') as anon,
+             has_function_privilege('authenticated', p.oid, 'execute') as authed
+      from pg_proc p where p.proname in ('tutors_before_insert', 'set_updated_at') order by 1`);
+    expect(r.rows).toEqual([
+      { fn: 'set_updated_at', anon: false, authed: false },
+      { fn: 'tutors_before_insert', anon: false, authed: false },
+    ]);
+  });
+});
