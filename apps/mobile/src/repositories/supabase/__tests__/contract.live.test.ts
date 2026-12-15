@@ -32,6 +32,13 @@ if (!url || !key) {
 } else {
   jest.setTimeout(30_000);
 
+  describe('Supabase live — stack reachable', () => {
+    it('a test number can request a code (raw supabase-js call)', async () => {
+      const res = await newClient().auth.signInWithOtp({ phone: SUNITA });
+      expect({ error: res.error && { name: res.error.name, status: res.error.status, code: res.error.code, message: res.error.message } }).toEqual({ error: null });
+    });
+  });
+
   runRepositoryContract('supabase (hybrid, live)', async () => {
     const { repos, store } = await signedIn(SUNITA);
     return {
