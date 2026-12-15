@@ -23,9 +23,11 @@ Same shape as Sarav's spec 100, which is proven: database first, then adapters.
 - `config.toml` — `supabase init`, edited: `project_id = "gurukool"`, `[auth.sms] enable_signup = true`,
   `max_frequency = "30s"`, placeholder `[auth.sms.twilio]`, `[auth.sms.test_otp]` (two numbers), email sign-in off,
   `[auth.hook.send_sms]` present but disabled (T-16).
-- `migrations/20261214000100_tutors.sql` — `tutors`, `current_tutor_id()`, insert trigger, column grants, RLS.
-- `migrations/20261214000200_batches_students.sql` — `batches`, `students`, composite FK, indexes, RLS.
-- `migrations/20261214000300_account.sql` — `set_updated_at()` triggers, `delete_my_account()`.
+- `migrations/20261215000100_tutors.sql` — `set_updated_at()`, `tutors`, `current_tutor_id()`, insert trigger,
+  column grants, RLS.
+- `migrations/20261215000200_batches_students.sql` — `batches`, `students`, composite FK, indexes, RLS.
+- `migrations/20261215000300_account.sql` — `delete_my_account()`.
+- `migrations/20261215000400_lock_trigger_functions.sql` — trigger functions not callable over the API.
 - `seed.sql` (generated), `scripts/gen-seed.ts`.
 - `package.json` (`@gurukool/db`, CommonJS so `tsx` loads `@gurukool/shared`; scripts `test`, `seed:gen`),
   `vitest.config.mts`, `tsconfig.json`.
@@ -46,10 +48,10 @@ Same shape as Sarav's spec 100, which is proven: database first, then adapters.
 - `repositories/supabase/client.ts` — `createClient(url, publishableKey, { auth: { storage, autoRefreshToken: true,
   persistSession: true, detectSessionInUrl: false } })`; `AppState` → `startAutoRefresh` / `stopAutoRefresh`.
 - `repositories/supabase/auth.ts` — table above; attempt counter; `AuthError` mapping.
-- `repositories/supabase/tutor.ts` — `me` (null without a row), `create` (insert without phone/plan), `update`
-  (only editable columns; plan fields in the patch are rejected).
-- `repositories/supabase/settings.ts` — read/write `tutors.reminder_settings`.
-- `repositories/supabase/batches.ts`, `students.ts` — list (ordered by `created_at`), get, create, update.
+- `repositories/supabase/account.ts` — tutor (`me` null without a row; `create` without phone/plan; `update` only
+  editable columns, plan fields rejected) and settings (`tutors.reminder_settings`).
+- `repositories/supabase/classes.ts` — batches and students: list (ordered by `created_at`, `id`), get, create, update.
+- `repositories/supabase/result.ts` — result helpers (apart from `client.ts` so unit tests don't load expo-sqlite).
 - `repositories/supabase/hybrid.ts` — `createHybridRepositories(real, mockStore)`: mirror after reads/writes,
   `ready` promise awaited by mock-backed methods, plan overlay from mock billing, mock store reset on sign-out.
 - `repositories/supabase/index.ts` — `createSupabaseRepositories()`.

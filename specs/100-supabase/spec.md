@@ -51,12 +51,12 @@ whose `user_id = auth.uid()` (null when signed out or before G04). Helpers later
 | Table | Columns | Policies |
 |---|---|---|
 | `tutors` | `id uuid pk default gen_random_uuid()`, `user_id uuid not null unique → auth.users on delete cascade`, `name text` (1–80), `class_name text` (1–80), `town text` (≤ 60), `phone text not null` (`^\+91\d{10}$`), `upi_vpa text` (VPA pattern), `locale text` (`en`/`mr`/`hi`), `message_locale text` (same, nullable), `receipt_address text` (≤ 120), `templates jsonb not null default '{}'`, `teaches text[]` (⊆ school, competitive, arts, languages, other), `reminder_settings jsonb not null` (defaults = `DEFAULT_REMINDER_SETTINGS`), `plan text not null default 'free'` (`free`/`pro`), `plan_renews_at timestamptz`, `plan_period text` (`monthly`/`yearly`), `plan_cancelled boolean not null default false`, `plan_switch_to text` (`yearly`), `onboarded_at timestamptz`, `created_at`, `updated_at` | select / insert / update own row (`user_id = auth.uid()`); no delete. **Column grants:** `authenticated` may insert and update every column except `id`, `user_id`, `phone`, `plan*`, `created_at`, `updated_at`. |
-| `batches` | `id uuid pk`, `tutor_id uuid not null → tutors on delete cascade`, `name text` (1–60), `subject text` (≤ 60), `days text[]` (1–7 items ⊆ mon…sun), `starts_at text` / `ends_at text` (`HH:MM`), `monthly_fee bigint` (paise, ≥ 0), `due_day smallint` (1–28), `active boolean default true`, `created_at`, `updated_at`; `unique (tutor_id, id)` | all commands where `tutor_id = current_tutor_id()` |
-| `students` | `id uuid pk`, `tutor_id uuid not null → tutors on delete cascade`, `batch_id uuid not null`, **`foreign key (tutor_id, batch_id) → batches (tutor_id, id)`**, `name text` (1–80), `class_name text` (≤ 40), `roll_no int` (> 0), `parent_name text` (1–80), `parent_phone text` (`^\+91\d{10}$`), `parent_locale text`, `monthly_fee bigint` (≥ 0), `due_day smallint` (1–28), `joined_on date`, `active boolean default true`, `created_at`, `updated_at` | all commands where `tutor_id = current_tutor_id()` |
+| `batches` | `id uuid pk`, `tutor_id uuid not null → tutors on delete cascade`, `name text` (1–60), `subject text` (≤ 60), `days text[]` (1–7 items ⊆ mon…sun), `starts_at text` / `ends_at text` (`HH:MM`), `monthly_fee bigint` (paise, ≥ 0), `due_day smallint` (1–28), `active boolean default true`, `created_at`, `updated_at`; `unique (tutor_id, id)` | select / insert / update where `tutor_id = current_tutor_id()`; no delete |
+| `students` | `id uuid pk`, `tutor_id uuid not null → tutors on delete cascade`, `batch_id uuid not null`, **`foreign key (tutor_id, batch_id) → batches (tutor_id, id)`**, `name text` (1–80), `class_name text` (≤ 40), `roll_no int` (> 0), `parent_name text` (1–80), `parent_phone text` (`^\+91\d{10}$`), `parent_locale text`, `monthly_fee bigint` (≥ 0), `due_day smallint` (1–28), `joined_on date`, `active boolean default true`, `created_at`, `updated_at` | select / insert / update where `tutor_id = current_tutor_id()`; no delete |
 
 Triggers and functions:
 - `tutors_before_insert` sets `user_id = auth.uid()` and `phone = '+' || auth.users.phone`, whatever the client sent.
-- `set_updated_at()` on all three tables.
+- `set_updated_at()` on all three tables. Trigger functions are not executable by `anon` or `authenticated`.
 - `delete_my_account()` — `security definer`; deletes the caller's `auth.users` row, which cascades to the tutor,
   batches and students. Executable by `authenticated` only.
 - Indexes: `batches (tutor_id)`, `students (tutor_id)`, `students (batch_id)`.
@@ -82,8 +82,10 @@ Batches are never deleted (`active = false`), matching the app.
     is set to the planned closed-test date and moved as needed; they must be removed before launch (107 checklist).
 - The session is stored on the phone and refreshed while the app is in the foreground (supabase-js auth storage on the
   storage named in `plan.md`; web uses `localStorage`).
-- Requests and verifies are limited by Supabase's own rate limits (hosted defaults); the app's 30-second resend timer
-  stays as it is.
+- Requests and verifies are limited by Supabase's own rate limits (hosted: dashboard defaults); the app's 30-second
+  resend timer stays as it is. The local stack raises them (`max_frequency = 1s`, high per-hour limits) because the
+  live contract tests sign in dozens of times; it also has the contract suite's numbers `919890100001` and
+  `919890100002`.
 
 ## Repository changes
 - `repositories/supabase/` (new): `client.ts`, `auth.ts`, `tutor.ts`, `settings.ts`, `batches.ts`, `students.ts`,
