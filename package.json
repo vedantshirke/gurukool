@@ -3,13 +3,23 @@
   "private": true,
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "supabase"
   ],
   "scripts": {
     "mobile": "npm run start -w @gurukool/mobile --",
     "mobile:go": "npm run start:go -w @gurukool/mobile --",
     "mobile:android": "npm run run:android -w @gurukool/mobile --",
     "mobile:ios": "npm run run:ios -w @gurukool/mobile --",
+    "mobile:local": "npm run start:local -w @gurukool/mobile --",
+    "mobile:cloud": "npm run start:cloud -w @gurukool/mobile --",
+    "db:start": "npx -y supabase@3.2.0 start",
+    "db:stop": "npx -y supabase@3.2.0 stop",
+    "db:reset": "npx -y supabase@3.2.0 db reset",
+    "db:test": "npm run test -w @gurukool/db",
+    "db:seed:gen": "npm run seed:gen -w @gurukool/db",
+    "db:link": "npx -y supabase@3.2.0 link --project-ref sjlnkscwdeoqyusnehtx",
+    "db:push": "npx -y supabase@3.2.0 db push",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",

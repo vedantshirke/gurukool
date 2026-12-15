@@ -1,0 +1,21 @@
+{
+  "name": "@gurukool/db",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "seed:gen": "tsx scripts/gen-seed.ts"
+  },
+  "dependencies": {
+    "@gurukool/shared": "*",
+    "zod": "^4.6.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.16",
+    "@types/node": "^22.13.0",
+    "tsx": "^4.20.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.0"
+  }
+}
