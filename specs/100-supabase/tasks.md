@@ -22,20 +22,20 @@
 
 | AC | How | Result |
 |---|---|---|
-| 100.1 | `seed.test.ts` (staleness, rows → contracts equal the mock seed); CI regenerates and diffs || ✅ `seed.test.ts` (PGlite) + CI regenerates the seed and diffs it |
-| 100.2 | `rls.test.ts` (two tutors, cross-tutor batch, anon) || ✅ `rls.test.ts` (PGlite) + live: another tutor's student is invisible and can't be updated |
-| 100.3 | `rls.test.ts` (grants, insert trigger) || ✅ `rls.test.ts` (grants, insert trigger) |
-| 100.4 | `schema.test.ts` || ✅ `schema.test.ts` |
-| 100.5 | `account.test.ts` || ✅ `account.test.ts` |
-| 100.6 | live test (both numbers) + device check || ✅ live (CI): Sunita's number → designed account; new number onboards on the server · device check open |
-| 100.7 | adapter unit test (error mapping) + device check || ✅ `auth.test.ts` (error mapping) + live contract lock test · device check open |
-| 100.8 | live test (session restore, sign out) + device check || ✅ live: sign out, sign in with a new client → account restored · device check open |
-| 100.9 | live test (tutor and settings round trip) + device check || ✅ live: receipt address, templates, reminder settings survive sign-out · device check open |
-| 100.10 | hybrid unit test (`ready`, mirror, plan overlay) + device check || ✅ `hybrid.test.ts` (ready gate, mirror, new student's due, plan overlay) + live dues · device check open |
-| 100.11 | `contract.live.test.ts` in CI || ✅ `contract.live.test.ts` in CI: 39/39 on 15 Dec 2026 (PR #13) |
-| 100.12 | `.github/workflows/ci.yml`, both jobs green || ✅ `.github/workflows/ci.yml`, both jobs green on PR #13 |
-| 100.13 | `npm run check` unchanged; web walkthrough in mock mode || ✅ `npm run check` (211 Jest, 107 shared, 23 db); mock mode untouched — web walkthrough open |
-| 100.14 | grep for `sb_secret` / `service_role` in the repo || ✅ repo scan: only the publishable key (`.env.cloud.example`, docs); no `sb_secret_` / service-role key |
+| 100.1 | `seed.test.ts` (staleness, rows → contracts equal the mock seed); CI regenerates and diffs | ✅ `seed.test.ts` (PGlite) + CI regenerates the seed and diffs it |
+| 100.2 | `rls.test.ts` (two tutors, cross-tutor batch, anon) | ✅ `rls.test.ts` (PGlite) + live: another tutor's student is invisible and can't be updated |
+| 100.3 | `rls.test.ts` (grants, insert trigger) | ✅ `rls.test.ts` (grants, insert trigger) |
+| 100.4 | `schema.test.ts` | ✅ `schema.test.ts` |
+| 100.5 | `account.test.ts` | ✅ `account.test.ts` |
+| 100.6 | live test (both numbers) + device check | ✅ live (CI): Sunita's number → designed account; new number onboards on the server · device check open |
+| 100.7 | adapter unit test (error mapping) + device check | ✅ `auth.test.ts` (error mapping) + live contract lock test · device check open |
+| 100.8 | live test (session restore, sign out) + device check | ✅ live: sign out, sign in with a new client → account restored · device check open |
+| 100.9 | live test (tutor and settings round trip) + device check | ✅ live: receipt address, templates, reminder settings survive sign-out · device check open |
+| 100.10 | hybrid unit test (`ready`, mirror, plan overlay) + device check | ✅ `hybrid.test.ts` (ready gate, mirror, new student's due, plan overlay) + live dues · device check open |
+| 100.11 | `contract.live.test.ts` in CI | ✅ `contract.live.test.ts` in CI: 39/39 on 15 Dec 2026 (PR #13) |
+| 100.12 | `.github/workflows/ci.yml`, both jobs green | ✅ `.github/workflows/ci.yml`, both jobs green on PR #13 |
+| 100.13 | `npm run check` unchanged; web walkthrough in mock mode | ✅ `npm run check` (211 Jest, 107 shared, 23 db); mock mode untouched — web walkthrough open |
+| 100.14 | grep for `sb_secret` / `service_role` in the repo | ✅ repo scan: only the publishable key (`.env.cloud.example`, docs); no `sb_secret_` / service-role key |
 
 ## Notes
 
