@@ -40,7 +40,9 @@ export function createSupabaseTutor(client: SupabaseClient): TutorRepository & {
     async update(patch) {
       const current = rowToTutor(await signedIn());
       Tutor.parse({ ...current, ...patch });
-      const updated = one(await client.from('tutors').update(tutorPatchToRow(patch)).eq('id', current.id).select(TUTOR_COLUMNS).single<TutorRow>(),
+      const changes = tutorPatchToRow(patch);
+      if (Object.keys(changes).length === 0) return current; // nothing to send (PostgREST would return no row)
+      const updated = one(await client.from('tutors').update(changes).eq('id', current.id).select(TUTOR_COLUMNS).single<TutorRow>(),
         'update tutor',
       );
       return rowToTutor(updated);

@@ -17,9 +17,9 @@ const CODE = '123456';
 /** The local stack allows one code request per number per second (config.toml `max_frequency`); space them out. */
 const lastRequest = new Map<string, number>();
 async function throttled(phone: string) {
-  const wait = (lastRequest.get(phone) ?? 0) + 1_100 - Date.now();
+  const wait = (lastRequest.get(phone) ?? 0) + 1_100 - performance.now();
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-  lastRequest.set(phone, Date.now());
+  lastRequest.set(phone, performance.now());
 }
 
 function withThrottle<T extends { auth: { requestOtp(phone: string): Promise<{ resendAfterSec: number }> } }>(repos: T): T {

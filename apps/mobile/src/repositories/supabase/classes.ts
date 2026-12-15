@@ -21,7 +21,9 @@ export function createSupabaseBatches(client: SupabaseClient): BatchRepository &
       return rowToBatch(one(await client.from('batches').insert(batchToRow(valid)).select('*').single<BatchRow>(), 'create batch'));
     },
     async update(id, patch) {
-      Batch.parse({ ...(await find(id)), ...patch, id });
+      const current = await find(id);
+      Batch.parse({ ...current, ...patch, id });
+      if (Object.keys(batchToRow(patch)).length === 0) return current;
       return rowToBatch(one(await client.from('batches').update(batchToRow(patch)).eq('id', id).select('*').single<BatchRow>(), 'update batch'));
     },
   };
@@ -49,6 +51,7 @@ export function createSupabaseStudents(client: SupabaseClient): StudentRepositor
       const current = await get(id);
       if (!current) throw new Error(`No student ${id}`);
       Student.parse({ ...current, ...patch, id });
+      if (Object.keys(studentToRow(patch)).length === 0) return current;
       return rowToStudent(one(await client.from('students').update(studentToRow(patch)).eq('id', id).select('*').single<StudentRow>(), 'update student'));
     },
   };
