@@ -4,10 +4,12 @@
  * debug menu (G99) touch this file — screens go through useRepositories().
  */
 import {
-  Batch,
   DEFAULT_REMINDER_SETTINGS,
-  Student,
-  Tutor,
+  DESIGNED_PHONE,
+  designedSeed,
+  type Batch,
+  type Student,
+  type Tutor,
   type AppNotification,
   type Attendance,
   type CalendarEvent,
@@ -38,54 +40,19 @@ export type MockState = {
   seq: number;
 };
 
-const TUTOR = {
-  id: 't1',
-  name: 'Sunita Kulkarni',
-  className: "Sunita's Classes",
-  town: 'Baramati',
-  phone: '+919822041410',
-  upiVpa: 'sunita.k@okaxis',
-  locale: 'en',
-  plan: 'free',
-  teaches: ['school'],
-  onboardedAt: '2026-06-01T10:00:00+05:30',
-} as const;
-
 /** Sunita's number signs into the designed seed; any other number gets a new, empty account. */
-export const SEED_PHONE = TUTOR.phone;
+export const SEED_PHONE = DESIGNED_PHONE;
 /** The mock SMS code. Shown on G03 in mock builds. */
 export const MOCK_OTP_CODE = '123456';
 export const OTP_RESEND_AFTER_SEC = 30;
 export const OTP_MAX_ATTEMPTS = 5;
-
-const BATCHES = [
-  { id: 'b1', name: 'Evening Maths', days: ['mon', 'tue', 'wed', 'thu', 'fri'], startsAt: '17:00', endsAt: '18:30', monthlyFee: 1200_00, dueDay: 5, active: true },
-  { id: 'b2', name: 'Morning Science', days: ['mon', 'wed', 'fri'], startsAt: '07:00', endsAt: '08:30', monthlyFee: 1500_00, dueDay: 5, active: true },
-  { id: 'b3', name: 'English', days: ['sat', 'sun'], startsAt: '10:00', endsAt: '11:30', monthlyFee: 650_00, dueDay: 5, active: true },
-];
-
-const S = (id: string, batchId: string, name: string, parentName: string, phone: string, fee: number, roll: number) => ({
-  id, batchId, name, parentName, parentPhone: phone, monthlyFee: fee, dueDay: 5, joinedOn: '2026-06-01', rollNo: roll, active: true,
-});
-
-const STUDENTS = [
-  S('s1', 'b1', 'Riya Patil', 'Mrs. Patil', '+919850012345', 1200_00, 12),
-  S('s2', 'b1', 'Om Pawar', 'Mrs. Anita Pawar', '+919850011273', 1000_00, 7),
-  S('s3', 'b1', 'Tanvi Shinde', 'Mrs. Deepa Shinde', '+919011048291', 1200_00, 15),
-  S('s4', 'b1', 'Sanika More', 'Mr. Sunil More', '+919922061034', 1200_00, 14),
-  S('s5', 'b1', 'Arjun Kale', 'Mr. Kale', '+919850044556', 1000_00, 3),
-  S('s6', 'b2', 'Aarav Deshmukh', 'Mrs. Kavita Deshmukh', '+919822041411', 1500_00, 1),
-  S('s7', 'b3', 'Meera Jadhav', 'Mr. Prakash Jadhav', '+919730055812', 1200_00, 2),
-];
 
 /** The designed account, signed in: 3 batches, 7 students, no dues yet (they are created on demand per month). */
 export function seedState(): MockState {
   return {
     session: { phone: SEED_PHONE },
     otp: null,
-    tutor: Tutor.parse(TUTOR),
-    batches: BATCHES.map((b) => Batch.parse(b)),
-    students: STUDENTS.map((s) => Student.parse(s)),
+    ...designedSeed(),
     dues: new Map(),
     payments: [],
     reminderLogs: [],
