@@ -14,11 +14,28 @@ const key = process.env.SUPABASE_TEST_PUBLISHABLE_KEY;
 const SUNITA = '+919822041410';
 const CODE = '123456';
 
+/** The local stack allows one code request per number per second (config.toml `max_frequency`); space them out. */
+const lastRequest = new Map<string, number>();
+async function throttled(phone: string) {
+  const wait = (lastRequest.get(phone) ?? 0) + 1_100 - Date.now();
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  lastRequest.set(phone, Date.now());
+}
+
+function withThrottle<T extends { auth: { requestOtp(phone: string): Promise<{ resendAfterSec: number }> } }>(repos: T): T {
+  const request = repos.auth.requestOtp;
+  repos.auth.requestOtp = async (phone) => {
+    await throttled(phone);
+    return request(phone);
+  };
+  return repos;
+}
+
 const newClient = () => createClient(url!, key!, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
 
 async function signedIn(phone: string) {
   const store = createMockStore(freshState());
-  const repos = createSupabaseRepositories(newClient(), store);
+  const repos = withThrottle(createSupabaseRepositories(newClient(), store));
   await repos.ready();
   await repos.auth.requestOtp(phone);
   await repos.auth.verifyOtp(phone, CODE);
@@ -34,6 +51,7 @@ if (!url || !key) {
 
   describe('Supabase live — stack reachable', () => {
     it('a test number can request a code (raw supabase-js call)', async () => {
+      await throttled(SUNITA);
       const res = await newClient().auth.signInWithOtp({ phone: SUNITA });
       expect({ error: res.error && { name: res.error.name, status: res.error.status, code: res.error.code, message: res.error.message } }).toEqual({ error: null });
     });
