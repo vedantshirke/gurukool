@@ -16,6 +16,7 @@ export {
   freshState,
   MOCK_OTP_CODE,
   mockStore,
+  newAccountState,
   SEED_PHONE,
   seedState,
   simulateParentClaim,
