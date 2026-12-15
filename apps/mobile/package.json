@@ -6,12 +6,15 @@
   "scripts": {
     "start": "expo start",
     "start:go": "expo start --go",
+    "start:local": "node scripts/with-env.js local expo start",
+    "start:cloud": "node scripts/with-env.js cloud expo start",
     "run:android": "expo run:android",
     "run:ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "jest --passWithNoTests",
+    "test:live": "jest -c jest.live.config.js --runInBand",
     "build:dev:android": "eas build --profile development --platform android",
     "build:dev:ios": "eas build --profile development --platform ios",
     "doctor": "expo-doctor"
@@ -75,6 +78,10 @@
     },
     "setupFiles": [
       "<rootDir>/jest.setup.ts"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "\\.live\\.test\\.ts$"
     ]
   }
 }

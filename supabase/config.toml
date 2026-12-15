@@ -200,18 +200,19 @@ password_requirements = ""
 # rp_origins = ["http://127.0.0.1:3000"]
 
 [auth.rate_limit]
+# Raised for the local stack only (live tests sign in dozens of times). Hosted limits are set in the dashboard.
 # Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
 email_sent = 2
 # Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
-sms_sent = 30
+sms_sent = 1000
 # Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
 anonymous_users = 30
 # Number of sessions that can be refreshed in a 5 minute interval per IP address.
-token_refresh = 150
+token_refresh = 1000
 # Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
-sign_in_sign_ups = 30
+sign_in_sign_ups = 1000
 # Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
-token_verifications = 30
+token_verifications = 1000
 # Number of Web3 logins that can be made in a 5 minute interval per IP address.
 web3 = 30
 
@@ -274,8 +275,9 @@ enable_confirmations = false
 # Template for sending OTP to users
 template = "{{ .Code }} is your Gurukool code."
 # Controls the minimum amount of time that must pass before sending another sms otp.
-# Matches the app's 30-second resend timer (G03).
-max_frequency = "30s"
+# Local stack only: the live contract tests sign in many times in a row. The app's own 30-second resend timer (G03)
+# is what tutors see; the hosted project keeps Supabase's limits (dashboard → Authentication → Rate Limits).
+max_frequency = "1s"
 
 # Use pre-defined map of phone number to OTP for testing.
 # Keys are the phone number with country code and without the + prefix.
@@ -283,6 +285,9 @@ max_frequency = "30s"
 [auth.sms.test_otp]
 919822041410 = "123456"
 919000000001 = "123456"
+# Used by the repository contract suite (apps/mobile/src/repositories/testing/contract.ts).
+919890100001 = "123456"
+919890100002 = "123456"
 
 # Configure logged in session timeouts.
 # [auth.sessions]
