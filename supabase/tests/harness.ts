@@ -37,8 +37,11 @@ create table auth.identities (
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;
+create function auth.role() returns text language sql stable as $$
+  select nullif(current_setting('request.jwt.claim.role', true), '')
+$$;
 grant usage on schema public, auth to anon, authenticated, service_role;
-grant execute on function auth.uid() to anon, authenticated, service_role;
+grant execute on function auth.uid(), auth.role() to anon, authenticated, service_role;
 -- Like Supabase: every new table, function and sequence in public is granted to anon, authenticated and
 -- service_role. RLS policies and explicit revokes are what actually limit users — test against that.
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
@@ -90,6 +93,24 @@ export async function asAnon<T>(db: Db, fn: (tx: Tx) => Promise<T>): Promise<T> 
   return run(db, 'anon', null, fn, false);
 }
 
+/** Runs `fn` as the service role (Edge Functions, cron), committed unless `commit: false`. */
+export async function asService<T>(db: Db, fn: (tx: Tx) => Promise<T>, { commit = true } = {}): Promise<T> {
+  return run(db, 'service_role', null, fn, commit);
+}
+
+/** A batch and an active student for a tutor (committed). */
+export async function newStudent(db: Db, userId: string, opts: { fee?: number; dueDay?: number; joinedOn?: string; active?: boolean } = {}): Promise<{ batchId: string; studentId: string }> {
+  return as(db, userId, async (tx) => {
+    const existing = await tx.query<{ id: string }>('select id from batches limit 1');
+    const batchId = existing.rows[0]?.id ?? (await tx.query<{ id: string }>(`insert into batches (name, days, starts_at, ends_at, monthly_fee, due_day) values ('M', array['mon'], '17:00', '18:00', 120000, 5) returning id`)).rows[0]!.id;
+    const studentId = (await tx.query<{ id: string }>(
+      `insert into students (batch_id, name, parent_name, parent_phone, monthly_fee, due_day, joined_on, active) values ($1, 'R', 'P', '+919850012345', $2, $3, $4, $5) returning id`,
+      [batchId, opts.fee ?? 120000, opts.dueDay ?? 5, opts.joinedOn ?? '2026-09-01', opts.active ?? true],
+    )).rows[0]!.id;
+    return { batchId, studentId };
+  }, { commit: true });
+}
+
 class Rollback extends Error {}
 
 /** Each query runs in its own savepoint, so an expected failure doesn't abort the rest of the test's transaction. */
@@ -115,7 +136,7 @@ async function run<T>(db: Db, role: string, userId: string | null, fn: (tx: Tx) 
   try {
     await db.transaction(async (tx) => {
       await tx.exec(`set local role ${role}`);
-      await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [userId ?? '']);
+      await tx.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claim.role', $2, true)`, [userId ?? '', role]);
       out = await fn(withSavepoints(tx));
       if (!commit) throw new Rollback();
     });

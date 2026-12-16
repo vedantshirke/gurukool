@@ -60,5 +60,10 @@ export function buildSeedSql(): string {
     ...students.map(({ id, batchId, ...s }) =>
       insert('public.students', { id: SEED_IDS[id], tutor_id: SEED_IDS[tutor.id], ...studentToRow({ ...s, batchId: SEED_IDS[batchId]! }) })),
   ];
+  lines.push(
+    '',
+    "-- Spec 101: lets a signed-in tutor claim their own due (debug menu, live tests). Local and gurukool-dev only.",
+    "do $$ begin execute format('alter database %I set app.debug_claims = %L', current_database(), 'on'); end $$;",
+  );
   return lines.join('\n') + '\n';
 }
