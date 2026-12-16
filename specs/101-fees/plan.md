@@ -17,9 +17,10 @@ suite in CI, then `gurukool-dev`.
 5. **Cron.** `create extension if not exists pg_cron` and `cron.schedule('gurukool-monthly-dues', '35 18 * * *', …)`
    inside a `do` block that checks `pg_available_extensions`, so PGlite skips it. The job computes the IST month
    itself: `to_char(now() at time zone 'Asia/Kolkata', 'YYYY-MM')`.
-6. **Debug claims.** `claim_due` allows `authenticated` only when `current_setting('app.debug_claims', true) = 'on'`.
-   The local `seed.sql` (generator) sets it with `alter database postgres set app.debug_claims = 'on'`; on
-   `gurukool-dev` it is set once by hand (README). Production never sets it.
+6. **Debug claims.** `claim_due` allows `authenticated` only when the `dev_flags` table has a `debug_claims` row (no
+   grants: only the functions read it). The local `seed.sql` (generator) inserts it; on `gurukool-dev` it is inserted
+   once by hand (README). Production never has it. (A database setting was the first idea, but Supabase's `postgres`
+   role may not set custom parameters.)
 
 ## Files
 
@@ -30,7 +31,7 @@ suite in CI, then `gurukool-dev`.
   `confirm_claim`, `reject_claim`, `waive_due`, `claim_due`, `mark_notifications_read`, `create_monthly_dues`;
   execute grants.
 - `migrations/20261216000300_fees_cron.sql` — the nightly job (guarded).
-- `scripts/seed-data.ts` — adds `app.debug_claims` to the local seed; `seed.sql` regenerated.
+- `scripts/seed-data.ts` — adds `the debug_claims dev flag` to the local seed; `seed.sql` regenerated.
 - `tests/harness.ts` — `newStudent()` helper.
 - `tests/dues-parity.test.ts`, `tests/fees.test.ts` (functions, states, receipts, races), `tests/fees-rls.test.ts`.
 
@@ -48,7 +49,7 @@ suite in CI, then `gurukool-dev`.
 
 **Repo**
 - `.github/workflows/ci.yml` — assert the cron job exists (`select … from cron.job`).
-- README (Backend: what's on the server now, `app.debug_claims` on `gurukool-dev`), `specs/README.md` (101 row:
+- README (Backend: what's on the server now, `the debug_claims dev flag` on `gurukool-dev`), `specs/README.md` (101 row:
   drop "receipts PDF"), CLAUDE.md (hybrid line).
 
 ## Hooks & queries
@@ -66,6 +67,6 @@ None new.
   clock into a future month creates that month's dues early — acceptable on dev projects.
 - **Existing mock-mode data.** In `supabase` mode, dues created in-memory before this spec are simply gone; nothing to
   migrate (no real users yet).
-- **`app.debug_claims` on `gurukool-dev`** must be removed (or never set) on the production project. Spec 107's
+- **The `debug_claims` dev flag on `gurukool-dev`** must never exist on the production project. Spec 107's
   launch checklist gets the line.
 - **pg_cron on hosted free projects** is available; the job's first run is verified by a manual check after deploy.

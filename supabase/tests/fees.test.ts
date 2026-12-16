@@ -7,6 +7,7 @@ let A: Awaited<ReturnType<typeof newTutor>>;
 
 beforeAll(async () => {
   db = await createDb({ seed: false });
+  await db.query(`insert into dev_flags (name) values ('debug_claims')`);
   A = await newTutor(db, 'Asha');
 });
 
@@ -19,9 +20,8 @@ const dues = async (tx: Tx, period: string) => {
 };
 const pay = async (tx: Tx, dueId: string, amount: number, on = '2026-11-10') =>
   (await tx.query<PayRow>('select * from record_payment($1, $2, $3, $4)', [dueId, amount, 'cash', on])).rows[0]!;
-const debugClaims = (tx: Tx) => tx.query(`select set_config('app.debug_claims', 'on', true)`);
+/** A parent's claim, as a tutor on a dev project (the debug_claims flag is set in beforeAll). */
 const claim = async (tx: Tx, dueId: string, utr = '4821') => {
-  await debugClaims(tx);
   return (await tx.query<DueRow>('select * from claim_due($1, $2)', [dueId, utr])).rows[0]!;
 };
 
@@ -154,13 +154,16 @@ describe('AC-101.4 claims', () => {
     });
   });
 
-  it('claim_due: service role yes; a tutor only with app.debug_claims; anon never', async () => {
+  it('claim_due: service role yes; a tutor only with the debug_claims dev flag; anon never', async () => {
     const T = await newTutor(db, 'Who');
     await newStudent(db, T.userId);
     const id = await as(db, T.userId, async (tx) => (await dues(tx, '2026-11'))[0]!.id, { commit: true });
+    await db.query(`delete from dev_flags`);
     await as(db, T.userId, async (tx) => {
       await rejects(() => tx.query('select claim_due($1)', [id]), /not_allowed/);
+      await rejects(() => tx.query(`insert into dev_flags (name) values ('debug_claims')`), /permission denied/);
     });
+    await db.query(`insert into dev_flags (name) values ('debug_claims')`);
     const r = await asService(db, (tx) => tx.query<DueRow>(`select * from claim_due($1, '1234')`, [id]), { commit: false });
     expect(r.rows[0]!.status).toBe('claimed');
     await rejects(() => asService(db, (tx) => tx.query(`select claim_due(gen_random_uuid())`), { commit: false }), /not_found/);

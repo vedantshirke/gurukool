@@ -18,5 +18,5 @@ insert into public.students (id, tutor_id, batch_id, name, roll_no, parent_name,
 insert into public.students (id, tutor_id, batch_id, name, roll_no, parent_name, parent_phone, monthly_fee, due_day, joined_on, active) values ('30000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002', 'Aarav Deshmukh', 1, 'Mrs. Kavita Deshmukh', '+919822041411', 150000, 5, '2026-06-01', true);
 insert into public.students (id, tutor_id, batch_id, name, roll_no, parent_name, parent_phone, monthly_fee, due_day, joined_on, active) values ('30000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000003', 'Meera Jadhav', 2, 'Mr. Prakash Jadhav', '+919730055812', 120000, 5, '2026-06-01', true);
 
--- Spec 101: lets a signed-in tutor claim their own due (debug menu, live tests). Local and gurukool-dev only.
-do $$ begin execute format('alter database %I set app.debug_claims = %L', current_database(), 'on'); end $$;
+-- Spec 101: lets a signed-in tutor claim their own due (debug menu). Local and gurukool-dev only.
+insert into public.dev_flags (name) values ('debug_claims');

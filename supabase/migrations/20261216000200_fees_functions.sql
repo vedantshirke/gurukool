@@ -2,6 +2,14 @@
 -- due belongs to the caller's tutor. Errors are fixed words the app maps (repositories/supabase/fees.ts):
 -- not_found, not_payable, more_than_due, not_claimed, not_claimable, not_waivable, not_allowed.
 
+-- Switches for dev projects only (the local seed; gurukool-dev by hand). Production has no rows. Nobody but the
+-- functions below can read or write it.
+create table public.dev_flags (
+  name text primary key check (name in ('debug_claims'))
+);
+alter table public.dev_flags enable row level security;
+revoke all on public.dev_flags from anon, authenticated;
+
 -- The caller's due, locked; not_found when it isn't theirs (or doesn't exist).
 create function public.own_due(p_due_id uuid) returns public.dues
 language plpgsql security definer set search_path = '' as $$
@@ -122,7 +130,7 @@ begin
 end $$;
 
 -- A parent's "I've paid" (P01). The pay page's Edge Function (spec 102) calls it with the service role. A signed-in
--- tutor may claim their own due only where app.debug_claims = 'on' (local seed, gurukool-dev) for testing.
+-- tutor may claim their own due only where dev_flags has 'debug_claims' (local seed, gurukool-dev) for testing.
 create function public.claim_due(p_due_id uuid, p_utr_last4 text default null) returns public.dues
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -133,7 +141,7 @@ begin
     if not found then
       raise exception 'not_found';
     end if;
-  elsif coalesce(current_setting('app.debug_claims', true), '') = 'on' then
+  elsif exists (select 1 from public.dev_flags where name = 'debug_claims') then
     d := public.own_due(p_due_id);
   else
     raise exception 'not_allowed';

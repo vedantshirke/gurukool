@@ -48,6 +48,7 @@ any difference. The TypeScript stays the source; changing it without the SQL bre
 | `dues` | `id uuid pk`, `tutor_id`, `student_id` (composite FK with `tutor_id` → `students`), `period text` (`YYYY-MM`), `amount bigint` (paise, ≥ 0), `amount_paid bigint` (0 ≤ paid ≤ amount), `due_date date`, `status text` (`due`/`claimed`/`partial`/`paid`/`waived`), `claimed_at timestamptz`, `claim_utr_last4 text` (4 digits), `paid_at timestamptz`, `created_at`, `updated_at`; **`unique (student_id, period)`**; status/amount consistency check | select only |
 | `payments` | `id uuid pk`, `tutor_id`, `due_id` (composite FK → `dues`), `amount bigint` (> 0), `method text` (`upi`/`cash`/`bank`/`gateway`), `received_on date`, `receipt_no text` (unique per tutor), `utr_last4 text`, `created_at` | select only |
 | `receipt_counters` | `tutor_id`, `year int`, `last int` — pk (`tutor_id`, `year`) | none |
+| `dev_flags` | `name text pk` (`debug_claims`) — dev projects only, never production | none |
 | `notifications` | `id uuid pk`, `tutor_id`, `kind text` (`claim`/`payment`), `due_id`, `payment_id`, `created_at`, `read_at` | select; `mark_notifications_read()` |
 
 **All writes go through functions** (`security definer`, each checks the due belongs to `current_tutor_id()`;
@@ -61,7 +62,7 @@ granted to `authenticated` unless noted). Each runs in one transaction, so a due
 | `reject_claim(due_id)` | back to `due` (or `partial` if something was paid), clears the claim; the parent isn't told | `not_claimed` |
 | `waive_due(due_id)` | status `waived` | `not_waivable` (paid) |
 | `mark_notifications_read()` | sets `read_at` on the caller's unread notifications | — |
-| `claim_due(due_id, utr_last4)` | status `claimed`, `claimed_at`, a `claim` notification. **service_role only** (102's Edge Function). An `authenticated` caller is allowed only for their own due **and** when the database setting `app.debug_claims = 'on'` (local seed and `gurukool-dev` only — never production) | `not_claimable` (paid / waived) |
+| `claim_due(due_id, utr_last4)` | status `claimed`, `claimed_at`, a `claim` notification. **service_role only** (102's Edge Function). An `authenticated` caller is allowed only for their own due **and** when the `dev_flags` table has a `debug_claims` row (local seed and `gurukool-dev` only — never production) | `not_claimable` (paid / waived) |
 | `create_monthly_dues(period)` | `ensure_dues` for every tutor; **not** granted to app roles | — |
 
 **Nightly job:** `pg_cron` runs `create_monthly_dues(<current IST month>)` every day at 00:05 IST (18:35 UTC).
@@ -79,13 +80,12 @@ first; receipt numbers are never reused.
 - `repositories/supabase/notifications.ts` — `NotificationRepository`.
 - Row ↔ contract mappers for `Due`, `Payment`, `AppNotification` in `packages/shared/src/db`.
 - `hybrid.ts` — fees and notifications from Supabase; stop mirroring dues/payments.
-- Contract suite fixture: `markClaimed` calls `claim_due` (allowed on the local stack by the seed's
-  `app.debug_claims`).
+- Contract suite fixture: `markClaimed` calls `claim_due` (the live tests claim with the local stack's service key).
 
 ## Debug menu (G99) in `supabase` mode
 - **Seed overdue fees** creates last and this month's dues on the server (`ensure_dues`), claims one (`claim_due`,
   dev projects only, through the optional `repos.devTools.claimDue`) and pays one (`record_payment`). On a project
-  without `app.debug_claims` the claim step is skipped and the menu shows why.
+  without the `debug_claims` dev flag the claim step is skipped and the menu shows why.
 
 ## Acceptance criteria
 - AC-101.1 `due_for` in SQL equals `dueFor` in TypeScript on the whole parity grid (amount, due date, or none).
@@ -96,7 +96,7 @@ first; receipt numbers are never reused.
   or paid dues, and adds a `payment` notification.
 - AC-101.4 Claims: `claim_due` → `claimed` + a `claim` notification; `confirm_claim` pays the rest by UPI with the
   claim's last 4 digits; `reject_claim` returns to `due` (or `partial`) silently; confirming or rejecting a due that
-  isn't claimed fails. `claim_due` is refused for `anon`, and for `authenticated` unless `app.debug_claims` is on.
+  isn't claimed fails. `claim_due` is refused for `anon`, and for `authenticated` unless the `debug_claims` dev flag is set.
 - AC-101.5 RLS: a tutor reads only their own dues, payments and notifications; every function refuses another
   tutor's due; the app cannot insert, update or delete these tables directly, nor call `create_monthly_dues`.
 - AC-101.6 The table checks make inconsistent dues impossible (paid more than the amount; `paid` without

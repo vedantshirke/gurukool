@@ -14,6 +14,7 @@ beforeAll(async () => {
   B = await newTutor(db, 'Bina');
   await newStudent(db, A.userId);
   await newStudent(db, B.userId);
+  await db.query(`insert into dev_flags (name) values ('debug_claims')`);
   await as(db, A.userId, (tx) => tx.query(`select ensure_dues('2026-11')`), { commit: true });
   ({ dueB, paymentB } = await as(db, B.userId, async (tx) => {
     await tx.query(`select ensure_dues('2026-11')`);
@@ -36,7 +37,6 @@ describe('AC-101.5 fees RLS', () => {
 
   it("every function refuses another tutor's due", async () => {
     await as(db, A.userId, async (tx) => {
-      await tx.query(`select set_config('app.debug_claims', 'on', true)`);
       for (const sql of [
         `select record_payment($1, 1, 'cash', '2026-11-03')`,
         `select confirm_claim($1, '2026-11-03')`,

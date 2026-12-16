@@ -62,8 +62,8 @@ export function buildSeedSql(): string {
   ];
   lines.push(
     '',
-    "-- Spec 101: lets a signed-in tutor claim their own due (debug menu, live tests). Local and gurukool-dev only.",
-    "do $$ begin execute format('alter database %I set app.debug_claims = %L', current_database(), 'on'); end $$;",
+    "-- Spec 101: lets a signed-in tutor claim their own due (debug menu). Local and gurukool-dev only.",
+    "insert into public.dev_flags (name) values ('debug_claims');",
   );
   return lines.join('\n') + '\n';
 }

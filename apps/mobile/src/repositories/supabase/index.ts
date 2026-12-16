@@ -31,7 +31,7 @@ export function createSupabaseRepositories(client: SupabaseClient = createSupaba
   repos.devTools = {
     async claimDue(dueId, utrLast4) {
       const { error } = await client.rpc('claim_due', { p_due_id: dueId, p_utr_last4: utrLast4 ?? null });
-      if (error) throw new Error(error.message.includes('not_allowed') ? 'Debug claims are off on this backend (app.debug_claims).' : error.message);
+      if (error) throw new Error(error.message.includes('not_allowed') ? 'Debug claims are off on this backend (no debug_claims row in dev_flags).' : error.message);
     },
   };
   return repos;

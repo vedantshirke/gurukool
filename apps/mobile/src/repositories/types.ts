@@ -141,7 +141,7 @@ export interface Repositories {
   billing: BillingRepository;
   /**
    * Debug menu only (spec 101): a parent's "I've paid" on a dev backend. Present in `supabase` mode; the server
-   * allows it only where `app.debug_claims` is on (local stack, gurukool-dev).
+   * allows it only where `the debug_claims dev flag` is on (local stack, gurukool-dev).
    */
   devTools?: { claimDue(dueId: string, utrLast4?: string): Promise<void> };
 }

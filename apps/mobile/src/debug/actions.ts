@@ -80,7 +80,7 @@ export const debugActions = {
 
   /**
    * Supabase mode (spec 101): last and this month's dues on the server, one claimed by the "parent" (dev backends with
-   * app.debug_claims only) and one paid by UPI. Returns a note when the claim step was refused.
+   * the debug_claims dev flag only) and one paid by UPI. Returns a note when the claim step was refused.
    */
   async seedOverdueOnServer(ctx: DebugContext, repos: Repositories): Promise<string | null> {
     const today = clock.todayIST();
