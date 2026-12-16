@@ -26,8 +26,10 @@ The frontend (specs 000–006) is complete against **mock adapters**, and `EXPO_
 working exactly as before. The backend lands one area at a time, as in Sarav:
 
 - `EXPO_PUBLIC_DATA_SOURCE=supabase` is a **hybrid**: areas that a merged backend spec covers use Supabase (spec 100:
-  auth, tutor, settings, batches, students); the rest stay mock and see the same students because server data is
-  mirrored into the mock store (`repositories/supabase/hybrid.ts`).
+  auth, tutor, settings, batches, students; 101: fees, notifications); the rest stay mock and see the same students
+  because server data is mirrored into the mock store (`repositories/supabase/hybrid.ts`).
+- Fee tables are read-only for the app; every write is a database function. The due rule exists twice (TS
+  `rules/dues.ts` and SQL `due_for`); `supabase/tests/dues-parity.test.ts` keeps them equal — change both together.
 - `supabase/` is the `@gurukool/db` workspace: migrations, `seed.sql` (generated from `packages/shared/src/seed` —
   never hand-edit), config, and PGlite tests for schema / RLS that run in `npm run check`. CI also runs a real
   `supabase start` stack with the live adapter tests.

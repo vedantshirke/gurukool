@@ -14,7 +14,8 @@ PR. Product and code rules are in [CLAUDE.md](CLAUDE.md); what to build next is 
 | [000 Foundation](specs/000-foundation/spec.md) | tokens, fonts, routes G00–G37, contracts, rules, mock repos, i18n, UI kit, debug menu | Done except T-13 (first dev build) |
 | [001 Onboarding](specs/001-onboarding/spec.md) | G00 launch router, G01–G07 phone sign-in (mock OTP), class, UPI, first batch | Done (device checks deferred to first dev build) |
 | 002–006 | Fees, students, attendance & calendar, profile, monetization | Done (mock data) |
-| [100 Supabase foundation](specs/100-supabase/spec.md) | schema + RLS, phone sign-in (test numbers), hybrid adapters, CI | In review |
+| [100 Supabase foundation](specs/100-supabase/spec.md) | schema + RLS, phone sign-in (test numbers), hybrid adapters, CI | Done (device checks deferred) |
+| [101 Fees backend](specs/101-fees/spec.md) | dues, claims, payments, receipt numbers, notifications, nightly dues job | In review |
 
 ## 1. Prerequisites
 
@@ -165,8 +166,16 @@ adds a config plugin in `app.json`, so rebuild a development build made before s
 Spec 100 adds the backend. **Mock stays the default**; nothing below is needed for frontend work.
 
 In `supabase` mode the app is **hybrid**: sign-in, the tutor's account (profile, languages, templates, reminder
-settings), batches and students come from Supabase; fees, reminders, notifications, attendance, calendar and billing
-are still mock (specs 101–105) and see the server's students. Mock data still resets when the app restarts.
+settings), batches, students (spec 100), **fees and notifications** (spec 101) come from Supabase; reminders,
+attendance, calendar and billing are still mock (specs 103–105) and see the server's students. That mock data still
+resets when the app restarts.
+
+**Fees on the server (spec 101).** The app reads `dues`, `payments` and `notifications` and changes them only
+through database functions (`record_payment`, `confirm_claim`, …). A `pg_cron` job (`gurukool-monthly-dues`, 00:05
+IST daily) creates every tutor's dues for the month. A parent's "I've paid" is `claim_due`, called with the service
+role by the pay page (spec 102). On dev projects a signed-in tutor may call it too (debug menu → Seed overdue fees)
+because of the `debug_claims` row in `dev_flags`: the local seed adds it, and on `gurukool-dev` it was added by hand
+(`insert into public.dev_flags (name) values ('debug_claims')`). **Never add it on a production project.**
 
 | | Local stack | Hosted `gurukool-dev` |
 |---|---|---|
