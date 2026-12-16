@@ -84,9 +84,8 @@ first; receipt numbers are never reused.
 
 ## Debug menu (G99) in `supabase` mode
 - **Seed overdue fees** creates last and this month's dues on the server (`ensure_dues`), claims one (`claim_due`,
-  dev projects only) and pays one (`record_payment`). On a project without `app.debug_claims` the claim step is
-  skipped with a note.
-- **Parent claims a due** (existing action) uses `claim_due` the same way.
+  dev projects only, through the optional `repos.devTools.claimDue`) and pays one (`record_payment`). On a project
+  without `app.debug_claims` the claim step is skipped and the menu shows why.
 
 ## Acceptance criteria
 - AC-101.1 `due_for` in SQL equals `dueFor` in TypeScript on the whole parity grid (amount, due date, or none).

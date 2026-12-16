@@ -16,7 +16,7 @@ import { createSupabaseNotifications } from './notifications';
 
 export function createSupabaseRepositories(client: SupabaseClient = createSupabase(), store: MockStore = mockStore): Repositories & { ready(): Promise<void> } {
   const tutor = createSupabaseTutor(client);
-  return createHybridRepositories(
+  const repos = createHybridRepositories(
     {
       auth: createSupabaseAuth(client, { onSignedOut: () => store.reset('fresh') }),
       tutor,
@@ -28,4 +28,11 @@ export function createSupabaseRepositories(client: SupabaseClient = createSupaba
     },
     store,
   );
+  repos.devTools = {
+    async claimDue(dueId, utrLast4) {
+      const { error } = await client.rpc('claim_due', { p_due_id: dueId, p_utr_last4: utrLast4 ?? null });
+      if (error) throw new Error(error.message.includes('not_allowed') ? 'Debug claims are off on this backend (app.debug_claims).' : error.message);
+    },
+  };
+  return repos;
 }
