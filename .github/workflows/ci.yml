@@ -48,7 +48,14 @@ jobs:
           set -a; . /tmp/sb.env; set +a
           echo "SUPABASE_TEST_URL=$API_URL" >> "$GITHUB_ENV"
           echo "SUPABASE_TEST_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}" >> "$GITHUB_ENV"
-      - name: Live adapter tests (spec 100)
+          # The local stack's service key: live tests only (parent claims, clearing fees). Never in the app.
+          echo "SUPABASE_TEST_SERVICE_KEY=${SERVICE_ROLE_KEY:-$SECRET_KEY}" >> "$GITHUB_ENV"
+          echo "SUPABASE_DB_URL=$DB_URL" >> "$GITHUB_ENV"
+      - name: Nightly dues job is scheduled (spec 101)
+        run: |
+          n=$(psql "$SUPABASE_DB_URL" -tAc "select count(*) from cron.job where jobname = 'gurukool-monthly-dues' and schedule = '35 18 * * *'")
+          test "$n" = "1"
+      - name: Live adapter tests (specs 100–101)
         run: npm run test:live -w @gurukool/mobile
       - name: Auth logs on failure
         if: failure()

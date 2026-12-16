@@ -16,6 +16,8 @@ function fakeServer() {
     settings: r.settings,
     batches: { ...r.batches, all: async () => serverStore.state.batches },
     students: r.students,
+    fees: r.fees,
+    notifications: r.notifications,
   };
   return { server, serverStore };
 }
@@ -33,13 +35,22 @@ async function signedInHybrid() {
 }
 
 describe('hybrid repositories (spec 100)', () => {
-  it("AC-100.10 mirrors the server's account into the mock store, so fees see its students straight away", async () => {
+  it("AC-100.10 mirrors the server's account into the mock store (attendance and calendar see its students)", async () => {
     const { repos, local } = await signedInHybrid();
     const seed = designedSeed();
     expect(local.state.students.map((s) => s.id)).toEqual(seed.students.map((s) => s.id));
     const due = await repos.fees.outstanding();
-    expect(due.length).toBeGreaterThan(0);
     expect(new Set(due.map((d) => d.studentId))).toEqual(new Set(seed.students.filter((s) => s.active).map((s) => s.id)));
+  });
+
+  it('spec 101: fees and notifications come from the server, not the mock store', async () => {
+    const { repos, local, serverStore } = await signedInHybrid();
+    const [d] = await repos.fees.dues('2026-11');
+    await repos.fees.recordPayment(d!.id, { amount: 100_00, method: 'cash', receivedOn: '2026-11-10' });
+    expect(serverStore.state.payments).toHaveLength(1);
+    expect(local.state.payments).toHaveLength(0);
+    expect(local.state.dues.size).toBe(0);
+    expect((await repos.notifications.list()).map((n) => n.kind)).toEqual(['payment']);
   });
 
   it('a new student on the server gets a due in the mock fees', async () => {
@@ -50,14 +61,13 @@ describe('hybrid repositories (spec 100)', () => {
     expect(dues.some((d) => d.studentId === s.id)).toBe(true);
   });
 
-  it("mock-backed calls wait for the launch mirror (a saved session)", async () => {
+  it('mock-backed calls wait for the launch mirror (a saved session)', async () => {
     const { server, serverStore } = fakeServer();
     await server.auth.requestOtp(SEED_PHONE);
     await server.auth.verifyOtp(SEED_PHONE, MOCK_OTP_CODE); // already signed in on the "server" before launch
     const local = createMockStore(freshState());
     const repos = createHybridRepositories(server, local);
-    const due = await repos.fees.outstanding(); // no await on ready() first
-    expect(due.length).toBeGreaterThan(0);
+    await repos.attendance.forStudent(serverStore.state.students[0]!.id, '2026-11'); // no await on ready() first
     expect(local.state.students).toHaveLength(serverStore.state.students.length);
   });
 
@@ -87,7 +97,7 @@ describe('hybrid repositories (spec 100)', () => {
     await repos.auth.requestOtp('+919000000001');
     expect(await repos.auth.verifyOtp('+919000000001', MOCK_OTP_CODE)).toEqual({ isNewAccount: true });
     expect(await repos.tutor.me()).toBeNull();
-    expect(await repos.fees.outstanding()).toEqual([]);
+    expect(local.state.students).toEqual([]);
   });
 
   it('withMockPlan only copies the plan for the same account', () => {
