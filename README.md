@@ -13,7 +13,8 @@ PR. Product and code rules are in [CLAUDE.md](CLAUDE.md); what to build next is 
 |---|---|---|
 | [000 Foundation](specs/000-foundation/spec.md) | tokens, fonts, routes G00–G37, contracts, rules, mock repos, i18n, UI kit, debug menu | Done except T-13 (first dev build) |
 | [001 Onboarding](specs/001-onboarding/spec.md) | G00 launch router, G01–G07 phone sign-in (mock OTP), class, UPI, first batch | Done (device checks deferred to first dev build) |
-| 002–006 | Fees, students, attendance & calendar, profile, monetization | Draft |
+| 002–006 | Fees, students, attendance & calendar, profile, monetization | Done (mock data) |
+| [100 Supabase foundation](specs/100-supabase/spec.md) | schema + RLS, phone sign-in (test numbers), hybrid adapters, CI | In review |
 
 ## 1. Prerequisites
 
@@ -52,7 +53,9 @@ Check with `adb --version`. Android Studio ships the JDK that Gradle needs; no s
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `EXPO_PUBLIC_DATA_SOURCE` | `mock` | adapter set; only `mock` exists until spec 100 |
+| `EXPO_PUBLIC_DATA_SOURCE` | `mock` | `mock`, or `supabase` (hybrid, spec 100 — see [Backend](#6-backend-supabase)) |
+| `EXPO_PUBLIC_SUPABASE_URL` | _(empty)_ | `supabase` mode only: the API URL (set for you by `mobile:local` / `mobile:cloud`) |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | _(empty)_ | `supabase` mode only: the **publishable** key (`sb_publishable_…`). Never the secret / service-role key |
 | `EXPO_PUBLIC_DEBUG_MENU` | `true` | shows the G99 debug menu in non-production builds |
 | `EXPO_PUBLIC_SUPPORT_WHATSAPP` | _(empty)_ | G32 "Chat with support" number; when empty, Help offers email (support@anveshlabs.com) instead |
 
@@ -148,8 +151,54 @@ adds a config plugin in `app.json`, so rebuild a development build made before s
 |---|---|
 | `npm run mobile` / `mobile:go` | Metro for a dev build / Expo Go |
 | `npm run mobile:android` / `mobile:ios` | local native build and install |
-| `npm run check` | typecheck + lint + tests in every workspace |
+| `npm run check` | typecheck + lint + tests in every workspace (incl. the PGlite database tests) |
+| `npm run mobile:local` / `mobile:cloud` | Metro in `supabase` mode against the local stack / `gurukool-dev` ([Backend](#6-backend-supabase)) |
+| `npm run db:start` / `db:stop` / `db:reset` | local Supabase stack (Docker); `db:reset` re-applies migrations + seed |
+| `npm run db:test` | database schema / RLS tests only (PGlite, no Docker) |
+| `npm run db:seed:gen` | regenerate `supabase/seed.sql` from the designed account in `@gurukool/shared` |
+| `npm run db:link` then `db:push` | apply new migrations to `gurukool-dev` |
+| `npm run test:live -w @gurukool/mobile` | adapter tests against a running stack (needs `SUPABASE_TEST_URL` / `SUPABASE_TEST_PUBLISHABLE_KEY`; CI runs them) |
 | `node scripts/copy-table.mjs --write specs/NNN/spec.md <key prefixes…>` | regenerate a spec's copy table (key \| en \| mr \| hi) from the locale files |
+
+## 6. Backend (Supabase)
+
+Spec 100 adds the backend. **Mock stays the default**; nothing below is needed for frontend work.
+
+In `supabase` mode the app is **hybrid**: sign-in, the tutor's account (profile, languages, templates, reminder
+settings), batches and students come from Supabase; fees, reminders, notifications, attendance, calendar and billing
+are still mock (specs 101–105) and see the server's students. Mock data still resets when the app restarts.
+
+| | Local stack | Hosted `gurukool-dev` |
+|---|---|---|
+| What | Docker, on your computer | Supabase project `sjlnkscwdeoqyusnehtx`, Mumbai, Gurukool org (free plan) |
+| Start | `npm run db:start` (first run downloads images), then `npm run mobile:local` | copy `apps/mobile/.env.cloud.example` → `.env.cloud`, then `npm run mobile:cloud` |
+| Data | seeded: Sunita's designed account | empty — onboard from G01 |
+| Sign in | `+91 98220 41410` / `123456` (Sunita) · `+91 90000 00001` / `123456` (new account) | the test numbers set in the dashboard (below) |
+| Reset | `npm run db:reset` | delete users in the dashboard (Authentication → Users); their data goes with them |
+
+**Test numbers, no SMS.** Until real SMS (spec 100 T-16: MSG91 via the Send SMS hook, after DLT registration), only
+test numbers can sign in; they take a fixed code and nothing is sent. Local: `[auth.sms.test_otp]` in
+`supabase/config.toml`. Hosted: dashboard → Authentication → Sign In / Providers → **Phone** (enabled, Twilio with
+placeholder values, **Test Phone Numbers and OTPs** `919822041410=123456,919000000001=123456`, and **Test OTPs Valid
+Until** — move that date forward when it passes, and remove test numbers before launch).
+
+**Reaching the local stack from a phone or emulator.** `mobile:local` puts this computer's LAN IP in the URL. On the
+Android emulator you can use `SUPABASE_HOST=10.0.2.2 npm run mobile:local`. The phone and computer must be on the same
+Wi-Fi.
+
+**Migrations.** Plain SQL in `supabase/migrations/`, tested on PGlite in `npm run check` and on the real stack in CI.
+To apply new ones to `gurukool-dev`: `npm run db:link` (once; asks for the database password from the dashboard),
+then `npm run db:push`. Never edit an applied migration — add a new one.
+
+**Keys.** The app holds only the publishable key; RLS protects every table. Secret / service-role keys stay in the
+dashboard (later: Edge Function secrets) and are never committed. `.env`, `.env.cloud` and `.env.*` are git-ignored.
+
+**Free-plan pause.** Supabase pauses `gurukool-dev` after about a week without activity; press **Restore** in the
+dashboard.
+
+**New dependencies (spec 100):** `@supabase/supabase-js` and `expo-sqlite` (session storage; config plugin added to
+`app.json`). Both are in Expo Go, so `supabase` mode works there too; a dev build made before spec 100 needs
+rebuilding for `expo-sqlite`.
 
 ## Keeping this README current
 

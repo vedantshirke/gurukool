@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: npm run check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Typecheck + lint + tests, including the PGlite schema / RLS tests in supabase/ (spec 100).
+      - run: npm run check
+
+  supabase:
+    name: Supabase stack + live adapter tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.2.0
+      # Applies supabase/migrations + seed.sql. Services the tests don't need are skipped.
+      - run: supabase start -x studio,imgproxy,logflare,vector,storage-api,realtime,edge-runtime
+      - name: Seed is in sync with the designed account
+        run: npm run db:seed:gen && git diff --exit-code supabase/seed.sql
+      - name: Export test env
+        run: |
+          supabase status -o env > /tmp/sb.env
+          set -a; . /tmp/sb.env; set +a
+          echo "SUPABASE_TEST_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "SUPABASE_TEST_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}" >> "$GITHUB_ENV"
+      - name: Live adapter tests (spec 100)
+        run: npm run test:live -w @gurukool/mobile
+      - name: Auth logs on failure
+        if: failure()
+        run: docker ps --format '{{.Names}}' | grep -i auth | xargs -r -I{} docker logs --tail 200 {}
+      - if: always()
+        run: supabase stop --no-backup

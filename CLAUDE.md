@@ -20,11 +20,20 @@ Read this file fully before any task. It holds the fixed rules; the specs hold e
 When docs disagree, the order is: **repo spec (`specs/NNN/spec.md`) > Figma > design canvas > product spec doc.**
 If a spec is wrong, fix the spec in the same PR — never let code and spec drift.
 
-## Current phase: frontend on mock data (000-series specs)
+## Current phase: backend (100-series specs)
 
-Build every screen against **mock adapters** first (`EXPO_PUBLIC_DATA_SOURCE=mock`), then swap in Supabase one
-area at a time in the 100-series specs, exactly as Sarav did. Don't add network calls, tables or SDK keys a spec
-doesn't name.
+The frontend (specs 000–006) is complete against **mock adapters**, and `EXPO_PUBLIC_DATA_SOURCE=mock` must keep
+working exactly as before. The backend lands one area at a time, as in Sarav:
+
+- `EXPO_PUBLIC_DATA_SOURCE=supabase` is a **hybrid**: areas that a merged backend spec covers use Supabase (spec 100:
+  auth, tutor, settings, batches, students); the rest stay mock and see the same students because server data is
+  mirrored into the mock store (`repositories/supabase/hybrid.ts`).
+- `supabase/` is the `@gurukool/db` workspace: migrations, `seed.sql` (generated from `packages/shared/src/seed` —
+  never hand-edit), config, and PGlite tests for schema / RLS that run in `npm run check`. CI also runs a real
+  `supabase start` stack with the live adapter tests.
+- Row ↔ contract mapping lives in `packages/shared/src/db`. RLS is the security boundary; the app only ever holds the
+  **publishable** key. Hosted dev project: `gurukool-dev` (`sjlnkscwdeoqyusnehtx`, Mumbai).
+- Don't add network calls, tables or SDK keys a spec doesn't name. Supabase code is loaded only in `supabase` mode.
 
 ## Workflow: spec-driven development
 
@@ -74,18 +83,20 @@ gurukool/
 │           │                     profile, monetization, shared — each with screens/, components/, hooks/
 │           ├── components/    ← ui/ (mirrors Figma "Components"), dev/ (ScreenStub)
 │           ├── theme/         ← tokens.ts (from Figma "Gurukool tokens"), fonts.ts
-│           ├── repositories/  ← types.ts (interfaces), mock/, RepositoryProvider (later: supabase/)
+│           ├── repositories/  ← types.ts (interfaces), mock/, supabase/ (hybrid), RepositoryProvider
 │           ├── services/      ← clock (injectable), later: analytics, notifications, share
 │           ├── stores/        ← Zustand (UI/session state only — never server data)
 │           ├── i18n/          ← i18next + locales/en.json, mr.json, hi.json
 │           ├── debug/         ← G99 menu + actions
 │           └── lib/           ← small pure helpers
-└── packages/
-    └── shared/                ← pure TS: zod contracts, business rules (dues, proration, reminders, limits, UPI).
+├── packages/
+│   └── shared/                ← pure TS: zod contracts, business rules (dues, proration, reminders, limits, UPI),
+│                                 db/ row mappers, seed/ (the designed account)
+└── supabase/                  ← @gurukool/db: migrations, seed.sql (generated), config.toml, tests (PGlite)
 ```
 
-Later (backend phase): `supabase/` (`@gurukool/db` workspace: migrations, RLS, Edge Functions running the same
-`packages/shared` rules) and `apps/pay/` (the parent web pages P01–P03 on `pay.anveshlabs.com`).
+Later: Edge Functions in `supabase/functions` (running the same `packages/shared` rules) and `apps/pay/` (the parent
+web pages P01–P03 on `pay.anveshlabs.com`).
 
 ## Architecture rules (non-negotiable)
 
