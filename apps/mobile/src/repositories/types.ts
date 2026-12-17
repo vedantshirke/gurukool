@@ -44,9 +44,15 @@ export interface StudentRepository {
   /** Everyone, including students who left (`active: false`). */
   list(filter?: { batchId?: string }): Promise<Student[]>;
   get(id: string): Promise<Student | null>;
-  create(input: Omit<Student, 'id' | 'active'>): Promise<Student>;
-  update(id: string, patch: Partial<Omit<Student, 'id'>>): Promise<Student>;
+  /** The parent-page fields (`payToken`, `parentOptedOutAt`, `deletionRequestedAt`) are set by the backend only. */
+  create(input: Omit<Student, 'id' | 'active' | ParentPageFields>): Promise<Student>;
+  update(id: string, patch: Partial<Omit<Student, 'id' | ParentPageFields>>): Promise<Student>;
+  /** Spec 102: removes the student with their dues, payments and notifications (a parent's deletion request). */
+  delete(id: string): Promise<void>;
 }
+
+/** Student fields only the parent's pay page changes (spec 102). */
+type ParentPageFields = 'payToken' | 'parentOptedOutAt' | 'deletionRequestedAt';
 
 export interface FeeRepository {
   /** Dues for a month, created on demand from students (rules/dues.ts). */

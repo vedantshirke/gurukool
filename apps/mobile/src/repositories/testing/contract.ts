@@ -155,6 +155,30 @@ export function runRepositoryContract(name: string, make: () => Promise<Contract
         expect(u.id).toBe(s.id);
         await expect(f.repos.students.create({ ...input, parentPhone: '98901' })).rejects.toThrow();
       });
+
+      it('spec 102: every student has its own pay token, kept across edits', async () => {
+        const [b] = await f.repos.batches.list();
+        const s = await f.repos.students.create({ batchId: b!.id, name: 'Kabir Rao', parentName: 'Mr. Rao', parentPhone: '+919890122655', monthlyFee: 1000_00, dueDay: 5, joinedOn: '2026-11-01' });
+        expect(s.payToken).toMatch(/^[A-Za-z0-9]{12}$/);
+        const all = await f.repos.students.list();
+        expect(all.every((x) => x.payToken)).toBe(true);
+        expect(new Set(all.map((x) => x.payToken)).size).toBe(all.length);
+        expect((await f.repos.students.update(s.id, { name: 'Kabir R' })).payToken).toBe(s.payToken);
+      });
+
+      it('spec 102: deleting a student removes their dues, payments and notifications', async () => {
+        const [b] = await f.repos.batches.list();
+        const s = await f.repos.students.create({ batchId: b!.id, name: 'Zoya Khan', parentName: 'Mrs. Khan', parentPhone: '+919890122656', monthlyFee: 1000_00, dueDay: 5, joinedOn: '2026-10-01' });
+        const due = (await f.repos.fees.dues('2026-11')).find((d) => d.studentId === s.id)!;
+        const p = await f.repos.fees.recordPayment(due.id, { amount: 500_00, method: 'cash', receivedOn: '2026-11-10' });
+        expect(p.receiptToken).toMatch(/^[A-Za-z0-9]{12}$/);
+        await f.repos.students.delete(s.id);
+        expect(await f.repos.students.get(s.id)).toBeNull();
+        expect(await f.repos.fees.due(due.id)).toBeNull();
+        expect(await f.repos.fees.payment(p.id)).toBeNull();
+        expect((await f.repos.notifications.list()).some((n) => n.dueId === due.id)).toBe(false);
+        expect((await f.repos.fees.dues('2026-11')).some((d) => d.studentId === s.id)).toBe(false);
+      });
     });
 
     describe('fees', () => {
