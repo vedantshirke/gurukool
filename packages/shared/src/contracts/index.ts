@@ -3,6 +3,7 @@
  * Mock adapters validate their seed data with these schemas; Supabase adapters will validate rows the same way.
  * Money is always in whole paise (integer) to avoid float errors. Dates are ISO strings; "period" is YYYY-MM.
  */
+import { VPA_PATTERN } from '../rules/patterns';
 import { z } from 'zod';
 
 export const Id = z.string().min(1);
@@ -15,7 +16,7 @@ export const Locale = z.enum(['en', 'mr', 'hi']);
 export type Locale = z.infer<typeof Locale>;
 export const Weekday = z.enum(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']);
 /** UPI virtual payment address: name@handle (letters, digits, dot, dash, underscore). */
-export const VPA_PATTERN = /^[\w.\-]{2,256}@[a-zA-Z][\w.\-]{1,63}$/;
+export { VPA_PATTERN };
 export const ClockTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'HH:MM, 24-hour');
 
 /** What the tutor teaches (G04). Optional; used to tune copy and, later, analytics. */
