@@ -15,7 +15,8 @@ PR. Product and code rules are in [CLAUDE.md](CLAUDE.md); what to build next is 
 | [001 Onboarding](specs/001-onboarding/spec.md) | G00 launch router, G01–G07 phone sign-in (mock OTP), class, UPI, first batch | Done (device checks deferred to first dev build) |
 | 002–006 | Fees, students, attendance & calendar, profile, monetization | Done (mock data) |
 | [100 Supabase foundation](specs/100-supabase/spec.md) | schema + RLS, phone sign-in (test numbers), hybrid adapters, CI | Done (device checks deferred) |
-| [101 Fees backend](specs/101-fees/spec.md) | dues, claims, payments, receipt numbers, notifications, nightly dues job | In review |
+| [101 Fees backend](specs/101-fees/spec.md) | dues, claims, payments, receipt numbers, notifications, nightly dues job | Done (device checks open) |
+| [102 Parent pay pages](specs/102-pay-pages/spec.md) | `apps/pay` on Cloudflare Pages, token links, I've paid, receipts, stop messages, delete my data | In review |
 
 ## 1. Prerequisites
 
@@ -154,6 +155,7 @@ adds a config plugin in `app.json`, so rebuild a development build made before s
 | `npm run mobile:android` / `mobile:ios` | local native build and install |
 | `npm run check` | typecheck + lint + tests in every workspace (incl. the PGlite database tests) |
 | `npm run mobile:local` / `mobile:cloud` | Metro in `supabase` mode against the local stack / `gurukool-dev` ([Backend](#6-backend-supabase)) |
+| `npm run pay:dev` / `pay:build` | the parent pages (`apps/pay`) on http://localhost:5174 / into `apps/pay/dist` ([Parent pages](#7-parent-pages-paydotanveshlabscom)) |
 | `npm run db:start` / `db:stop` / `db:reset` | local Supabase stack (Docker); `db:reset` re-applies migrations + seed |
 | `npm run db:test` | database schema / RLS tests only (PGlite, no Docker) |
 | `npm run db:seed:gen` | regenerate `supabase/seed.sql` from the designed account in `@gurukool/shared` |
@@ -208,6 +210,34 @@ dashboard.
 **New dependencies (spec 100):** `@supabase/supabase-js` and `expo-sqlite` (session storage; config plugin added to
 `app.json`). Both are in Expo Go, so `supabase` mode works there too; a dev build made before spec 100 needs
 rebuilding for `expo-sqlite`.
+
+## 7. Parent pages (pay.anveshlabs.com)
+
+Spec 102. What a parent opens from a WhatsApp message: `/f/<payToken>` (pay: P01, "I've paid": P02) and
+`/r/<receiptToken>` (receipt: P03). A static site in `apps/pay` (Vite + TypeScript, no framework) that calls six
+database functions by token with the **publishable** key; it can't read any table.
+
+**Run it locally**
+
+1. `cp apps/pay/.env.example apps/pay/.env.local` (points at `gurukool-dev`).
+2. `npm run pay:dev` → http://localhost:5174/f/<token>. Get a token from a student on `gurukool-dev`
+   (dashboard → Table editor → `students.pay_token`), or open a reminder the app built and copy its link.
+3. `npm run test -w @gurukool/pay` runs the page tests (happy-dom); `npm run check` includes them.
+
+**Cloudflare Pages (one-time, by the owner)**
+
+1. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → `vedantshirke/gurukool`.
+   Project name `gurukool-pay`; production branch `main`.
+2. Build settings: framework preset **None**; build command `npm run pay:build`; build output directory
+   `apps/pay/dist`; root directory empty (repo root, so the workspace's `@gurukool/shared` builds too).
+3. Environment variables (Production and Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (values in
+   `apps/pay/.env.example`), and `NODE_VERSION` = `22`.
+4. Every PR then gets a preview URL (`<hash>.gurukool-pay.pages.dev`); `main` deploys to `gurukool-pay.pages.dev`.
+5. Custom domain: the project → Custom domains → `pay.anveshlabs.com`. If `anveshlabs.com`'s DNS is on Cloudflare
+   this is one click; otherwise add the CNAME `pay` → `gurukool-pay.pages.dev` at your DNS host.
+6. `apps/pay/public/_headers` sets no-referrer, noindex and a CSP; `_redirects` serves `/f/*` and `/r/*`.
+
+**Production** will need its own Supabase project and these two variables pointed at it (spec 107).
 
 ## Keeping this README current
 

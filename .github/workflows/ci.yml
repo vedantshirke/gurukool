@@ -23,6 +23,8 @@ jobs:
       - run: npm ci
       # Typecheck + lint + tests, including the PGlite schema / RLS tests in supabase/ (spec 100).
       - run: npm run check
+      # The parent pages build as Cloudflare Pages builds them (spec 102).
+      - run: npm run pay:build
 
   supabase:
     name: Supabase stack + live adapter tests

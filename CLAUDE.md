@@ -26,7 +26,8 @@ The frontend (specs 000–006) is complete against **mock adapters**, and `EXPO_
 working exactly as before. The backend lands one area at a time, as in Sarav:
 
 - `EXPO_PUBLIC_DATA_SOURCE=supabase` is a **hybrid**: areas that a merged backend spec covers use Supabase (spec 100:
-  auth, tutor, settings, batches, students; 101: fees, notifications); the rest stay mock and see the same students
+  auth, tutor, settings, batches, students; 101: fees, notifications; 102: pay tokens, parent opt-out / deletion,
+  `students.delete`); the rest stay mock and see the same students
   because server data is mirrored into the mock store (`repositories/supabase/hybrid.ts`).
 - Fee tables are read-only for the app; every write is a database function. The due rule exists twice (TS
   `rules/dues.ts` and SQL `due_for`); `supabase/tests/dues-parity.test.ts` keeps them equal — change both together.
@@ -91,14 +92,15 @@ gurukool/
 │           ├── i18n/          ← i18next + locales/en.json, mr.json, hi.json
 │           ├── debug/         ← G99 menu + actions
 │           └── lib/           ← small pure helpers
+│   └── pay/                   ← parent pages P01–P03 (spec 102): Vite + TS static site on Cloudflare Pages,
+│                                 pay.anveshlabs.com; calls six token-only database functions (anon)
 ├── packages/
 │   └── shared/                ← pure TS: zod contracts, business rules (dues, proration, reminders, limits, UPI),
 │                                 db/ row mappers, seed/ (the designed account)
 └── supabase/                  ← @gurukool/db: migrations, seed.sql (generated), config.toml, tests (PGlite)
 ```
 
-Later: Edge Functions in `supabase/functions` (running the same `packages/shared` rules) and `apps/pay/` (the parent
-web pages P01–P03 on `pay.anveshlabs.com`).
+Later: Edge Functions in `supabase/functions` (running the same `packages/shared` rules).
 
 ## Architecture rules (non-negotiable)
 
@@ -131,6 +133,8 @@ web pages P01–P03 on `pay.anveshlabs.com`).
   20 px side margins; cards radius 16, sheets radius 28.
 - **Accessibility:** every pressable has `accessibilityRole` + `accessibilityLabel`; font scale up to 1.3×.
 - **Parents never install anything.** Anything a parent sees is a WhatsApp message or a web page.
+- **Parent links carry tokens only** (`payLink(student.payToken)`, `receiptLink(payment.receiptToken)`), never ids
+  or receipt numbers. A parent who stopped messages (`canMessage`) is never messaged.
 - **Mascot:** the Gurukool owl (spectacles, saffron scarf). Source art in `assets/brand/`. Never draw it in code.
 - Light mode only for v1.
 

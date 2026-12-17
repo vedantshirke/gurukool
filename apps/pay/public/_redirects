@@ -1,0 +1,3 @@
+# Cloudflare Pages (spec 102): every pay and receipt link is served by the single-page app.
+/f/*  /index.html  200
+/r/*  /index.html  200
