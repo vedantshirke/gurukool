@@ -82,13 +82,13 @@ describe('reminder queue (AC-002.4)', () => {
 });
 
 describe('messages and links', () => {
-  const vars = { class: "Sunita's Classes", student: 'Aarav', amount: '₹1,500', month: 'November', link: payLink('d_1') };
+  const vars = { class: "Sunita's Classes", student: 'Aarav', amount: '₹1,500', month: 'November', link: payLink('Ab3dE6gH9jK1') };
   it('renders in the parent language with the pay link', () => {
     expect(renderMessage('feeDue', 'en', vars)).toBe(
-      "Namaste! A gentle reminder from Sunita's Classes: Aarav's tuition fee of ₹1,500 for November is due today.\nPay here: https://pay.anveshlabs.com/f/d_1",
+      "Namaste! A gentle reminder from Sunita's Classes: Aarav's tuition fee of ₹1,500 for November is due today.\nPay here: https://pay.anveshlabs.com/f/Ab3dE6gH9jK1",
     );
     expect(renderMessage('feeFollowUp', 'mr', { ...vars, month: monthName('2026-11', 'mr') })).toContain('नोव्हेंबर महिन्याची ₹1,500 फी');
-    expect(renderMessage('receipt', 'hi', { ...vars, link: receiptLink('p_1') })).toContain('रसीद: https://pay.anveshlabs.com/r/p_1');
+    expect(renderMessage('receipt', 'hi', { ...vars, link: receiptLink('Zx9yW8vU7tS6') })).toContain('रसीद: https://pay.anveshlabs.com/r/Zx9yW8vU7tS6');
   });
   it('drops the link line when there is no link', () => {
     const m = renderMessage('feeFollowUp', 'en', { ...vars, link: undefined });
@@ -107,7 +107,12 @@ describe('messages and links', () => {
     expect(monthList(['2026-10', '2026-11'], 'hi')).toBe('अक्टूबर और नवंबर');
     expect(monthList(['2026-11'], 'en')).toBe('November');
   });
-  it('a combined pay link carries every due', () => expect(payLink(['d_1', 'd_8'])).toBe('https://pay.anveshlabs.com/f/d_1.d_8'));
+  it('pay and receipt links carry tokens only (spec 102)', () => {
+    expect(payLink('Ab3dE6gH9jK1')).toBe('https://pay.anveshlabs.com/f/Ab3dE6gH9jK1');
+    expect(receiptLink('Zx9yW8vU7tS6')).toBe('https://pay.anveshlabs.com/r/Zx9yW8vU7tS6');
+    expect(payLink(undefined)).toBeUndefined();
+    expect(receiptLink(undefined)).toBeUndefined();
+  });
 });
 
 describe('monthlyReport (AC-002.7)', () => {

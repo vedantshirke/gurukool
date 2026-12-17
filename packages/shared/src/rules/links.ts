@@ -9,11 +9,11 @@ export function waLink(phoneE164: string, text: string): string {
 }
 
 /**
- * Parent pay page (P01) for one due or several of one student's dues (a combined reminder) — the page shows the
- * total and pays it in one UPI request. Spec 102 swaps the ids for an opaque token.
+ * Parent pay page (P01) for a student (spec 102): every open due up to this month, so one stable link serves every
+ * reminder. No token (a hand-built fixture) → no link.
  */
-export const payLink = (dueIds: string | string[]) =>
-  `${PAY_BASE_URL}/f/${(Array.isArray(dueIds) ? dueIds : [dueIds]).map(encodeURIComponent).join('.')}`;
+export const payLink = (payToken: string | undefined) => (payToken ? `${PAY_BASE_URL}/f/${encodeURIComponent(payToken)}` : undefined);
 
-/** Parent receipt page for a payment (P03). */
-export const receiptLink = (paymentId: string) => `${PAY_BASE_URL}/r/${encodeURIComponent(paymentId)}`;
+/** Parent receipt page for a payment (P03). Never the receipt number, which is guessable. */
+export const receiptLink = (receiptToken: string | undefined) =>
+  receiptToken ? `${PAY_BASE_URL}/r/${encodeURIComponent(receiptToken)}` : undefined;

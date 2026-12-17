@@ -99,6 +99,9 @@ export function rowToStudent(r: StudentRow): Student {
     dueDay: r.due_day,
     joinedOn: r.joined_on,
     active: r.active,
+    payToken: opt(r.pay_token ?? null),
+    parentOptedOutAt: opt(r.parent_opted_out_at ?? null),
+    deletionRequestedAt: opt(r.deletion_requested_at ?? null),
   });
 }
 
@@ -143,6 +146,7 @@ export function rowToPayment(r: PaymentRow): Payment {
     receivedOn: r.received_on,
     receiptNo: r.receipt_no,
     utrLast4: opt(r.utr_last4),
+    receiptToken: opt(r.receipt_token ?? null),
   });
 }
 
@@ -152,7 +156,8 @@ export function rowToNotification(r: NotificationRow): AppNotification {
     kind: r.kind,
     createdAt: r.created_at,
     readAt: opt(r.read_at),
-    dueId: r.due_id,
+    dueId: opt(r.due_id),
     paymentId: opt(r.payment_id),
+    studentId: opt(r.student_id ?? null),
   });
 }

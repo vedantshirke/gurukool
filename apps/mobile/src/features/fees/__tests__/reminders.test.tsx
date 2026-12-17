@@ -52,7 +52,8 @@ describe('G10 Send reminders (AC-002.4)', () => {
     await fireEvent.press(await screen.findByRole('button', { name: /^Send to Tanvi's parent · 3 of 7/ }));
     await waitFor(() => expect(opened).toHaveLength(1));
     expect(opened[0]!.text).toContain("Tanvi Shinde's fee of ₹2,400 for October and November is still pending.");
-    expect(opened[0]!.text).toMatch(/pay\.anveshlabs\.com\/f\/[^.\s]+\.[^.\s]+/);
+    // Spec 102: one link for the student (its page shows both months), never due ids.
+    expect(opened[0]!.text).toContain('https://pay.anveshlabs.com/f/SeedPayToks3');
     expect(store.state.reminderLogs.map((r) => r.dueId)).toHaveLength(2);
   });
 

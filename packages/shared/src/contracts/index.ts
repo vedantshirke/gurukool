@@ -72,6 +72,12 @@ export const Batch = z.object({
 });
 export type Batch = z.infer<typeof Batch>;
 
+/**
+ * Token in a parent page link (spec 102): 12 random [A-Za-z0-9] made by the database (the mock makes its own).
+ * Optional in the contracts so hand-built fixtures stay valid; every stored student and payment has one.
+ */
+export const PayToken = z.string().regex(/^[A-Za-z0-9]{12}$/);
+
 export const Student = z.object({
   id: Id,
   batchId: Id,
@@ -85,6 +91,12 @@ export const Student = z.object({
   dueDay: z.number().int().min(1).max(28),
   joinedOn: IsoDate,
   active: z.boolean(),
+  /** Spec 102: the student's pay page, https://pay.anveshlabs.com/f/<payToken>. */
+  payToken: PayToken.optional(),
+  /** Spec 102: the parent stopped Gurukool messages (P01 footer); never message them. */
+  parentOptedOutAt: IsoDateTime.optional(),
+  /** Spec 102: the parent asked for this student's data to be deleted (P01 footer). */
+  deletionRequestedAt: IsoDateTime.optional(),
 });
 export type Student = z.infer<typeof Student>;
 
@@ -115,6 +127,8 @@ export const Payment = z.object({
   receiptNo: z.string().min(1),
   /** Last 4 digits of the UPI reference, copied from the parent's claim when the tutor confirms it. */
   utrLast4: z.string().regex(/^\d{4}$/).optional(),
+  /** Spec 102: the parent's receipt page, https://pay.anveshlabs.com/r/<receiptToken>. */
+  receiptToken: PayToken.optional(),
 });
 export type Payment = z.infer<typeof Payment>;
 
@@ -170,14 +184,18 @@ export const ReminderLog = z.object({
 export type ReminderLog = z.infer<typeof ReminderLog>;
 
 /** In-app feed item (G14). Push notifications come with spec 106. */
-export const AppNotification = z.object({
-  id: Id,
-  kind: z.enum(['claim', 'payment']),
-  createdAt: IsoDateTime,
-  readAt: IsoDateTime.optional(),
-  dueId: Id,
-  paymentId: Id.optional(),
-});
+/** Fee events carry the due; a parent's page actions (spec 102) carry the student. */
+export const AppNotification = z
+  .object({
+    id: Id,
+    kind: z.enum(['claim', 'payment', 'opt_out', 'opt_in', 'deletion_request']),
+    createdAt: IsoDateTime,
+    readAt: IsoDateTime.optional(),
+    dueId: Id.optional(),
+    paymentId: Id.optional(),
+    studentId: Id.optional(),
+  })
+  .refine((n) => (n.kind === 'claim' || n.kind === 'payment' ? n.dueId !== undefined : n.studentId !== undefined), 'a fee notification needs its due; a parent notification its student');
 export type AppNotification = z.infer<typeof AppNotification>;
 
 /** A Pro subscription the paywall sells (spec 006; Play Billing products in spec 105). */

@@ -15,7 +15,8 @@ export function useNotificationFeed() {
   const list = useNotificationsList();
   const students = useStudents();
   const items = list.data ?? [];
-  const dues = useQueries({ queries: [...new Set(items.map((n) => n.dueId))].map((id) => ({ queryKey: qk.due(id), queryFn: () => fees.due(id) })) });
+  const dueIds = [...new Set(items.flatMap((n) => (n.dueId ? [n.dueId] : [])))];
+  const dues = useQueries({ queries: dueIds.map((id) => ({ queryKey: qk.due(id), queryFn: () => fees.due(id) })) });
   const payments = useQueries({
     queries: items.flatMap((n) => (n.paymentId ? [n.paymentId] : [])).map((id) => ({ queryKey: qk.payment(id), queryFn: () => fees.payment(id) })),
   });
@@ -29,7 +30,7 @@ export function useNotificationFeed() {
   const payById = new Map(payments.flatMap((q) => (q.data ? [[q.data.id, q.data] as const] : [])));
   const studentById = new Map((students.data ?? []).map((s) => [s.id, s]));
   const rows = items.flatMap((n) => {
-    const due = dueById.get(n.dueId);
+    const due = n.dueId ? dueById.get(n.dueId) : undefined;
     const student = due ? studentById.get(due.studentId) : undefined;
     if (!due || !student) return [];
     return [{ n, due, student, payment: n.paymentId ? payById.get(n.paymentId) : undefined, day: istDateOf(n.createdAt), isNew: !n.readAt }];
