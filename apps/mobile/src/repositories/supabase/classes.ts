@@ -47,6 +47,10 @@ export function createSupabaseStudents(client: SupabaseClient): StudentRepositor
       const { id: _id, active: _active, ...valid } = Student.parse({ ...input, id: 'new', active: true });
       return rowToStudent(one(await client.from('students').insert(studentToRow(valid)).select('*').single<StudentRow>(), 'create student'));
     },
+    async delete(id) {
+      // delete_student checks the student is the caller's and removes dues, payments and notifications with it.
+      check(await client.rpc('delete_student', { p_student_id: id }), 'delete student');
+    },
     async update(id, patch) {
       const current = await get(id);
       if (!current) throw new Error(`No student ${id}`);
