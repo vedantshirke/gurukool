@@ -138,6 +138,18 @@ describe('AC-101.4 claims', () => {
     });
   });
 
+  it('a second "I\'ve paid" changes nothing: one notification, the first claim time', async () => {
+    const T = await newTutor(db, 'Twice');
+    await newStudent(db, T.userId);
+    await as(db, T.userId, async (tx) => {
+      const [d] = await dues(tx, '2026-11');
+      const first = await claim(tx, d!.id, '1111');
+      const again = await claim(tx, d!.id, '2222');
+      expect(again).toMatchObject({ status: 'claimed', claimed_at: first.claimed_at, claim_utr_last4: '1111' });
+      expect(await count(tx, `select * from notifications where kind = 'claim' and due_id = $1`, [d!.id])).toBe(1);
+    });
+  });
+
   it('reject → due (or partial), claim cleared; only a claimed due can be rejected', async () => {
     const T = await newTutor(db, 'Reject');
     await newStudent(db, T.userId);

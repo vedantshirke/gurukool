@@ -62,7 +62,7 @@ granted to `authenticated` unless noted). Each runs in one transaction, so a due
 | `reject_claim(due_id)` | back to `due` (or `partial` if something was paid), clears the claim; the parent isn't told | `not_claimed` |
 | `waive_due(due_id)` | status `waived` | `not_waivable` (paid) |
 | `mark_notifications_read()` | sets `read_at` on the caller's unread notifications | — |
-| `claim_due(due_id, utr_last4)` | status `claimed`, `claimed_at`, a `claim` notification. **service_role only** (102's Edge Function). An `authenticated` caller is allowed only for their own due **and** when the `dev_flags` table has a `debug_claims` row (local seed and `gurukool-dev` only — never production) | `not_claimable` (paid / waived) |
+| `claim_due(due_id, utr_last4)` | status `claimed`, `claimed_at`, a `claim` notification; a due that is already claimed is returned unchanged (a parent tapping twice). **service_role only** (102's Edge Function). An `authenticated` caller is allowed only for their own due **and** when the `dev_flags` table has a `debug_claims` row (local seed and `gurukool-dev` only — never production) | `not_claimable` (paid / waived) |
 | `create_monthly_dues(period)` | `ensure_dues` for every tutor; **not** granted to app roles | — |
 
 **Nightly job:** `pg_cron` runs `create_monthly_dues(<current IST month>)` every day at 00:05 IST (18:35 UTC).

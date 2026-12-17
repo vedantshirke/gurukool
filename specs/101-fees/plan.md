@@ -31,6 +31,8 @@ suite in CI, then `gurukool-dev`.
   `confirm_claim`, `reject_claim`, `waive_due`, `claim_due`, `mark_notifications_read`, `create_monthly_dues`;
   execute grants.
 - `migrations/20261216000300_fees_cron.sql` — the nightly job (guarded).
+- `migrations/20261217000100_fees_review.sql` — review fixes: a repeated claim is a no-op; covering indexes for the
+  composite foreign keys (replacing single-column ones).
 - `scripts/seed-data.ts` — adds `the debug_claims dev flag` to the local seed; `seed.sql` regenerated.
 - `tests/harness.ts` — `newStudent()` helper.
 - `tests/dues-parity.test.ts`, `tests/fees.test.ts` (functions, states, receipts, races), `tests/fees-rls.test.ts`.

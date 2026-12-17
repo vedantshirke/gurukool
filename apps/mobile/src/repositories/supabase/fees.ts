@@ -89,9 +89,12 @@ export function createSupabaseFees(client: SupabaseClient): FeeRepository {
       return r ? rowToPayment(r) : null;
     },
     async payments(period) {
-      const ids = rows(await client.from('dues').select('id').eq('period', period), 'dues of month').map((d) => (d as { id: string }).id);
-      if (ids.length === 0) return [];
-      return rows(await client.from('payments').select('*').in('due_id', ids).order('created_at').order('id'), 'payments').map((p) => rowToPayment(p as PaymentRow));
+      // One query, filtered through the due's month (an inner join), so the request stays small however many
+      // students there are. The joined `dues` key is dropped by the contract parse.
+      return rows(
+        await client.from('payments').select('*, dues!inner(period)').eq('dues.period', period).order('created_at').order('id'),
+        'payments',
+      ).map((p) => rowToPayment(p as PaymentRow));
     },
     async paymentsForDue(dueId) {
       if (!isUuid(dueId)) return [];

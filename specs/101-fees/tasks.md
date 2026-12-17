@@ -10,6 +10,7 @@
 - [x] T-8 Hybrid: fees and notifications from Supabase, mirror only batches and students; live fixture claims via `claim_due` — files: repositories/supabase/hybrid.ts, index.ts, __tests__/hybrid.test.ts, __tests__/contract.live.test.ts — AC: 101.8, 101.10
 - [x] T-9 Debug menu in supabase mode: server-backed "Seed overdue fees" and "Parent claims a due" — files: debug/actions.ts, debug/DebugMenuScreen.tsx — AC: 101.9
 - [x] T-10 CI: cron job assertion; docs (README Backend, specs index, CLAUDE.md); apply migrations to `gurukool-dev` and insert the `debug_claims` dev flag there — AC: 101.7, process rule
+- [x] T-12 Review fixes (17 Dec 2026): `payments(period)` is one query joined through the due's month (no id list in the URL, which broke past a few hundred students); a second `claim_due` on a claimed due changes nothing; covering indexes for all composite foreign keys + a test that every foreign key has one — files: supabase/migrations/…20261217000100_fees_review.sql, supabase/tests/indexes.test.ts, supabase/tests/fees.test.ts, repositories/supabase/fees.ts, __tests__/fees.test.ts — AC: 101.3, 101.4, 101.8
 - [ ] T-11 Verify: CI green; device checks for AC-101.9 on `gurukool-dev`, recorded below — AC: all
 
 ## Verification
