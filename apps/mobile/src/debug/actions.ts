@@ -78,6 +78,29 @@ export const debugActions = {
     refresh(ctx);
   },
 
+  /**
+   * Supabase mode (spec 101): last and this month's dues on the server, one claimed by the "parent" (dev backends with
+   * the debug_claims dev flag only) and one paid by UPI. Returns a note when the claim step was refused.
+   */
+  async seedOverdueOnServer(ctx: DebugContext, repos: Repositories): Promise<string | null> {
+    const today = clock.todayIST();
+    const current = today.slice(0, 7);
+    await repos.fees.dues(previousPeriod(today));
+    const open = (await repos.fees.dues(current)).filter((d) => d.status === 'due');
+    const [claimed, paid] = open;
+    let note: string | null = null;
+    if (claimed && repos.devTools) {
+      try {
+        await repos.devTools.claimDue(claimed.id, '4821');
+      } catch (e) {
+        note = e instanceof Error ? e.message : String(e);
+      }
+    }
+    if (paid) await repos.fees.recordPayment(paid.id, { amount: paid.amount, method: 'upi', receivedOn: today });
+    refresh(ctx);
+    return note;
+  },
+
   /** Supabase mode: signs out and clears this phone (the account stays on the server). */
   async signOutAndClear(ctx: DebugContext, repos: Repositories) {
     await repos.auth.signOut();

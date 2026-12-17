@@ -67,3 +67,41 @@ export const TUTOR_EDITABLE_COLUMNS = [
 export type TutorWrite = Partial<Pick<TutorRow, (typeof TUTOR_EDITABLE_COLUMNS)[number]>>;
 export type BatchWrite = Partial<Omit<BatchRow, 'id' | 'tutor_id' | 'created_at' | 'updated_at'>>;
 export type StudentWrite = Partial<Omit<StudentRow, 'id' | 'tutor_id' | 'created_at' | 'updated_at'>>;
+
+export type DueRow = {
+  id: string;
+  tutor_id: string;
+  student_id: string;
+  period: string;
+  amount: number;
+  amount_paid: number;
+  due_date: string;
+  status: string;
+  claimed_at: string | null;
+  claim_utr_last4: string | null;
+  paid_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type PaymentRow = {
+  id: string;
+  tutor_id: string;
+  due_id: string;
+  amount: number;
+  method: string;
+  received_on: string;
+  receipt_no: string;
+  utr_last4: string | null;
+  created_at: string;
+};
+
+export type NotificationRow = {
+  id: string;
+  tutor_id: string;
+  kind: string;
+  due_id: string;
+  payment_id: string | null;
+  created_at: string;
+  read_at: string | null;
+};

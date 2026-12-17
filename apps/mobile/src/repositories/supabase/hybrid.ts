@@ -1,16 +1,25 @@
 /**
- * Hybrid repositories for EXPO_PUBLIC_DATA_SOURCE=supabase (spec 100): auth, tutor, settings, batches and students
- * on Supabase; fees, reminders, notifications, attendance, calendar and billing still on the mock until specs
- * 101–105.
+ * Hybrid repositories for EXPO_PUBLIC_DATA_SOURCE=supabase: auth, tutor, settings, batches, students (spec 100),
+ * fees and notifications (spec 101) on Supabase; reminders, attendance, calendar and billing still on the mock until
+ * specs 103–105.
  *
  * The server's tutor, batches and students are mirrored into the mock store (after sign-in, on launch with a saved
- * session, and after every write), so mock fees and attendance see the same students. Mock-backed calls wait for
+ * session, and after every write), so mock attendance and calendar see the same students. Mock-backed calls wait for
  * the first mirror. The plan stays the mock billing's (debug Pro switches) until spec 105 puts it on the server.
  */
 import { Tutor, type Batch, type Student } from '@gurukool/shared';
 
 import { createMockRepositories, newAccountState, type MockStore } from '../mock';
-import type { AuthRepository, BatchRepository, Repositories, SettingsRepository, StudentRepository, TutorRepository } from '../types';
+import type {
+  AuthRepository,
+  BatchRepository,
+  FeeRepository,
+  NotificationRepository,
+  Repositories,
+  SettingsRepository,
+  StudentRepository,
+  TutorRepository,
+} from '../types';
 
 export type ServerRepos = {
   auth: AuthRepository;
@@ -18,6 +27,8 @@ export type ServerRepos = {
   settings: SettingsRepository;
   batches: BatchRepository & { all(): Promise<Batch[]> };
   students: StudentRepository;
+  fees: FeeRepository;
+  notifications: NotificationRepository;
 };
 
 const PLAN_KEYS = ['plan', 'planRenewsAt', 'planPeriod', 'planCancelled', 'planSwitchTo'] as const;
@@ -37,7 +48,7 @@ export function createHybridRepositories(server: ServerRepos, store: MockStore):
   const mock = createMockRepositories(store);
   let ready: Promise<void> = Promise.resolve();
 
-  /** Copies the signed-in account into the mock store; keeps mock-only data (dues, attendance…) for the same account. */
+  /** Copies the signed-in account into the mock store; keeps mock-only data (attendance, calendar…) for the same account. */
   async function mirror(): Promise<void> {
     const session = await server.auth.session();
     if (!session) {
@@ -107,9 +118,9 @@ export function createHybridRepositories(server: ServerRepos, store: MockStore):
     settings: { reminders: server.settings.reminders, setReminders: write(server.settings.setReminders) },
     batches: { list: server.batches.list, create: write(server.batches.create), update: write(server.batches.update) },
     students: { list: server.students.list, get: server.students.get, create: write(server.students.create), update: write(server.students.update) },
-    fees: gated(mock.fees),
+    fees: server.fees,
     reminders: gated(mock.reminders),
-    notifications: gated(mock.notifications),
+    notifications: server.notifications,
     attendance: gated(mock.attendance),
     calendar: gated(mock.calendar),
     billing: gated(mock.billing),

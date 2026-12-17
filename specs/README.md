@@ -36,7 +36,7 @@ Screen IDs match the design canvas ("Gurukool — Complete App Design") and Figm
 | # | Spec | Replaces mock | Depends on |
 |---|---|---|---|
 | 100 | [Supabase foundation](100-supabase/spec.md) — schema + RLS (one tutor per class), phone sign-in (test numbers; MSG91 later), seed, hybrid adapters, CI | auth, tutor, settings, batches, students | 006 |
-| 101 | Fees backend — monthly dues job (pg_cron), claims, payments, receipts PDF | fees | 100 |
+| 101 | [Fees backend](101-fees/spec.md) — dues (nightly pg_cron job), claims, payments, receipt numbers, notifications | fees, notifications | 100 |
 | 102 | Parent web pages (`apps/pay`, P01–P03) on pay.anveshlabs.com | — | 101 |
 | 103 | Attendance and calendar backend | attendance, calendar | 100 |
 | 104 | WhatsApp — `wa.me` queue (free) and Cloud API utility templates (Pro) | reminders | 101 |

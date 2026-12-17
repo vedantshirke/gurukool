@@ -2,8 +2,8 @@
  * Row ↔ contract mapping (spec 100). Reads are parsed with the zod contracts, so a bad row throws here instead of
  * reaching a screen. Writes map only the keys present in the patch; a key present with `undefined` clears the column.
  */
-import { Batch, ReminderSettings, Student, Tutor } from '../contracts';
-import type { BatchRow, BatchWrite, StudentRow, StudentWrite, TutorRow, TutorWrite } from './rows';
+import { AppNotification, Batch, Due, Payment, ReminderSettings, Student, Tutor } from '../contracts';
+import type { BatchRow, BatchWrite, DueRow, NotificationRow, PaymentRow, StudentRow, StudentWrite, TutorRow, TutorWrite } from './rows';
 
 const opt = <T>(v: T | null): T | undefined => (v === null ? undefined : v);
 const orNull = <T>(v: T | undefined): T | null => (v === undefined ? null : v);
@@ -116,4 +116,43 @@ export function studentToRow(s: Partial<Omit<Student, 'id'>>): StudentWrite {
   put(s, out, 'joinedOn', 'joined_on');
   put(s, out, 'active', 'active');
   return out;
+}
+
+/** Spec 101: fees. Bigints may arrive as strings from some drivers; money is always a number of paise here. */
+export function rowToDue(r: DueRow): Due {
+  return Due.parse({
+    id: r.id,
+    studentId: r.student_id,
+    period: r.period,
+    amount: Number(r.amount),
+    amountPaid: Number(r.amount_paid),
+    dueDate: r.due_date,
+    status: r.status,
+    claimedAt: opt(r.claimed_at),
+    claimUtrLast4: opt(r.claim_utr_last4),
+    paidAt: opt(r.paid_at),
+  });
+}
+
+export function rowToPayment(r: PaymentRow): Payment {
+  return Payment.parse({
+    id: r.id,
+    dueId: r.due_id,
+    amount: Number(r.amount),
+    method: r.method,
+    receivedOn: r.received_on,
+    receiptNo: r.receipt_no,
+    utrLast4: opt(r.utr_last4),
+  });
+}
+
+export function rowToNotification(r: NotificationRow): AppNotification {
+  return AppNotification.parse({
+    id: r.id,
+    kind: r.kind,
+    createdAt: r.created_at,
+    readAt: opt(r.read_at),
+    dueId: r.due_id,
+    paymentId: opt(r.payment_id),
+  });
 }

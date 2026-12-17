@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_REMINDER_SETTINGS } from '../rules/reminders';
 import { designedSeed } from '../seed/designed';
-import { batchToRow, rowToBatch, rowToReminderSettings, rowToStudent, rowToTutor, studentToRow, tutorPatchToRow } from './mappers';
-import type { BatchRow, StudentRow, TutorRow } from './rows';
+import { batchToRow, rowToBatch, rowToDue, rowToNotification, rowToPayment, rowToReminderSettings, rowToStudent, rowToTutor, studentToRow, tutorPatchToRow } from './mappers';
+import type { BatchRow, DueRow, NotificationRow, PaymentRow, StudentRow, TutorRow } from './rows';
 
 const { tutor, batches, students } = designedSeed();
 const TS = '2026-06-01T04:30:00+00:00';
@@ -68,5 +68,23 @@ describe('batch and student rows', () => {
 
   it('rejects an invalid student row', () => {
     expect(() => rowToStudent({ ...studentRow, due_day: 31 })).toThrow();
+  });
+});
+
+describe('fee rows (spec 101)', () => {
+  const due: DueRow = { id: 'd1', tutor_id: 't1', student_id: 's1', period: '2026-11', amount: 120000, amount_paid: 20000, due_date: '2026-11-05', status: 'claimed', claimed_at: '2026-11-17T15:12:00+00:00', claim_utr_last4: '4821', paid_at: null, created_at: TS, updated_at: TS };
+
+  it('maps a due, nulls to undefined, string bigints to numbers', () => {
+    expect(rowToDue(due)).toEqual({ id: 'd1', studentId: 's1', period: '2026-11', amount: 120000, amountPaid: 20000, dueDate: '2026-11-05', status: 'claimed', claimedAt: '2026-11-17T15:12:00+00:00', claimUtrLast4: '4821' });
+    expect(rowToDue({ ...due, amount: '120000' as unknown as number, status: 'due', claimed_at: null, claim_utr_last4: null }).amount).toBe(120000);
+    expect(() => rowToDue({ ...due, status: 'lost' })).toThrow();
+  });
+
+  it('maps a payment and a notification', () => {
+    const p: PaymentRow = { id: 'p1', tutor_id: 't1', due_id: 'd1', amount: 100000, method: 'upi', received_on: '2026-11-20', receipt_no: 'GK-2026-1001', utr_last4: '4821', created_at: TS };
+    expect(rowToPayment(p)).toEqual({ id: 'p1', dueId: 'd1', amount: 100000, method: 'upi', receivedOn: '2026-11-20', receiptNo: 'GK-2026-1001', utrLast4: '4821' });
+    expect(rowToPayment({ ...p, utr_last4: null }).utrLast4).toBeUndefined();
+    const n: NotificationRow = { id: 'n1', tutor_id: 't1', kind: 'payment', due_id: 'd1', payment_id: 'p1', created_at: TS, read_at: null };
+    expect(rowToNotification(n)).toEqual({ id: 'n1', kind: 'payment', createdAt: TS, dueId: 'd1', paymentId: 'p1' });
   });
 });

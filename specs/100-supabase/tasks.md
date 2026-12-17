@@ -16,7 +16,7 @@
 - [x] T-14 CI: check job + Supabase job — files: .github/workflows/ci.yml — AC: 100.12
 - [x] T-15 Docs and environments: `with-env.js`, `mobile:local` / `mobile:cloud`, `.env.example`s, README "Backend" section (local stack, `gurukool-dev`, dashboard phone settings, test numbers, emulator URL), CLAUDE.md phase + layout, specs index; push migrations to `gurukool-dev` — AC: 100.14, process rule
 - [ ] T-16 **Deferred to before the closed test (107).** Real SMS: DLT registration (entity, sender ID, OTP template); MSG91 account; Edge Function `send-sms` (verify hook signature, call MSG91; secrets `SEND_SMS_HOOK_SECRET`, `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID`); enable the Send SMS hook on the hosted project; remove or expire test numbers before launch — AC: none in 100 (107 adds its own)
-- [ ] T-17 Verify: CI green on the PR ✅; mock mode unchanged (web walkthrough); device checks for AC-100.6–100.10 on `gurukool-dev` and the local stack, recorded below — AC: all
+- [ ] T-17 **Deferred (16 Dec 2026, Vedant will test later; spec 101 started meanwhile).** Verify: CI green on the PR ✅; mock mode unchanged (web walkthrough); device checks for AC-100.6–100.10 on `gurukool-dev` and the local stack, recorded below — AC: all
 
 ## Verification
 

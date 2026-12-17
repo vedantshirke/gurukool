@@ -2,15 +2,19 @@
  * The repository contract suite against a live Supabase stack (spec 100, AC-100.6, 100.8, 100.9, 100.11).
  * Runs in CI after `supabase start` (seeded: Sunita's test number owns the designed account). Skipped without
  * SUPABASE_TEST_URL / SUPABASE_TEST_PUBLISHABLE_KEY. Test numbers and code: supabase/config.toml.
+ *
+ * Spec 101: SUPABASE_TEST_SERVICE_KEY (the local stack's service key, CI only — never in the app) claims dues the way
+ * the parent page will, and clears Sunita's fees before each contract test so each starts from fresh dues.
  */
 import { createClient } from '@supabase/supabase-js';
 
-import { createMockStore, freshState, simulateParentClaim } from '../../mock';
+import { createMockStore, freshState } from '../../mock';
 import { runRepositoryContract } from '../../testing/contract';
 import { createSupabaseRepositories } from '../index';
 
 const url = process.env.SUPABASE_TEST_URL;
 const key = process.env.SUPABASE_TEST_PUBLISHABLE_KEY;
+const serviceKey = process.env.SUPABASE_TEST_SERVICE_KEY;
 const SUNITA = '+919822041410';
 const CODE = '123456';
 
@@ -33,6 +37,25 @@ function withThrottle<T extends { auth: { requestOtp(phone: string): Promise<{ r
 
 const newClient = () => createClient(url!, key!, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
 
+const service = () => createClient(url!, serviceKey!, { auth: { persistSession: false, autoRefreshToken: false } });
+
+/** A parent's "I've paid", as the pay page's Edge Function will do it (service role). */
+async function parentClaims(dueId: string) {
+  const { error } = await service().rpc('claim_due', { p_due_id: dueId, p_utr_last4: '4821' });
+  if (error) throw new Error(`claim_due: ${error.message}`);
+}
+
+/** Clears a tutor's fees (notifications, payments, dues, receipt numbers) so a test starts from fresh dues. */
+async function clearFees(phone: string) {
+  const db = service();
+  const { data: tutor } = await db.from('tutors').select('id').eq('phone', phone).maybeSingle<{ id: string }>();
+  if (!tutor) return;
+  for (const table of ['notifications', 'payments', 'dues', 'receipt_counters']) {
+    const { error } = await db.from(table).delete().eq('tutor_id', tutor.id);
+    if (error) throw new Error(`clear ${table}: ${error.message}`);
+  }
+}
+
 async function signedIn(phone: string) {
   const store = createMockStore(freshState());
   const repos = withThrottle(createSupabaseRepositories(newClient(), store));
@@ -42,8 +65,8 @@ async function signedIn(phone: string) {
   return { repos, store };
 }
 
-if (!url || !key) {
-  describe.skip('Supabase live tests (set SUPABASE_TEST_URL and SUPABASE_TEST_PUBLISHABLE_KEY)', () => {
+if (!url || !key || !serviceKey) {
+  describe.skip('Supabase live tests (set SUPABASE_TEST_URL, SUPABASE_TEST_PUBLISHABLE_KEY and SUPABASE_TEST_SERVICE_KEY)', () => {
     it('skipped', () => {});
   });
 } else {
@@ -58,12 +81,13 @@ if (!url || !key) {
   });
 
   runRepositoryContract('supabase (hybrid, live)', async () => {
+    await clearFees(SUNITA);
     const { repos, store } = await signedIn(SUNITA);
     return {
       repos,
       knownPhone: SUNITA,
       otpCode: CODE,
-      markClaimed: async (dueId) => simulateParentClaim(store, dueId, '2026-11-17T20:42:00+05:30', '4821'),
+      markClaimed: parentClaims,
       nextPurchase: (outcome) => {
         store.state.billing.next = outcome;
       },

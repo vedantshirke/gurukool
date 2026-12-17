@@ -3,7 +3,7 @@ import type { Plan } from '@gurukool/shared';
    screen. Copy is hard-coded on purpose: users never see this screen. */
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, type Href } from 'expo-router';
-import { type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Pills, Screen, StatusChip, Text } from '@/components/ui';
@@ -39,6 +39,7 @@ export function DebugMenuScreen() {
   const queryClient = useQueryClient();
   const ctx = { queryClient };
   const repos = useRepositories();
+  const [serverNote, setServerNote] = useState<string | null>(null);
   const { today, dayOffset, plan, nextPurchase, account } = useDevState();
 
   return (
@@ -93,7 +94,20 @@ export function DebugMenuScreen() {
       </Section>
 
       <Section title="Data">
-        <Button kind="secondary" label="Seed overdue fees" onPress={() => debugActions.seedOverdue(ctx)} />
+        <Button
+          kind="secondary"
+          label="Seed overdue fees"
+          onPress={() =>
+            SERVER
+              ? void debugActions.seedOverdueOnServer(ctx, repos).then((note) => setServerNote(note))
+              : debugActions.seedOverdue(ctx)
+          }
+        />
+        {serverNote ? (
+          <Text variant="caption" color="ink2">
+            {serverNote}
+          </Text>
+        ) : null}
         <Button kind="secondary" label="Seed calendar & attendance" onPress={() => debugActions.seedCalendar(ctx)} />
         {SERVER ? (
           <>
