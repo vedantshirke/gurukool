@@ -293,7 +293,8 @@
       "noUpi": "Add your UPI ID first, so the message carries a pay link.",
       "addUpi": "Add UPI ID",
       "whatsappMissing": "WhatsApp isn't installed on this phone.",
-      "parentA11y": "{{name}}, {{parent}}, {{amount}}, {{state}}"
+      "parentA11y": "{{name}}, {{parent}}, {{amount}}, {{state}}",
+      "stopped": "Not in this list — stopped Gurukool messages: {{names}}."
     },
     "record": {
       "title": "Record payment for {{name}}",
@@ -350,7 +351,13 @@
       "payment": "{{name}}'s fee received · {{amount}}",
       "paymentSub": "Receipt ready to send",
       "remindersReady": "Reminders for {{count}} parents are ready",
-      "remindersReadySub": "{{month}} fees"
+      "remindersReadySub": "{{month}} fees",
+      "optOut": "{{parent}} stopped messages",
+      "optOutSub": "For {{name}}. Gurukool won't message them.",
+      "optIn": "{{parent}} turned messages back on",
+      "optInSub": "For {{name}}.",
+      "deletion": "{{parent}} asked to delete their data",
+      "deletionSub": "For {{name}}. Open to delete."
     }
   },
   "students": {
@@ -478,7 +485,13 @@
       "attendanceLeave": "{{count}} on leave",
       "attendanceNone": "No classes marked yet",
       "addLeave": "Add leave",
-      "onLeaveTill": "On leave till {{date}}"
+      "onLeaveTill": "On leave till {{date}}",
+      "optedOut": "{{parent}} stopped Gurukool messages on {{date}}. You can still call or message them yourself.",
+      "deletionAsked": "{{parent}} asked on {{date}} to delete {{name}}'s data from Gurukool.",
+      "delete": "Delete student",
+      "deleteConfirm": "Delete {{name}} with all their fees, payments and receipts? This can't be undone.",
+      "deleteYes": "Yes, delete",
+      "deleted": "{{name}} deleted."
     }
   },
   "batches": {

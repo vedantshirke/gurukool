@@ -1,9 +1,9 @@
 /* Debug-menu actions (G99, AC-000.8). They edit the mock "backend" directly, then invalidate every query so the
    UI shows the new state. Never imported by feature code. */
-import { addDays, classOn, defaultMarks, dueFor, hasClass, nextClasses, renewalDate, type Plan } from '@gurukool/shared';
+import { addDays, classOn, defaultMarks, dueFor, hasClass, nextClasses, renewalDate, type Plan, type Student } from '@gurukool/shared';
 import type { QueryClient } from '@tanstack/react-query';
 
-import { mockStore, mockToken, simulateParentClaim, type MockStore } from '@/repositories/mock';
+import { mockStore, mockToken, simulateDeletionRequest, simulateParentClaim, simulateParentMessages, type MockStore } from '@/repositories/mock';
 import type { Repositories } from '@/repositories/types';
 import { clock } from '@/services/clock';
 import { useDevState } from '@/stores/devState';
@@ -99,6 +99,34 @@ export const debugActions = {
     if (paid) await repos.fees.recordPayment(paid.id, { amount: paid.amount, method: 'upi', receivedOn: today });
     refresh(ctx);
     return note;
+  },
+
+  /**
+   * Spec 102: a parent stops Gurukool messages on the pay page (the first active student whose parent still gets
+   * them), or restarts them (the first who stopped). Mock store, or the server's page function in supabase mode.
+   */
+  async parentMessages(ctx: DebugContext, repos: Repositories | null, on: boolean) {
+    const pick = (list: Student[]) => list.find((x) => x.active && (on ? !!x.parentOptedOutAt : !x.parentOptedOutAt));
+    if (repos?.devTools) {
+      const s = pick(await repos.students.list());
+      if (s?.payToken) await repos.devTools.parentMessages(s.payToken, on);
+    } else {
+      const s = pick(storeOf(ctx).state.students);
+      if (s) simulateParentMessages(storeOf(ctx), s.id, on, clock.now().toISOString());
+    }
+    refresh(ctx);
+  },
+
+  /** Spec 102: the first active student's parent asks for their data to be deleted. */
+  async parentRequestsDeletion(ctx: DebugContext, repos: Repositories | null) {
+    if (repos?.devTools) {
+      const s = (await repos.students.list()).find((x) => x.active && x.payToken);
+      if (s?.payToken) await repos.devTools.parentRequestsDeletion(s.payToken);
+    } else {
+      const s = storeOf(ctx).state.students.find((x) => x.active);
+      if (s) simulateDeletionRequest(storeOf(ctx), s.id, clock.now().toISOString());
+    }
+    refresh(ctx);
   },
 
   /** Supabase mode: signs out and clears this phone (the account stays on the server). */

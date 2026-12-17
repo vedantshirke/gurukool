@@ -1,5 +1,5 @@
 /** Fee reads and writes for G08–G11. Joins dues to students/batches here so screens stay presentational. */
-import { feeSummary, homeBuckets, isOverdue, reminderQueue, stillDue, type Batch, type Due, type Payment, type Student } from '@gurukool/shared';
+import { canMessage, feeSummary, homeBuckets, isOverdue, reminderQueue, stillDue, type Batch, type Due, type Payment, type Student } from '@gurukool/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { ChipStatus } from '@/components/ui';
@@ -126,7 +126,7 @@ export function useHome() {
       paid: rows(buckets.paid),
     },
     /** Parents (not dues) left to remind today — one combined message each. */
-    toRemind: queue.filter((q) => !q.sentToday).length,
+    toRemind: queue.filter((q) => !q.sentToday && canMessage(ss.find((s) => s.id === q.studentId) ?? {})).length,
     /** Unread notifications (bell dot + its spoken count). */
     unread: (notifications.data ?? []).filter((n) => !n.readAt).length,
     refetch,

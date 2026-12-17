@@ -33,6 +33,15 @@ export function createSupabaseRepositories(client: SupabaseClient = createSupaba
       const { error } = await client.rpc('claim_due', { p_due_id: dueId, p_utr_last4: utrLast4 ?? null });
       if (error) throw new Error(error.message.includes('not_allowed') ? 'Debug claims are off on this backend (no debug_claims row in dev_flags).' : error.message);
     },
+    // The same functions the pay site calls (anon); a signed-in tutor may call them too.
+    async parentMessages(payToken, on) {
+      const { error } = await client.rpc('set_messages', { p_token: payToken, p_on: on });
+      if (error) throw new Error(error.message);
+    },
+    async parentRequestsDeletion(payToken) {
+      const { error } = await client.rpc('request_deletion', { p_token: payToken });
+      if (error) throw new Error(error.message);
+    },
   };
   return repos;
 }

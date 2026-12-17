@@ -174,3 +174,11 @@ describe('istDateOf', () => {
     expect(istDateOf('2026-11-17T23:59:00+05:30')).toBe('2026-11-17');
   });
 });
+
+describe('canMessage (spec 102)', () => {
+  it('a parent who stopped messages is never messaged', async () => {
+    const { canMessage } = await import('./reminders');
+    expect(canMessage({})).toBe(true);
+    expect(canMessage({ parentOptedOutAt: '2026-12-17T10:00:00+05:30' })).toBe(false);
+  });
+});

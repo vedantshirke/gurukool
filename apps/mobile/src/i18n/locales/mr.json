@@ -293,7 +293,8 @@
       "noUpi": "आधी तुमचा UPI ID टाका, म्हणजे मेसेजमध्ये पेमेंट लिंक जाईल.",
       "addUpi": "UPI ID टाका",
       "whatsappMissing": "या फोनवर WhatsApp नाही.",
-      "parentA11y": "{{name}}, {{parent}}, {{amount}}, {{state}}"
+      "parentA11y": "{{name}}, {{parent}}, {{amount}}, {{state}}",
+      "stopped": "या यादीत नाहीत — Gurukool संदेश बंद केले: {{names}}."
     },
     "record": {
       "title": "{{name}} चे पेमेंट नोंदवा",
@@ -350,7 +351,13 @@
       "payment": "{{name}} ची फी मिळाली · {{amount}}",
       "paymentSub": "पावती पाठवण्यासाठी तयार",
       "remindersReady": "{{count}} पालकांसाठी आठवणी तयार",
-      "remindersReadySub": "{{month}} फी"
+      "remindersReadySub": "{{month}} फी",
+      "optOut": "{{parent}} यांनी संदेश बंद केले",
+      "optOutSub": "{{name}} साठी. Gurukool त्यांना संदेश पाठवणार नाही.",
+      "optIn": "{{parent}} यांनी संदेश पुन्हा सुरू केले",
+      "optInSub": "{{name}} साठी.",
+      "deletion": "{{parent}} यांनी माहिती हटवायला सांगितले",
+      "deletionSub": "{{name}} साठी. हटवण्यासाठी उघडा."
     }
   },
   "students": {
@@ -478,7 +485,13 @@
       "attendanceLeave": "{{count}} रजा",
       "attendanceNone": "अजून हजेरी घेतलेली नाही",
       "addLeave": "रजा जोडा",
-      "onLeaveTill": "{{date}} पर्यंत रजेवर"
+      "onLeaveTill": "{{date}} पर्यंत रजेवर",
+      "optedOut": "{{parent}} यांनी {{date}} रोजी Gurukool संदेश बंद केले. तुम्ही स्वतः त्यांना फोन किंवा संदेश करू शकता.",
+      "deletionAsked": "{{parent}} यांनी {{date}} रोजी {{name}} ची माहिती Gurukool मधून हटवायला सांगितले.",
+      "delete": "विद्यार्थी हटवा",
+      "deleteConfirm": "{{name}} ला सर्व फी, पेमेंट आणि पावत्यांसह हटवायचे? हे परत आणता येणार नाही.",
+      "deleteYes": "हो, हटवा",
+      "deleted": "{{name}} हटवले."
     }
   },
   "batches": {

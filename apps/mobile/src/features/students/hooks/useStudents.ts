@@ -65,7 +65,8 @@ function useInvalidateStudents() {
   return () => Promise.all([qk.students, qk.batches, ...FEE_KEYS].map((queryKey) => qc.invalidateQueries({ queryKey: [...queryKey] })));
 }
 
-export type NewStudent = Omit<Student, 'id' | 'active'>;
+/** The parent-page fields are set by the backend only (spec 102). */
+export type NewStudent = Omit<Student, 'id' | 'active' | 'payToken' | 'parentOptedOutAt' | 'deletionRequestedAt'>;
 
 export function useCreateStudent() {
   const { students } = useRepositories();
@@ -102,6 +103,17 @@ export function useCreateStudents() {
       return out;
     },
     onSuccess: invalidate,
+  });
+}
+
+/** Spec 102: delete a student with their fees, payments and notifications (the parent asked, on the pay page). */
+export function useDeleteStudent(id: string) {
+  const { students } = useRepositories();
+  const qc = useQueryClient();
+  const invalidate = useInvalidateStudents();
+  return useMutation({
+    mutationFn: () => students.delete(id),
+    onSuccess: () => Promise.all([invalidate(), qc.invalidateQueries({ queryKey: [...qk.notifications] })]),
   });
 }
 

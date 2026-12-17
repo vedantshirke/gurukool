@@ -30,9 +30,10 @@ export function useNotificationFeed() {
   const payById = new Map(payments.flatMap((q) => (q.data ? [[q.data.id, q.data] as const] : [])));
   const studentById = new Map((students.data ?? []).map((s) => [s.id, s]));
   const rows = items.flatMap((n) => {
+    // Spec 102: a parent's page action (stop / restart messages, delete request) is about the student, not a due.
     const due = n.dueId ? dueById.get(n.dueId) : undefined;
-    const student = due ? studentById.get(due.studentId) : undefined;
-    if (!due || !student) return [];
+    const student = n.studentId ? studentById.get(n.studentId) : due ? studentById.get(due.studentId) : undefined;
+    if (!student || (n.dueId && !due)) return [];
     return [{ n, due, student, payment: n.paymentId ? payById.get(n.paymentId) : undefined, day: istDateOf(n.createdAt), isNew: !n.readAt }];
   });
   const isPending = list.isPending || students.isPending || dues.some((q) => q.isPending) || payments.some((q) => q.isPending);
