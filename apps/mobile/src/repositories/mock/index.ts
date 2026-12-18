@@ -8,7 +8,7 @@ import { clock } from '@/services/clock';
 
 import { AuthError } from '../errors';
 import type { Repositories } from '../types';
-import { MOCK_OTP_CODE, mockStore, newAccountState, OTP_MAX_ATTEMPTS, OTP_RESEND_AFTER_SEC, seedState, SEED_PHONE, type MockStore } from './store';
+import { MOCK_OTP_CODE, mockStore, mockToken, newAccountState, OTP_MAX_ATTEMPTS, OTP_RESEND_AFTER_SEC, seedState, SEED_PHONE, type MockStore } from './store';
 
 export {
   createMockStore,
@@ -16,10 +16,13 @@ export {
   freshState,
   MOCK_OTP_CODE,
   mockStore,
+  mockToken,
   newAccountState,
   SEED_PHONE,
   seedState,
+  simulateDeletionRequest,
   simulateParentClaim,
+  simulateParentMessages,
   type MockState,
   type MockStore,
   type ResetKind,
@@ -60,6 +63,7 @@ export function createMockRepositories(store: MockStore = mockStore): Repositori
       receiptNo: `GK-${receivedOn.slice(0, 4)}-${1000 + payments.length + 1}`,
       utrLast4,
     });
+    p.receiptToken = mockToken(p.id);
     payments.push(p);
     st().notifications.push({ id: store.nextId('n'), kind: 'payment', createdAt: clock.now().toISOString(), dueId: due.id, paymentId: p.id });
     const status = statusAfterPayment(due, amount);
@@ -150,7 +154,8 @@ export function createMockRepositories(store: MockStore = mockStore): Repositori
       list: async (f) => st().students.filter((s) => !f?.batchId || s.batchId === f.batchId),
       get: async (id) => st().students.find((s) => s.id === id) ?? null,
       create: async (input) => {
-        const s = Student.parse({ ...input, id: store.nextId('s'), active: true });
+        const id = store.nextId('s');
+        const s = Student.parse({ ...input, id, active: true, payToken: mockToken(id) });
         st().students.push(s);
         return s;
       },
@@ -158,8 +163,19 @@ export function createMockRepositories(store: MockStore = mockStore): Repositori
         const list = st().students;
         const i = list.findIndex((s) => s.id === id);
         if (i < 0) throw new Error(`No student ${id}`);
-        list[i] = Student.parse({ ...list[i], ...patch, id });
+        const cur = list[i]!;
+        // The parent-page fields never come from the app.
+        list[i] = Student.parse({ ...cur, ...patch, id, payToken: cur.payToken, parentOptedOutAt: cur.parentOptedOutAt, deletionRequestedAt: cur.deletionRequestedAt });
         return list[i]!;
+      },
+      delete: async (id) => {
+        const s = st();
+        if (!s.students.some((x) => x.id === id)) throw new Error(`No student ${id}`);
+        const dueIds = new Set([...s.dues.values()].filter((d) => d.studentId === id).map((d) => d.id));
+        s.notifications = s.notifications.filter((n) => n.studentId !== id && !(n.dueId && dueIds.has(n.dueId)));
+        s.payments = s.payments.filter((p) => !dueIds.has(p.dueId));
+        for (const d of dueIds) s.dues.delete(d);
+        s.students = s.students.filter((x) => x.id !== id);
       },
     },
     fees: {

@@ -109,6 +109,9 @@ export function DebugMenuScreen() {
           </Text>
         ) : null}
         <Button kind="secondary" label="Seed calendar & attendance" onPress={() => debugActions.seedCalendar(ctx)} />
+        <Button kind="secondary" label="Parent stops messages" onPress={() => void debugActions.parentMessages(ctx, SERVER ? repos : null, false)} />
+        <Button kind="secondary" label="Parent turns messages back on" onPress={() => void debugActions.parentMessages(ctx, SERVER ? repos : null, true)} />
+        <Button kind="secondary" label="Parent asks to delete their data" onPress={() => void debugActions.parentRequestsDeletion(ctx, SERVER ? repos : null)} />
         {SERVER ? (
           <>
             <Button kind="ghost" label="Sign out and clear this phone" onPress={() => void debugActions.signOutAndClear(ctx, repos)} />

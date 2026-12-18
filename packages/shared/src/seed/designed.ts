@@ -25,6 +25,8 @@ export const DESIGNED_BATCHES = [
 
 const S = (id: string, batchId: string, name: string, parentName: string, phone: string, fee: number, roll: number) => ({
   id, batchId, name, parentName, parentPhone: phone, monthlyFee: fee, dueDay: 5, joinedOn: '2026-06-01', rollNo: roll, active: true,
+  // Spec 102: a fixed pay-page token per designed student (s1 → SeedPayToks1), the same in the mock and seed.sql.
+  payToken: `SeedPayToks${id.slice(1)}`,
 });
 
 export const DESIGNED_STUDENTS = [

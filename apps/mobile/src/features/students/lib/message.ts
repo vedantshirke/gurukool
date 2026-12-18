@@ -6,7 +6,7 @@ import { dueDayLabel, formatRupees, messageLocaleOf, monthName, payLink, renderM
  * also reminds about (logged so the due-day reminder isn't sent again the same day).
  */
 export function welcomeMessage(
-  student: Pick<Student, 'name' | 'monthlyFee' | 'dueDay' | 'parentLocale'>,
+  student: Pick<Student, 'name' | 'monthlyFee' | 'dueDay' | 'parentLocale' | 'payToken'>,
   tutor: Tutor,
   firstDue?: Due,
   today = '',
@@ -21,7 +21,7 @@ export function welcomeMessage(
     first: firstDue ? formatRupees(firstDue.amount) : undefined,
     dueDay: dueDayLabel(student.dueDay, locale),
     // No UPI ID yet → no pay link line, as in reminders.
-    link: withLink && firstDue && tutor.upiVpa ? payLink([firstDue.id]) : undefined,
+    link: withLink && firstDue && tutor.upiVpa ? payLink(student.payToken) : undefined,
   });
   return { text, remindsDueId: withLink ? firstDue?.id : undefined };
 }

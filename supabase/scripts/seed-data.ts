@@ -57,8 +57,8 @@ export function buildSeedSql(): string {
     '',
     ...batches.map(({ id, ...b }) => insert('public.batches', { id: SEED_IDS[id], tutor_id: SEED_IDS[tutor.id], ...batchToRow(b) })),
     '',
-    ...students.map(({ id, batchId, ...s }) =>
-      insert('public.students', { id: SEED_IDS[id], tutor_id: SEED_IDS[tutor.id], ...studentToRow({ ...s, batchId: SEED_IDS[batchId]! }) })),
+    ...students.map(({ id, batchId, payToken, ...s }) =>
+      insert('public.students', { id: SEED_IDS[id], tutor_id: SEED_IDS[tutor.id], ...studentToRow({ ...s, batchId: SEED_IDS[batchId]! }), pay_token: payToken })),
   ];
   lines.push(
     '',

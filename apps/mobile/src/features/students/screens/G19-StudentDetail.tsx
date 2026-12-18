@@ -1,4 +1,4 @@
-import { daysLate, formatIndianMobile, formatRupees, stillDue, type Due } from '@gurukool/shared';
+import { daysLate, formatIndianMobile, formatRupees, istDateOf, stillDue, type Due } from '@gurukool/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { PencilSimple, Phone, WhatsappLogo } from 'phosphor-react-native';
 import { useRef, useState } from 'react';
@@ -16,7 +16,7 @@ import { showToast } from '@/stores/toast';
 import { colors, radius, space } from '@/theme/tokens';
 
 import { useStudentDetail } from '../hooks/useStudentDetail';
-import { useUpdateStudent } from '../hooks/useStudents';
+import { useDeleteStudent, useUpdateStudent } from '../hooks/useStudents';
 
 /** G19 — Student: parent, this month's fee by state, earlier unpaid months, history, remind, left / rejoin. */
 export function StudentDetailScreen() {
@@ -27,6 +27,8 @@ export function StudentDetailScreen() {
   const update = useUpdateStudent(id);
   const guard = useAddGuard();
   const [confirmLeft, setConfirmLeft] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const remove = useDeleteStudent(id);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const year = d.today.slice(0, 4);
   const header = (
@@ -146,6 +148,42 @@ export function StudentDetailScreen() {
             onPress={() => guard({ name: student.name }, () => update.mutate({ active: true }, { onSuccess: () => showToast({ message: t('students.detail.rejoined', { name: first }) }) }))}
           />
         </View>
+      ) : null}
+
+      {student.deletionRequestedAt ? (
+        // Spec 102: the parent asked on the pay page; only the tutor deletes.
+        <View style={styles.gap}>
+          <Note tone="warning">
+            {t('students.detail.deletionAsked', { parent: student.parentName, name: first, date: formatDay(istDateOf(student.deletionRequestedAt), t, year) })}
+          </Note>
+          {confirmDelete ? (
+            <View style={styles.confirm}>
+              <Text variant="body">{t('students.detail.deleteConfirm', { name: student.name })}</Text>
+              <View style={styles.actions}>
+                <Button
+                  label={t('students.detail.deleteYes')}
+                  loading={remove.isPending}
+                  onPress={() =>
+                    remove.mutate(undefined, {
+                      onSuccess: () => {
+                        showToast({ message: t('students.detail.deleted', { name: first }) });
+                        router.replace('/students');
+                      },
+                      onError: () => showToast({ message: t('common.errorGeneric'), tone: 'danger' }),
+                    })
+                  }
+                />
+                <Button kind="secondary" label={t('common.cancel')} onPress={() => setConfirmDelete(false)} />
+              </View>
+            </View>
+          ) : (
+            <Button kind="secondary" label={t('students.detail.delete')} onPress={() => setConfirmDelete(true)} />
+          )}
+        </View>
+      ) : null}
+
+      {student.parentOptedOutAt ? (
+        <Note tone="info">{t('students.detail.optedOut', { parent: student.parentName, date: formatDay(istDateOf(student.parentOptedOutAt), t, year) })}</Note>
       ) : null}
 
       <View style={styles.card}>

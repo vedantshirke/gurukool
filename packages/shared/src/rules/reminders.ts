@@ -52,6 +52,12 @@ export type QueueItem = {
 };
 
 /**
+ * A parent who stopped Gurukool messages on the pay page (spec 102) is never messaged: no reminder, welcome or class
+ * update, by hand (G10, G17, G19) or automatically (spec 104).
+ */
+export const canMessage = (student: { parentOptedOutAt?: string }) => !student.parentOptedOutAt;
+
+/**
  * G10 queue, one entry per student: every due or part-paid due whose due date has come (any month) — never a
  * claimed, paid or waived one — grouped by student so a parent with two unpaid months gets one message. Most late
  * first (by the oldest due), then by student id. Entries whose dues were all reminded today are flagged, not removed.

@@ -26,7 +26,7 @@ describe('G12 Receipt (AC-002.6)', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Share' }));
     expect(shared.mock.calls[0]![0]).toContain('Received ₹1,000 for Om Pawar, November.');
     await fireEvent.press(screen.getByRole('button', { name: 'Resend on WhatsApp' }));
-    await waitFor(() => expect(sent).toHaveBeenCalledWith('+919850011273', expect.stringContaining(`/r/${p.id}`)));
+    await waitFor(() => expect(sent).toHaveBeenCalledWith('+919850011273', expect.stringContaining(`/r/${p.receiptToken}`)));
   });
 
   it('a part payment shows what is still due; a missing one says so', async () => {

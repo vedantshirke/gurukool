@@ -55,6 +55,9 @@ export type StudentRow = {
   due_day: number;
   joined_on: string;
   active: boolean;
+  pay_token: string;
+  parent_opted_out_at: string | null;
+  deletion_requested_at: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -66,7 +69,7 @@ export const TUTOR_EDITABLE_COLUMNS = [
 ] as const;
 export type TutorWrite = Partial<Pick<TutorRow, (typeof TUTOR_EDITABLE_COLUMNS)[number]>>;
 export type BatchWrite = Partial<Omit<BatchRow, 'id' | 'tutor_id' | 'created_at' | 'updated_at'>>;
-export type StudentWrite = Partial<Omit<StudentRow, 'id' | 'tutor_id' | 'created_at' | 'updated_at'>>;
+export type StudentWrite = Partial<Omit<StudentRow, 'id' | 'tutor_id' | 'created_at' | 'updated_at' | 'pay_token' | 'parent_opted_out_at' | 'deletion_requested_at'>>;
 
 export type DueRow = {
   id: string;
@@ -93,6 +96,7 @@ export type PaymentRow = {
   received_on: string;
   receipt_no: string;
   utr_last4: string | null;
+  receipt_token: string;
   created_at: string;
 };
 
@@ -100,8 +104,9 @@ export type NotificationRow = {
   id: string;
   tutor_id: string;
   kind: string;
-  due_id: string;
+  due_id: string | null;
   payment_id: string | null;
+  student_id: string | null;
   created_at: string;
   read_at: string | null;
 };

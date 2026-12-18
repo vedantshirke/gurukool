@@ -119,6 +119,32 @@ export function createMockStore(initial: MockState = seedState()): MockStore {
 /** The app-wide mock backend. It starts like a fresh install (G01); tests create their own with createMockStore(). */
 export const mockStore = createMockStore(freshState());
 
+/** Spec 102: the mock's stand-in for a database token — 12 [A-Za-z0-9] made from the (unique) mock id. */
+export const mockToken = (id: string) => `Mock${id.replace(/[^A-Za-z0-9]/g, '')}`.padEnd(12, '0').slice(0, 12);
+
+/** The parent's "Stop messages" / "Turn messages back on" (P01 footer, spec 102), with the tutor's notification. */
+export function simulateParentMessages(store: MockStore, studentId: string, on: boolean, at: string) {
+  const st = store.state;
+  const i = st.students.findIndex((s) => s.id === studentId);
+  const s = st.students[i];
+  if (!s) throw new Error(`No student ${studentId}`);
+  if (on === !s.parentOptedOutAt) return;
+  const { parentOptedOutAt: _was, ...rest } = s;
+  st.students[i] = on ? rest : { ...s, parentOptedOutAt: at };
+  st.notifications.push({ id: store.nextId('n'), kind: on ? 'opt_in' : 'opt_out', createdAt: at, studentId });
+}
+
+/** The parent's "Delete my data" (P01 footer, spec 102): asked once, the tutor is told once. */
+export function simulateDeletionRequest(store: MockStore, studentId: string, at: string) {
+  const st = store.state;
+  const i = st.students.findIndex((s) => s.id === studentId);
+  const s = st.students[i];
+  if (!s) throw new Error(`No student ${studentId}`);
+  if (s.deletionRequestedAt) return;
+  st.students[i] = { ...s, deletionRequestedAt: at };
+  st.notifications.push({ id: store.nextId('n'), kind: 'deletion_request', createdAt: at, studentId });
+}
+
 /**
  * What a parent's "I've paid" tap on the pay page (P01, spec 102) does: the due becomes claimed and the tutor gets a
  * `claim` notification. Used by the debug menu and tests — the app itself never claims.

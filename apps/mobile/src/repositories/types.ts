@@ -44,9 +44,15 @@ export interface StudentRepository {
   /** Everyone, including students who left (`active: false`). */
   list(filter?: { batchId?: string }): Promise<Student[]>;
   get(id: string): Promise<Student | null>;
-  create(input: Omit<Student, 'id' | 'active'>): Promise<Student>;
-  update(id: string, patch: Partial<Omit<Student, 'id'>>): Promise<Student>;
+  /** The parent-page fields (`payToken`, `parentOptedOutAt`, `deletionRequestedAt`) are set by the backend only. */
+  create(input: Omit<Student, 'id' | 'active' | ParentPageFields>): Promise<Student>;
+  update(id: string, patch: Partial<Omit<Student, 'id' | ParentPageFields>>): Promise<Student>;
+  /** Spec 102: removes the student with their dues, payments and notifications (a parent's deletion request). */
+  delete(id: string): Promise<void>;
 }
+
+/** Student fields only the parent's pay page changes (spec 102). */
+type ParentPageFields = 'payToken' | 'parentOptedOutAt' | 'deletionRequestedAt';
 
 export interface FeeRepository {
   /** Dues for a month, created on demand from students (rules/dues.ts). */
@@ -143,5 +149,10 @@ export interface Repositories {
    * Debug menu only (spec 101): a parent's "I've paid" on a dev backend. Present in `supabase` mode; the server
    * allows it only where `the debug_claims dev flag` is on (local stack, gurukool-dev).
    */
-  devTools?: { claimDue(dueId: string, utrLast4?: string): Promise<void> };
+  devTools?: {
+    claimDue(dueId: string, utrLast4?: string): Promise<void>;
+    /** What the pay page's footer does (spec 102), by the student's pay token. */
+    parentMessages(payToken: string, on: boolean): Promise<void>;
+    parentRequestsDeletion(payToken: string): Promise<void>;
+  };
 }

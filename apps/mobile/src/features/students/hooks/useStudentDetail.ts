@@ -1,5 +1,5 @@
 /** G19: one student with batch, tutor, every due (newest first), payments per due, reminders for this month. */
-import { leaveOn, reminderQueue, stillDue, studentMonthAttendance, type Due, type Payment } from '@gurukool/shared';
+import { canMessage, leaveOn, reminderQueue, stillDue, studentMonthAttendance, type Due, type Payment } from '@gurukool/shared';
 import { useQueries, useQuery } from '@tanstack/react-query';
 
 import { useBatches, useStudents, useReminderSettings, useTutor } from '@/features/shared/hooks/useCore';
@@ -31,7 +31,8 @@ export function useStudentDetail(id: string) {
   const paymentsByDue = new Map<string, Payment[]>(dues.map((d, i) => [d.id, payments[i]?.data ?? []]));
   const earlierOpen = dues.filter((d) => d.period < period && (d.status === 'due' || d.status === 'partial' || d.status === 'claimed'));
   // Remind only when something is actually due by today (one combined message, like G10).
-  const remind = reminderQueue(dues, today, new Set(), settings.data)[0];
+  // Spec 102: never for a parent who stopped Gurukool messages.
+  const remind = student && canMessage(student) ? reminderQueue(dues, today, new Set(), settings.data)[0] : undefined;
   // "Record payment" settles the oldest open due first.
   const oldestOpen: Due | undefined = [...dues].reverse().find((d) => (d.status === 'due' || d.status === 'partial') && stillDue(d) > 0);
 

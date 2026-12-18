@@ -1,7 +1,7 @@
 import { formatRupees, type Tutor } from '@gurukool/shared';
 import { router } from 'expo-router';
 import { CheckCircle, WhatsappLogo } from 'phosphor-react-native';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -29,19 +29,24 @@ export function SendRemindersScreen() {
     );
   }
 
+  const stopped = q.stopped.length ? (
+    <Note tone="info">{t('fees.reminders.stopped', { names: q.stopped.map((e) => e.student.parentName).join(', ') })}</Note>
+  ) : null;
+
   if (q.items.length === 0) {
     return (
       <Screen header={<TopBar title={t('fees.reminders.title')} />}>
         <Centered title={t('fees.reminders.noneTitle')} body={t('fees.reminders.noneBody')} />
+        {stopped}
       </Screen>
     );
   }
 
   // Order is fixed for this visit (Skip moves a parent to the end); sent state comes from the log.
-  return <Queue initial={q.items} tutor={q.tutor} />;
+  return <Queue initial={q.items} tutor={q.tutor} stopped={stopped} />;
 }
 
-function Queue({ initial, tutor }: { initial: QueueEntry[]; tutor: Tutor }) {
+function Queue({ initial, tutor, stopped }: { initial: QueueEntry[]; tutor: Tutor; stopped: ReactNode }) {
   const { t } = useTranslation();
   const live = useReminderQueue();
   const send = useSendReminder();
@@ -139,6 +144,7 @@ function Queue({ initial, tutor }: { initial: QueueEntry[]; tutor: Tutor }) {
           );
         })}
       </View>
+      {stopped}
     </Screen>
   );
 }

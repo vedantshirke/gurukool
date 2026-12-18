@@ -12,8 +12,9 @@ export function reminderMessage(kind: Exclude<MessageKind, 'receipt'>, dues: Due
     student: student.name,
     amount: formatRupees(dues.reduce((s, d) => s + stillDue(d), 0)),
     month: monthList(dues.map((d) => d.period), locale),
-    // No UPI ID yet → no pay link line (the page would have nowhere to send money).
-    link: tutor.upiVpa ? payLink(dues.map((d) => d.id)) : undefined,
+    // No UPI ID yet → no pay link line (the page would have nowhere to send money). One link per student (spec 102):
+    // the page shows every open month, so it matches the months listed here.
+    link: tutor.upiVpa ? payLink(student.payToken) : undefined,
   }, tutor.templates);
 }
 
@@ -24,6 +25,6 @@ export function receiptMessage(payment: Payment, due: Due, student: Student, tut
     student: student.name,
     amount: formatRupees(payment.amount),
     month: monthName(due.period, locale),
-    link: receiptLink(payment.id),
+    link: receiptLink(payment.receiptToken),
   }, tutor.templates);
 }

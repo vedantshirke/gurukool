@@ -1,6 +1,6 @@
 import { formatRupees } from '@gurukool/shared';
 import { router } from 'expo-router';
-import { CheckCircle, Wallet } from 'phosphor-react-native';
+import { BellSlash, BellSimple, CheckCircle, Trash, Wallet } from 'phosphor-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -12,7 +12,10 @@ import { colors, radius, space } from '@/theme/tokens';
 
 import { useNotificationFeed } from '../hooks/useNotifications';
 
-/** G14 — Notifications: parents' claims and payments, grouped by day; opening it marks everything read. */
+/**
+ * G14 — Notifications: parents' claims and payments, and (spec 102) parents who stopped or restarted messages or asked
+ * for their data to be deleted; grouped by day; opening it marks everything read.
+ */
 export function NotificationsScreen() {
   const { t } = useTranslation();
   const feed = useNotificationFeed();
@@ -51,25 +54,31 @@ export function NotificationsScreen() {
           {rows.map(({ n, due, student, payment, isNew }) => {
             const first = student.name.split(' ')[0];
             const claim = n.kind === 'claim';
-            const title = claim
-              ? t('fees.notifications.claim', { name: first, amount: formatRupees(due.amount) })
-              : t('fees.notifications.payment', { name: first, amount: formatRupees(payment?.amount ?? due.amount) });
-            const sub = claim ? t('fees.notifications.claimSub') : t('fees.notifications.paymentSub');
+            const parentKind = PARENT_KINDS[n.kind as keyof typeof PARENT_KINDS];
+            const title = parentKind
+              ? t(parentKind.title, { parent: student.parentName })
+              : claim
+                ? t('fees.notifications.claim', { name: first, amount: formatRupees(due!.amount) })
+                : t('fees.notifications.payment', { name: first, amount: formatRupees(payment?.amount ?? due!.amount) });
+            const sub = parentKind ? t(parentKind.sub, { name: student.name }) : claim ? t('fees.notifications.claimSub') : t('fees.notifications.paymentSub');
             const time = formatClock(istClockOf(n.createdAt), t);
-            const Icon = claim ? Wallet : CheckCircle;
+            const Icon = parentKind ? parentKind.icon : claim ? Wallet : CheckCircle;
+            const tint = parentKind ? { bg: colors.warningSoft, fg: colors.warning } : claim ? { bg: colors.infoSoft, fg: colors.info } : { bg: colors.successSoft, fg: colors.success };
             return (
               <Pressable
                 key={n.id}
                 accessibilityRole="button"
                 accessibilityLabel={`${title}. ${sub}. ${time}`}
                 onPress={() =>
-                  claim
-                    ? router.push({ pathname: '/confirm-payment/[dueId]', params: { dueId: due.id } })
-                    : payment && router.push({ pathname: '/receipt/[paymentId]', params: { paymentId: payment.id } })
+                  parentKind
+                    ? router.push({ pathname: '/student/[id]', params: { id: student.id } })
+                    : claim
+                      ? router.push({ pathname: '/confirm-payment/[dueId]', params: { dueId: due!.id } })
+                      : payment && router.push({ pathname: '/receipt/[paymentId]', params: { paymentId: payment.id } })
                 }
                 style={[styles.row, isNew && styles.new]}>
-                <View style={[styles.icon, { backgroundColor: claim ? colors.infoSoft : colors.successSoft }]}>
-                  <Icon color={claim ? colors.info : colors.success} size={20} />
+                <View style={[styles.icon, { backgroundColor: tint.bg }]}>
+                  <Icon color={tint.fg} size={20} />
                 </View>
                 <View style={styles.text}>
                   <Text variant="bodyStrong">{title}</Text>
@@ -89,6 +98,13 @@ export function NotificationsScreen() {
     </Screen>
   );
 }
+
+/** Spec 102: what a parent did on the pay page. */
+const PARENT_KINDS = {
+  opt_out: { title: 'fees.notifications.optOut', sub: 'fees.notifications.optOutSub', icon: BellSlash },
+  opt_in: { title: 'fees.notifications.optIn', sub: 'fees.notifications.optInSub', icon: BellSimple },
+  deletion_request: { title: 'fees.notifications.deletion', sub: 'fees.notifications.deletionSub', icon: Trash },
+} as const;
 
 const styles = StyleSheet.create({
   group: { gap: space.xs + 2 },

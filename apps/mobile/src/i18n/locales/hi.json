@@ -293,7 +293,8 @@
       "noUpi": "पहले अपना UPI ID डालें, ताकि मैसेज में पेमेंट लिंक जाए.",
       "addUpi": "UPI ID डालें",
       "whatsappMissing": "इस फ़ोन पर WhatsApp नहीं है.",
-      "parentA11y": "{{name}}, {{parent}}, {{amount}}, {{state}}"
+      "parentA11y": "{{name}}, {{parent}}, {{amount}}, {{state}}",
+      "stopped": "इस सूची में नहीं — Gurukool संदेश बंद किए: {{names}}."
     },
     "record": {
       "title": "{{name}} का भुगतान दर्ज करें",
@@ -350,7 +351,13 @@
       "payment": "{{name}} की फ़ीस मिली · {{amount}}",
       "paymentSub": "रसीद भेजने के लिए तैयार",
       "remindersReady": "{{count}} अभिभावकों के रिमाइंडर तैयार",
-      "remindersReadySub": "{{month}} की फ़ीस"
+      "remindersReadySub": "{{month}} की फ़ीस",
+      "optOut": "{{parent}} ने संदेश बंद किए",
+      "optOutSub": "{{name}} के लिए. Gurukool उन्हें संदेश नहीं भेजेगा.",
+      "optIn": "{{parent}} ने संदेश फिर से चालू किए",
+      "optInSub": "{{name}} के लिए.",
+      "deletion": "{{parent}} ने अपनी जानकारी हटाने को कहा",
+      "deletionSub": "{{name}} के लिए. हटाने के लिए खोलें."
     }
   },
   "students": {
@@ -478,7 +485,13 @@
       "attendanceLeave": "{{count}} छुट्टी",
       "attendanceNone": "अभी हाज़िरी नहीं ली गई",
       "addLeave": "छुट्टी जोड़ें",
-      "onLeaveTill": "{{date}} तक छुट्टी पर"
+      "onLeaveTill": "{{date}} तक छुट्टी पर",
+      "optedOut": "{{parent}} ने {{date}} को Gurukool संदेश बंद किए. आप ख़ुद उन्हें फ़ोन या संदेश कर सकते हैं.",
+      "deletionAsked": "{{parent}} ने {{date}} को {{name}} की जानकारी Gurukool से हटाने को कहा.",
+      "delete": "छात्र हटाएँ",
+      "deleteConfirm": "{{name}} को सारी फ़ीस, भुगतान और रसीदों के साथ हटाएँ? यह वापस नहीं होगा.",
+      "deleteYes": "हाँ, हटाएँ",
+      "deleted": "{{name}} हटाया गया."
     }
   },
   "batches": {

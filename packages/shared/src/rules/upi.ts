@@ -1,4 +1,4 @@
-import { VPA_PATTERN } from '../contracts';
+import { VPA_PATTERN } from './patterns';
 
 /**
  * UPI intent link for the parent pay page (spec doc "Fee collection"). Money goes straight to the tutor's VPA;

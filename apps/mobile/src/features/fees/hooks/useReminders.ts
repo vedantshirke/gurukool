@@ -1,5 +1,5 @@
 /** G10: the reminder queue and sending one reminder through the tutor's WhatsApp. */
-import { reminderQueue, type ReminderKind } from '@gurukool/shared';
+import { canMessage, reminderQueue, type ReminderKind } from '@gurukool/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { useStudents, useReminderSettings, useTutor } from '@/features/shared/hooks/useCore';
@@ -19,15 +19,18 @@ export function useReminderQueue() {
   const reminded = useRemindedToday(today);
   const isPending = tutor.isPending || students.isPending || outstanding.isPending || reminded.isPending;
   const isError = tutor.isError || students.isError || outstanding.isError || reminded.isError;
-  if (isPending || isError || !tutor.data) return { isPending, isError, items: [], tutor: null, today };
+  if (isPending || isError || !tutor.data) return { isPending, isError, items: [], stopped: [], tutor: null, today };
 
   const byId = new Map((students.data ?? []).map((s) => [s.id, s]));
   const queue = reminderQueue(outstanding.data ?? [], today, new Set((reminded.data ?? []).map((r) => r.dueId)), settings.data);
-  const items = queue.flatMap((q) => {
+  const all = queue.flatMap((q) => {
     const student = byId.get(q.studentId);
     return student ? [{ ...q, student }] : [];
   });
-  return { isPending, isError, items, tutor: tutor.data, today };
+  // Spec 102: a parent who stopped Gurukool messages is never offered a send; G10 names them apart.
+  const items = all.filter((e) => canMessage(e.student));
+  const stopped = all.filter((e) => !canMessage(e.student));
+  return { isPending, isError, items, stopped, tutor: tutor.data, today };
 }
 
 export type QueueEntry = ReturnType<typeof useReminderQueue>['items'][number];
